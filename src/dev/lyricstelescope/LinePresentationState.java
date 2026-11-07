@@ -3,8 +3,9 @@ package dev.lyricstelescope;
 import java.util.function.Supplier;
 
 /**
- * Presentation is selected at an upstream lyric anchor event, not every frame.
- * Minecraft-independent lifecycle state for tests and for the gate.
+ * Presentation is chosen when an upstream lyric gets a new world anchor.
+ * Camera/spyglass transitions may not change an existing lyric's presentation.
+ * This class has no Minecraft dependency so its lifecycle can be regression tested.
  */
 public final class LinePresentationState<T> {
     private boolean telescope;
@@ -34,6 +35,7 @@ public final class LinePresentationState<T> {
             if (newProxy != null) lastRenderedProxy = newProxy;
             return newProxy != null ? newProxy : lastRenderedProxy;
         }
+        // Preserve last text transform instead of abruptly reverting to ordinary 3D text.
         return lastRenderedProxy;
     }
 }
