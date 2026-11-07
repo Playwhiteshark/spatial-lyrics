@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "project": "show-the-lyrics-upgrade",
+  "historicalSource": "local experimental build JARs generated on 2026-11-07; git-imported afterwards",
+  "minecraft": "26.3",
+  "originalMod": "showthelyrics 2.0.2+26.3 (external dependency, all rights reserved, not bundled)",
+  "files": [
+    {
+      "version": "0.1.0",
+      "file": "showlyrics-telescope-0.1.0-26.3.jar",
+      "bytes": 11108,
+      "sha256": "bd5e33088552e1c88ee493b1b46f802403305056daa044a19a2f96f2067c2444",
+      "status": "known crash at startup",
+      "mode": "experimental compiled binary"
+    },
+    {
+      "version": "0.1.1",
+      "file": "showlyrics-telescope-0.1.1-26.3.jar",
+      "bytes": 20637,
+      "sha256": "3f54f2d590cecdb923efdef12e7bebd53d43fbd8e935f4c005b30930c110b383",
+      "status": "user-confirmed working",
+      "mode": "experimental repair binary"
+    },
+    {
+      "version": "0.1.2",
+      "file": "showlyrics-telescope-0.1.2-26.3.jar",
+      "bytes": 23475,
+      "sha256": "7de522f6d34e353dad29ad60eb4ff9f19d6279659f53df5f528b91b51bdb71b4",
+      "status": "isolated tests only, not game tested",
+      "mode": "experimental repair binary"
+    },
+    {
+      "version": "0.1.3",
+      "file": "showlyrics-telescope-0.1.3-26.3.jar",
+      "bytes": 26040,
+      "sha256": "84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362",
+      "status": "isolated tests only, not game tested",
+      "mode": "experimental repair binary"
+    }
+  ]
+}
