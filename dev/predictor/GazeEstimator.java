@@ -25,6 +25,7 @@ public final class GazeEstimator {
         if (delta>0.25) { reset(); sample(y,p,t,isScoped); return; }
         double angularYaw=wrap(y-yaw);
         double angularPitch=p-pitch;
+        // Sudden jerks, dimension changes, teleports and lost samples should not be extrapolated.
         if (Math.abs(angularYaw)>1.0 || Math.abs(angularPitch)>0.7) {
             reset(); sample(y,p,t,isScoped); return;
         }
@@ -41,6 +42,7 @@ public final class GazeEstimator {
         double maxAngle=scoped?Math.toRadians(12):Math.toRadians(22);
         double changeYaw=clamp(yawRate*duration,-maxAngle,maxAngle);
         double changePitch=clamp(pitchRate*duration,-maxAngle,maxAngle);
+        // Require multiple samples. Slow, stable pans are more predictable than single-frame jerks.
         double sampleConfidence=clamp((count-1)/8.0,0,1);
         double driftConfidence=1.0-duration/(scoped?0.8:0.5);
         return new Forecast(wrap(yaw+changeYaw), clamp(pitch+changePitch,-Math.PI/2,Math.PI/2),
