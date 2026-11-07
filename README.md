@@ -34,6 +34,19 @@ See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, 
 
 `0.1.0` through `0.1.3` were built as **incremental bytecode-repair packages**. The partial author-written Java source is preserved, but a normal reproducible Fabric Loom build does not yet exist. See [BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md) before modifying the renderer. The up-to-date canonical source should eventually become fully independent Java compiled with Fabric Loom and Java 25.
 
+## Recovery and isolated regression checks
+
+The full, exact historical binary archive was retained as a [conversation download](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/3) and its SHA-256 recorded in [legacy artifact recovery](docs/LEGACY-ARTIFACT-IMPORT.md). **It has not been uploaded to GitHub yet**, so a fresh checkout currently lacks `buildtools/legacy-0.1.0.jar` and cannot run the old repair builder without explicit archive import. That is tracked, not hidden.
+
+After supplying the verified archive, use:
+
+```powershell
+python scripts/import_historical_binaries.py "C:\path\to\show-the-lyrics-upgrade-migration-archive-2026-11-07.zip"
+python scripts/test_isolated.py
+```
+
+Those tests verify the author-created menu, per-line lock, speed-follow and non-deployed gaze estimator. They do **not** launch Minecraft. The archive contains no original upstream JAR.
+
 ## Planned work
 
 The [predictive placement design](docs/PREDICTIVE-PLACEMENT-DESIGN.md) covers lightweight angular-velocity forecasting, short-horizon walking trajectory, different spyglass parameters, bounded off-screen rescue and optional per-world activity-aware adaptation (creative building, survival exploration, farming, etc.). It specifically avoids SLAM, dense terrain scans and additional render passes. The mod must never delay or resync lyrics to improve placement.
