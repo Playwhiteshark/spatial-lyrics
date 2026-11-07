@@ -6,9 +6,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * V0.1.2 experimental gate for the inherited author-created renderer mixin.
- * Binds presentation to the current upstream placeAnchor event.
- * Does not redistribute or replace Show the Lyrics code.
+ * Binds spyglass presentation to the upstream placeAnchor event, not to every
+ * frame's isScoping state. Entry points are called by LyricsRendererMixin.
+ * Deliberately does NOT replace the upstream lyric timing, animation or Spotify.
  */
 public final class TelescopeLineGate {
     private static final LinePresentationState<TelescopeLogic.SpyglassResult> STATE =
@@ -16,11 +16,13 @@ public final class TelescopeLineGate {
 
     private TelescopeLineGate() {}
 
+    /** Invoked after Show the Lyrics places a new lyric anchor. */
     public static void newLine() {
         TelescopeLogic.newLine();
         STATE.begin(scoping() && TelescopeSettings.booleanValue("spyglass.enabled"), level());
     }
 
+    /** Invoked before Show the Lyrics renders a frame. */
     public static boolean forceScopedLine() {
         if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) {
             return TelescopeLogic.forceScopedLine();
@@ -29,6 +31,7 @@ public final class TelescopeLineGate {
                 && TelescopeSettings.booleanValue("spyglass.forceLineLayout");
     }
 
+    /** Invoked before pushAnchor; keep the previous proxy after lowering spyglass. */
     public static TelescopeLogic.SpyglassResult spyglass(Vec3 camera, Quaternionf orientation,
                                                         Vec3 originalAnchor, float originalScale) {
         if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) {
@@ -38,6 +41,13 @@ public final class TelescopeLineGate {
         STATE.invalidateIfOtherLevel(level());
         return STATE.render(scoping(),
                 () -> TelescopeLogic.spyglass(camera, orientation, originalAnchor, originalScale));
+    }
+
+    /** World-space telescope lines should not inherit camera follow motion. */
+    public static boolean isTelescopeLine() {
+        if (!TelescopeSettings.booleanValue("spyglass.enabled")) return false;
+        if (TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) return STATE.telescopeLine();
+        return scoping();
     }
 
     private static Object client() {
