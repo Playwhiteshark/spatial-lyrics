@@ -37,5 +37,36 @@
       "status": "isolated tests only, not game tested",
       "mode": "experimental repair binary"
     }
-  ]
+  ],
+  "repairKits": [
+    {
+      "version": "0.1.1",
+      "file": "showlyrics-telescope-repair-kit-0.1.1.zip",
+      "bytes": 67906,
+      "sha256": "ea215bdb4cdb8426cbfaaeee5ffa1b793a7f509275d8d5ca172b0ac7220b6179"
+    },
+    {
+      "version": "0.1.2",
+      "file": "showlyrics-telescope-source-repair-kit-0.1.2.zip",
+      "bytes": 52019,
+      "sha256": "57ef88f7ca831a6caaf9a175dd21d467abbb3b407303ea6a82410064fbc37fac"
+    },
+    {
+      "version": "0.1.3",
+      "file": "showlyrics-telescope-source-repair-kit-0.1.3.zip",
+      "bytes": 76127,
+      "sha256": "de2a8966f3dfd6d570c70db15ab6005cf2fa66314bfcc2d62ba70ba976eaa201"
+    }
+  ],
+  "localRegressionStatus": {
+    "performedOn": "2026-11-07",
+    "tests": [
+      "MenuTest",
+      "LinePresentationStateTest",
+      "OnFootFollowTest",
+      "GazeEstimatorTest"
+    ],
+    "outcome": "All pass in isolated Java, not Minecraft",
+    "rebuildNote": "Running build.py again yields different full JAR checksum because ZIP entry timestamps vary; member filenames and bytes were verified identical to archived original 0.1.3 JAR. Do not treat rebuilt hash as different source release."
+  }
 }
