@@ -1,0 +1,51 @@
+# Architecture and ownership
+
+## Upstream contract
+
+Original Show the Lyrics 2.0.2+26.3 is distributed by its author under **All Rights Reserved**, required separately. Its compiled renderer exposes `Lyrics3DRenderer`, `worldAnchor`, `placeAnchor()`, `pushAnchor()`, `anchorFollow3D`, `seeThroughWalls3D`, `followStrength()` and `horizontalSpeed()`. The add-on uses SpongePowered Mixin and the original GUI's controls in the existing Advanced page. No copies of original class files or renderer assets should appear here.
+
+Existing upstream speed handling (confirmed from the uploaded original JAR, **not a flight detector**):
+
+```text
+speed = 20 * hypot(player.x - player.xo, player.z - player.zo)
+if speed > 200: speed = 0
+speedLead = min(40 blocks, speed * speedLead3D)
+distance = max(1, textDistance3D) + speedLead
+followStrength = isPassenger ? 1 : clamp((speed - 7) / 13, 0, 1)
+actualAnchorFollowing = min(1, anchorFollow3D) * followStrength
+```
+
+Normal sprinting commonly falls below 7 blocks/s and so upstream followStrength is zero at those speeds. v0.1.3 extends the existing follow-strength result with a smooth low-speed ramp up to the selected percentage, preserving upstream higher-speed behaviour. For telescope text, v0.1.3 can suppress movement-follow to preserve fixed-world parallax. The upstream Anchor Follow value remains the master multiplier.
+
+## Rendering
+
+- Anchor selection: upstream `placeAnchor()` is used. The experimental add-on chooses adjusted anchor/proxy geometry only where enabled.
+- Text: upstream timings, layouts, glyph renderer and animations reused. Proxy transforms keep distant apparent scale while avoiding oversized glyphs hundreds of blocks away.
+- Depth: the current depth-tested mode can allow both mobs **and nearer blocks/foliage** to obscure lyrics. It is **not** a guarantee every mob draws in front with all shaders.
+- Cave-safe rescue: independent, experimental and off by default; no detailed Distant Horizons integration.
+- v0.1.2 presentation lock changes scope mode only when new lyric anchor begins, and caches the previous telescope proxy transform on scope exit. Its exact lifecycle with multiple simultaneous lyrics requires in-game testing.
+- v0.1.3 on-foot following modifies only upstream motion response, not rendering/shader passes.
+
+## Runtime-owned data
+
+| Type | Location | Recovery/cleanup |
+|---|---|---|
+| Upstream mod JAR | user's `%APPDATA%\.minecraft\mods` (separately installed) | **User-owned, never bundle or delete** |
+| Add-on JAR | user's `%APPDATA%\.minecraft\mods` | Remove/move to `unused` for rollback |
+| Add-on config | `%APPDATA%\.minecraft\config\showlyrics-telescope.properties` | User configuration, preserve across upgrades |
+| Original Show the Lyrics config | upstream-owned path | Never write/overwrite |
+| Optional future learned gains | local Minecraft instance, separate per-world data (TBD) | User-owned, opt-in; reset from menu |
+| Build outputs/cache | repository-local `build/` | Disposable |
+| Historical authored release artifacts | `artifacts/` if actually imported | Retain precise hash/status |
+
+No service, watcher, telemetry, background scheduler, external network connection or Windows global security change.
+
+## Source limitation
+
+The early authored 0.1.0 Java code was not retained as a complete, clean source tree, only its **compiled add-on JAR and disassembly**. Later `build.py` compiles newly authored Java classes, patches the 0.1.0 compiled add-on Mixin and repackages the add-on (never upstream classes). This does **not** satisfy a full-source reproducible open-source release.
+
+A real source migration must reconstruct the independent renderer in Java, build against official Fabric/Java dependencies with Loom and Java 25, and stop depending on bytecode rewriting. Keep original author code out of the repository. Treat original 0.1.0 disassemblies as our own add-on's reverse engineering, not upstream original class code.
+
+## Upstream/legal
+
+Original author retains copyright. Free download is not a redistribution grant. Separate independently authored extension is less risky than distributing a modified original; distribution still needs compliance with original license/host rules and ideally author clarification if copying any substantial implementation. Do not use this repository's MIT license metadata from the experimental JAR to claim that the original mod is MIT. See original mod download's license, Minecraft Usage Guidelines and applicable interoperability law.
