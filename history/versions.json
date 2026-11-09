@@ -34,8 +34,16 @@
       "file": "showlyrics-telescope-0.1.3-26.3.jar",
       "bytes": 26040,
       "sha256": "84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362",
-      "status": "isolated tests only, not game tested",
+      "status": "user now running in Minecraft (9 Nov); reported broken wall precedence, weak running follow, forced single-line, cave scale/flight issues",
       "mode": "experimental repair binary"
+    },
+    {
+      "version": "0.1.4",
+      "file": "showlyrics-telescope-0.1.4-26.3.jar",
+      "bytes": null,
+      "sha256": "5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd",
+      "status": "isolated tests and ZIP integrity pass; not tested in Minecraft",
+      "mode": "experimental compatibility-fix binary built 9 November 2026"
     }
   ],
   "repairKits": [
@@ -59,14 +67,16 @@
     }
   ],
   "localRegressionStatus": {
-    "performedOn": "2026-11-07",
+    "performedOn": "2026-11-09",
     "tests": [
       "MenuTest",
       "LinePresentationStateTest",
       "OnFootFollowTest",
+      "CompatibilityPolicyTest",
+      "LegacyMigrationTest",
       "GazeEstimatorTest"
     ],
-    "outcome": "All pass in isolated Java, not Minecraft",
-    "rebuildNote": "Running build.py again yields different full JAR checksum because ZIP entry timestamps vary; member filenames and bytes were verified identical to archived original 0.1.3 JAR. Do not treat rebuilt hash as different source release."
+    "outcome": "All isolated Java tests pass; Minecraft/Fabric/shader runtime not tested for v0.1.4",
+    "rebuildNote": "Legacy build rewrites five own-addon Mixin Methodrefs and patches original add-on annotation; still requires 0.1.0 independent add-on bytecode. No upstream compiled classes bundled."
   }
 }
