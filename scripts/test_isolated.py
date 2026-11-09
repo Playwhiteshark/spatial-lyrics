@@ -20,15 +20,16 @@ tests = ROOT / "build/testclasses"
 tests.mkdir(parents=True, exist_ok=True)
 fixtures = sorted((ROOT / "tests/fixtures").rglob("*.java"))
 cases = [ROOT / "tests/MenuTest.java", ROOT / "tests/LinePresentationStateTest.java",
-         ROOT / "tests/OnFootFollowTest.java"]
+         ROOT / "tests/OnFootFollowTest.java", ROOT / "tests/CompatibilityPolicyTest.java",
+         ROOT / "tests/LegacyMigrationTest.java"]
 subprocess.run(["javac", "--release", "21", "-cp", str(classes), "-d", str(tests),
                 *map(str, fixtures + cases)], cwd=ROOT, check=True)
 classpath = os.pathsep.join([str(classes), str(tests)])
-for name in ("MenuTest", "LinePresentationStateTest", "OnFootFollowTest"):
+for name in ("MenuTest", "LinePresentationStateTest", "OnFootFollowTest", "CompatibilityPolicyTest", "LegacyMigrationTest"):
     subprocess.run(["java", "-cp", classpath, name], cwd=ROOT, check=True)
 subprocess.run(["javac", "--release", "21", "-d", str(tests),
                 str(ROOT / "dev/predictor/GazeEstimator.java"),
                 str(ROOT / "dev/predictor/test/GazeEstimatorTest.java")],
                cwd=ROOT, check=True)
 subprocess.run(["java", "-cp", str(tests), "predictor.GazeEstimatorTest"], cwd=ROOT, check=True)
-print("PASS: isolated package and mathematical tests; Minecraft gameplay NOT tested")
+print("PASS: v0.1.4 isolated policies, legacy config, package and gaze math; Minecraft gameplay NOT tested")
