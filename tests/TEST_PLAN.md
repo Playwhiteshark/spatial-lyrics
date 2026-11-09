@@ -27,3 +27,19 @@ Use the exact Minecraft Java 26.3 / Fabric Loader 0.19.5 / Show the Lyrics 2.0.2
 - Telescope line with stationary setting enabled/disabled and while player runs.
 - Check new settings presence without Mod Menu and restored after restarting.
 - Predictor is currently a source-only prototype and should have NO in-game effect.
+
+## v0.1.4 targeted acceptance (9 November 2026 — pending user gameplay)
+
+**Known-good rollback remains v0.1.1.** Leave only ONE add-on JAR directly under `mods`.
+
+1. Startup: verify the Fabric client reaches the menu and that no Mixin failures occur. This is required because only classfiles/isolated tests were available in the development environment.
+2. Settings migration: original `See Through Walls = ON`, add-on Depth-tested = OFF; text should still be visible through normal walls. Switch Depth-tested ON while original See Through Walls ON: original wins. When original See Through Walls OFF, enabling depth testing should permit blocks to occlude words.
+3. Original layout: with `layoutMode=SCATTER`, entering the spyglass must no longer switch to LINES. The optional `Single line while scoping` toggle can still force LINES when deliberately enabled.
+4. Running: test sprint and walking with the new independent 0–100% slider at 0%, 20%, 60% and 100%, including original Anchor Follow set to 0. High speed outside on-foot running must preserve the original behaviour. Check no persistent change to the upstream config.
+5. Elytra: `Follow during elytra flight` ON and OFF in the air; turn while scoping and compare to stationary scope on the ground. Confirm no sudden sky-anchor jumps after a dimension change, using/ending scope, song change or landing.
+6. Cave/forest: Cave-safe rescue OFF then ON, minimum distance = 6 then 10 blocks. Rescue text must no longer be huge from a stale anchorPlacedDistance; too-close candidates should be rejected, rather than rendering giant words directly against the player's face.
+7. Prior-line animation: switching scoping state should not reset the current lyric's animation (v0.1.2 regression); record any issue with overlapping previous-line effects.
+
+**Not included:** gaze prediction, per-world learning, and the predicted second-try replacement of lyrics seen for under ~0.15 seconds. Future second-try must retain the original timestamp, animation phase, and use a single live renderer/proxy, not duplicate text.
+
+**Provenance:** the static tests and JAR integrity passed on 9 November 2026; no in-game video or confirmed v0.1.4 runtime test is available yet.
