@@ -36,6 +36,14 @@ This release changes **only the world-anchor direction selected for a new scoped
 
 **Verification contract:** Source-only `SpyglassPlacementTest`, `MenuTest`, `LinePresentationStateTest`, `SettingsUpgradeTest` and `SpyglassOnlyGateTest`, plus `tests/verify_jar.py` for all **five** redirect callsites. The latest `buildtools/redirect_renderer_hooks.py` must be used; an archived v0.1.2 three-hook script silently leaves `TelescopeLogic.caveRescue` and `TelescopeLogic.enforceDepth` active. Generated JAR must package only add-on classes, never original Show the Lyrics or compile-time JOML/Mixin/Minecraft stubs. The 0.1.6 JAR has not been run in-game.
 
+## In-world test fixture seam (researched, not yet implemented)
+
+The upstream **Show the Lyrics 2.0.2+26.3 JAR** has an existing synthetic preview source: `com.showthelyrics.render.PreviewState.setDemo(boolean)`. Its `standsIn(...)` selects the preview when enabled and `Lyrics3DRenderer.render` invokes `PreviewState.track()/lyrics()` to get fake timeline data **through the actual 3D renderer and placement logic**. Its native sample is a four-line 16-second loop, with each line ~4 seconds apart. This can be enabled/disabled without modifying original Spotify/media session state.
+
+For [Test Lab issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13), the smallest design is an opt-in **Start/Stop** on the original Advanced page that first proves the built-in demo works *while playing normally in-world*, with both normal and spyglass views. To accelerate to ~1s per line, intercept **only synthetic preview track/lyrics responses while the add-on test session is active**, using the original public `TrackInfo`, `Lyrics.of` and `LyricLine` types. Don't patch `LyricsService`, media providers or real playback, never write original config, and do not develop a separate renderer. Add simple session cleanup on stop/world exit; keep a minimal status indicator if genuinely useful. Stage/test this as **one independent feature before** subsequent #5 placement distribution tuning or #6 scoped elytra scaling. The existing upstream `gui.PreviewBox` is a **2D styling preview**, not an adequate world-placement fixture.
+
+Do not blindly modify any Mojang renderer; only hook the concrete signatures verified from the original 26.3 JAR. Do not include the original JAR or decompiled code in source. The user-selected `LINES`, spread 50 and apparent spyglass distance 102 remain baseline profile inputs.
+
 ## Runtime-owned data
 
 | Type | Location | Recovery/cleanup |

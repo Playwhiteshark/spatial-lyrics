@@ -4,6 +4,12 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
+## Real gameplay acceptance and the next Test Lab (9 November evening)
+
+User has now tried **v0.1.6 in Minecraft**: 70% placement variety is an improvement, 0% returns to centred as designed, and original world anchoring / mid-line presentation lock remain good. Vertical pitch still clusters around middle due to the current eight deterministic offsets (three of eight within ±0.3° at 70%). **Do not repeat already-passed unrelated tests**. Keep #5 open for separate vertical-placement tuning.
+
+**Next independent feature is a test harness, not another positioning/elytra fix.** Confirmed from the original 2.0.2+26.3 JAR: `PreviewState.setDemo(true)` feeds the **real 3D renderer** via `PreviewState.track/lyrics` with four short demo lines over 16s. Implement [issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13) as an opt-in original Advanced-page test mode, first verify existing demo, then optionally a fast synthetic 1s/2s/4s lyric fixture using **test-only** timeline injection. No media session changes, upstream config writes, separate 3D renderers or user data persistence. Auto cleanup on stop/world leave. The 2D `PreviewBox` doesn't test anchor positions. Implement/testing this as **one distinct change**, before further vertical distribution or elytra tests. This guidance does not authorize unrelated Mojang version audits.
+
 ## Current v0.1.6 single-change test candidate (9 November 2026)
 
 **Gameplay scope: only per-new-lyric spyglass world-anchor direction variation.** The original `LINES` setting, `TelescopeLogic` geometry, per-lyric latch, original animation, shader rendering, sky/proxy/apparent distances, cave/depth exclusions, and movement behaviour remain as v0.1.5. No elytra scaling change or prediction. The new `SpyglassPlacement` supplies a deterministic small angular offset (no extra raycast) on `newLine()`; slider `spyglass.positionVarietyPercent` defaults 70, is settable from the original Advanced page, and **0 restores the old centred direction**. Existing user config keys (notably apparent distance 102) persist.

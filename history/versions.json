@@ -58,8 +58,8 @@
       "file": "showlyrics-telescope-0.1.6-26.3.jar",
       "bytes": 25385,
       "sha256": "59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781",
-      "status": "Focused per-lyric spyglass world-anchor variation; isolated source build, menu, settings and class-routing tests pass; no Minecraft gameplay verified",
-      "mode": "v0.1.5 unchanged original renderer and line lock; deterministic angular offsets with 0-100% UI slider default 70, 0 legacy-centred"
+      "status": "Minecraft user-tested 2026-11-09: 70% improved spyglass whole-line position variety; 0% restores centered baseline; world anchoring and presentation latch still work; remaining vertical middle clustering noted",
+      "mode": "v0.1.5 original renderer+line lock unchanged; deterministic 8-slot angular choice, new 0-100% slider default 70; vertical pitch distribution pending tuning"
     }
   ],
   "repairKits": [
@@ -100,6 +100,6 @@
     "selectedOn": "2026-11-09",
     "reason": "First single-feature addition after focused v0.1.5: small selectable whole-line position variety when scoped, no independent elytra/scaling work",
     "sourceStatus": "Current five-hook repair builder produces v0.1.6 from own v0.1.0 legacy add-on binary; independent Java/Mixin stub tests plus packed JAR guard",
-    "notes": "Compiled original geometry/Mixin/state unchanged since v0.1.5. No real Minecraft user test yet; v0.1.5 is direct comparison, v0.1.1 known-working fallback; original upstream Show the Lyrics never included."
+    "notes": "User tested v0.1.6 and confirmed improvement at 70%, 0% fallback, existing anchor/latch behavior. Vertical positioning bias remains (8 deterministic slots); next isolated feature proposed is the upstream PreviewState-based Test Lab (#13), not a new placement/elytra fix."
   }
 }

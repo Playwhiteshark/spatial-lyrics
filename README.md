@@ -2,7 +2,7 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current development candidate (9 November 2026): v0.1.6** — adds only a bounded, adjustable per-lyric spyglass world-anchor variation on top of the v0.1.5 focused baseline. **Not yet tested in Minecraft.** v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
+> **Current development candidate (9 November 2026): v0.1.6** — adds only a bounded, adjustable per-lyric spyglass world-anchor variation on top of the v0.1.5 focused baseline. **User-tested in Minecraft:** improved off-centre placement at 70%, correct legacy centred fallback at 0%, and existing anchoring/transition lock unchanged. Vertical pitch distribution still favours the centre; further refinement pending. v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
 
 ## Current test candidate — v0.1.6 (9 November 2026)
 
@@ -12,7 +12,13 @@ The existing Show the Lyrics **Advanced** menu gains **Spyglass position variety
 
 No changes to elytra movement/scale, on-foot follow, cave rescue, add-on depth override, gaze prediction, second-chance relocation or learning. Elytra size diagnosis remains independently tracked in [issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6). The full source still temporarily relies on the separately authored v0.1.0 add-on renderer bytecode until the Loom migration in #1.
 
-The new JAR passed isolated menu, placement math, transition-state and saved-config upgrade tests and a structural check of all five original Mixin redirects; **it has not been run in Minecraft here**. For in-game acceptance, see [tests/TEST_PLAN.md](tests/TEST_PLAN.md). Roll back to v0.1.5 by swapping only the add-on JAR. All versions remain recoverable from build history; generated JARs are not committed.
+The JAR passed isolated menu, placement math, transition-state, saved-config and five-hook Mixin checks. **The user has now tested v0.1.6 in Minecraft:** variation improved, 0% restored original centring, and previously working world anchoring/transition lock remain correct. Vertical distribution is still too centre-biased. See [issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5) for remaining tuning and [Test Lab issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13) for faster reproducible testing. For in-game acceptance, see [tests/TEST_PLAN.md](tests/TEST_PLAN.md). Roll back to v0.1.5 by swapping only the add-on JAR. All versions remain recoverable from build history; generated JARs are not committed.
+
+## Next independent feature — in-world Test Lab (design only)
+
+Before another placement-tuning version or the elytra-size fix, implement a **small synthetic in-world placement test** described in [issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13). The original Show the Lyrics 2.0.2+26.3 **already supplies `PreviewState.setDemo(true)`**, and its `Lyrics3DRenderer.render` consumes the synthetic `PreviewState.track()/lyrics()` as **real 3D world lyrics**. Built-in sample timing is four lines over 16 seconds; start by exposing and verifying that hook, then add a narrowly scoped synthetic 1s/2s/4s cycle for rapid testing without Spotify.
+
+Use the existing **Show the Lyrics → Advanced** page controls for Start/Stop and cadence (future menu options only as needed); gameplay tests must occur in the world with normal player spyglass input. Always restore actual lyric/media display when stopped or leaving the world. Do **not** duplicate the 3D renderer or show fake lyric HUD text, do not change media playback/user config, and never commit original Show the Lyrics classes/assets. The original `PreviewBox` is a 2D menu styling preview and does **not** exercise world-anchor positions. Keep test harness implementation separate from #5 vertical balancing and #6 elytra scaling.
 
 ## Placement requirement — current user setup (clarified 9 November)
 
