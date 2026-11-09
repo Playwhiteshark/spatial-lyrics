@@ -1,17 +1,23 @@
-"""Redirect 3 static hook call sites in the prior, user-authored renderer mixin.
+"""Redirect five author-created legacy renderer mixin calls to current wrappers.
 
-Only changes constant-pool Methodref class_index pointers. Does not touch upstream
-Show the Lyrics code or any code instructions. Java 21 classfile format used.
+This temporary bytecode repair touches only our own original 0.1.0 add-on.
+It does not patch, repackage or redistribute the original Show the Lyrics mod.
+The original three line-lock redirects are preserved alongside cave/depth fixes.
 """
 from __future__ import annotations
 import struct
 
+BASE = "dev/lyricstelescope/TelescopeLogic"
+LINE = "dev/lyricstelescope/TelescopeLineGate"
+CAVE = "dev/lyricstelescope/TelescopeCavePolicy"
+DEPTH = "dev/lyricstelescope/TelescopeDepthPolicy"
 HOOKS = {
-    ("dev/lyricstelescope/TelescopeLogic", "newLine", "()V"),
-    ("dev/lyricstelescope/TelescopeLogic", "forceScopedLine", "()Z"),
-    ("dev/lyricstelescope/TelescopeLogic", "spyglass", "(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Quaternionf;Lnet/minecraft/world/phys/Vec3;F)Ldev/lyricstelescope/TelescopeLogic$SpyglassResult;"),
+    (BASE,"newLine","()V"): LINE,
+    (BASE,"forceScopedLine","()Z"): LINE,
+    (BASE,"spyglass","(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Quaternionf;Lnet/minecraft/world/phys/Vec3;F)Ldev/lyricstelescope/TelescopeLogic$SpyglassResult;"): LINE,
+    (BASE,"enforceDepth","()Z"): DEPTH,
+    (BASE,"caveRescue","(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Quaternionf;Lnet/minecraft/world/phys/Vec3;)Ldev/lyricstelescope/TelescopeLogic$CaveResult;"): CAVE,
 }
-NEW = b"dev/lyricstelescope/TelescopeLineGate"
 
 def patch_class(blob: bytes) -> bytes:
     dat=bytearray(blob)
@@ -22,39 +28,44 @@ def patch_class(blob: bytes) -> bytes:
         tag=dat[pos]
         if tag==1:
             size=struct.unpack_from('>H',dat,pos+1)[0]
-            entries[i]=(tag,pos,bytes(dat[pos+3:pos+3+size]))
-            pos+=3+size
+            entries[i]=(tag,pos,bytes(dat[pos+3:pos+3+size]));pos+=3+size
         elif tag in (3,4,9,10,11,12,17,18):
-            entries[i]=(tag,pos,struct.unpack_from('>HH',dat,pos+1) if tag not in (3,4) else None)
-            pos+=5
+            entries[i]=(tag,pos,struct.unpack_from('>HH',dat,pos+1) if tag not in (3,4) else None);pos+=5
         elif tag in (5,6):
             entries[i]=(tag,pos,None);pos+=9;i+=1
         elif tag in (7,8,16,19,20):
             entries[i]=(tag,pos,struct.unpack_from('>H',dat,pos+1)[0]);pos+=3
         elif tag==15:
             entries[i]=(tag,pos,None);pos+=4
-        else: raise ValueError(f'CP tag {tag} at {i}')
+        else: raise ValueError(f'Unsupported CP tag {tag} at {i}')
         i+=1
-    def utf(index):
-        assert entries[index][0]==1
-        return entries[index][2].decode('utf-8')
-    def classname(index):
-        assert entries[index][0]==7
-        return utf(entries[index][2])
-    new_utf_index=count
-    new_cls_index=count+1
-    patched=0
+    def utf(idx):
+        assert entries[idx][0]==1
+        return entries[idx][2].decode('utf-8')
+    def classname(idx):
+        assert entries[idx][0]==7
+        return utf(entries[idx][2])
+    refs=[]
     for ix,(tag,p,v) in entries.items():
-        if tag!=10:continue
-        cls_index,nt_index=v
-        nt=entries[nt_index]
-        assert nt[0]==12
-        name_id,desc_id=nt[2]
-        candidate=(classname(cls_index),utf(name_id),utf(desc_id))
-        if candidate in HOOKS:
-            struct.pack_into('>H',dat,p+1,new_cls_index)
-            patched+=1
-    assert patched==3, f'Expected precisely 3 hooks, got {patched}'
-    extra=b'\x01'+struct.pack('>H',len(NEW))+NEW+b'\x07'+struct.pack('>H',new_utf_index)
-    struct.pack_into('>H',dat,8,count+2)
-    return bytes(dat[:pos])+extra+bytes(dat[pos:])
+        if tag != 10: continue
+        cls_index, nt_index=v
+        nt=entries[nt_index]; assert nt[0]==12
+        name_index, desc_index=nt[2]
+        candidate=(classname(cls_index),utf(name_index),utf(desc_index))
+        if candidate in HOOKS: refs.append((p, HOOKS[candidate]))
+    assert len(refs)==len(HOOKS), f'Expected {len(HOOKS)} hooks, found {len(refs)}'
+    owners=sorted(set(owner for _,owner in refs))
+    next_index=count
+    extra=bytearray()
+    owner_indices={}
+    for owner in owners:
+        data=owner.encode('utf-8')
+        owner_indices[owner]=next_index+1
+        extra.extend(b'\x01'+struct.pack('>H',len(data))+data)
+        extra.extend(b'\x07'+struct.pack('>H',next_index))
+        next_index+=2
+    assert next_index < 65535
+    for p,owner in refs:
+        struct.pack_into('>H',dat,p+1,owner_indices[owner])
+    struct.pack_into('>H',dat,8,next_index)
+    return bytes(dat[:pos])+bytes(extra)+bytes(dat[pos:])
