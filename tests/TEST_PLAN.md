@@ -1,3 +1,16 @@
+# Full-source migration v0.1.8 — minimal runtime parity acceptance
+
+This is **only a build/source migration**. No new gameplay options, positioning tuning or elytra improvements are authorized. The CI source-only build and automated tests are not a substitute for actual Minecraft startup.
+
+- Install **one** source-built candidate JAR alongside the original `showthelyrics-2.0.2-26.3.jar`; archive v0.1.7 in `mods/unused`. Keep both original and add-on settings files unchanged.
+- Launch Minecraft 26.3 and enter a world. Confirm real original LINES lyrics appear and the v0.1.7 **Test Lab still generates synthetic lines** with normal view and spyglass.
+- Verify that spyglass position variety still works at the **existing saved setting** (including 0% centred fallback if that's the chosen setting). The lyric world anchor and per-lyric mode should not suddenly become unstable; report only if they regress.
+- Stop Test Lab and check normal lyrics resume. A single focused runtime report suffices. If failed, restore known-working v0.1.7 and provide `.minecraft/logs/latest.log`. Do **not** test elytra scaling or vertical rebalancing as part of this migration.
+
+Code and build checks are separate: clean GitHub runner `gradle clean build`, JUnit source tests and `scripts/verify_source_only.py --jar`. No `legacy-0.1.0.jar` present on the runner.
+
+---
+
 # Spatial Lyrics v0.1.7 — Test Lab acceptance (only new feature)
 
 Install only `Spatial-Lyrics-v0.1.7-Fabric-26.3.jar` alongside the original `showthelyrics-2.0.2-26.3.jar`. Leave all existing original Show the Lyrics settings and v0.1.6 spyglass sliders unchanged. User has already confirmed world anchoring, presentation lock and 0% fallback; **do not ask to retest these unrelated unchanged behaviours**.

@@ -34,7 +34,7 @@ This release changes **only the world-anchor direction selected for a new scoped
 
 **0% = 0°/0° offset**, which returns the original quaternion unchanged and reproduces legacy centred direction. Each separate lyric receives a different initial orientation but never jumps during its current line; preserving the v0.1.5 `LinePresentationState` is intentional. No elytra special rules or flight-size correction, deferred to #6.
 
-**Verification contract:** Source-only `SpyglassPlacementTest`, `MenuTest`, `LinePresentationStateTest`, `SettingsUpgradeTest` and `SpyglassOnlyGateTest`, plus `tests/verify_jar.py` for all **five** redirect callsites. The latest `buildtools/redirect_renderer_hooks.py` must be used; an archived v0.1.2 three-hook script silently leaves `TelescopeLogic.caveRescue` and `TelescopeLogic.enforceDepth` active. Generated JAR must package only add-on classes, never original Show the Lyrics or compile-time JOML/Mixin/Minecraft stubs. The 0.1.6 JAR has not been run in-game.
+**Verification contract:** Source-only `SpyglassPlacementTest`, `MenuTest`, `LinePresentationStateTest`, `SettingsUpgradeTest` and `SpyglassOnlyGateTest`, plus `tests/verify_jar.py` for all **five** redirect callsites. The former five-hook bytecode patcher has been **removed**. Source code directly owns the active injection points, with legacy cave/depth interventions excluded. Generated JAR must package only add-on classes, never original Show the Lyrics or compile-time JOML/Mixin/Minecraft stubs. The 0.1.6 JAR has not been run in-game.
 
 ## In-world Test Lab integration (implemented in v0.1.7; gameplay validation pending)
 
@@ -58,11 +58,15 @@ Do not blindly modify any Mojang renderer; only hook the concrete signatures ver
 
 No service, watcher, telemetry, background scheduler, external network connection or Windows global security change.
 
-## Source limitation
+## Full-source architecture (9 November 2026)
 
-The early authored 0.1.0 Java code was not retained as a complete, clean source tree, only its **compiled add-on JAR and disassembly**. Later `build.py` compiles newly authored Java classes, patches the 0.1.0 compiled add-on Mixin and repackages the add-on (never upstream classes). This does **not** satisfy a full-source reproducible open-source release.
+The active add-on `TelescopeLogic` and `LyricsRendererMixin` have now been reconstructed as independently authored Java source. The missing renderer is **not supplied by a compiled JAR** anymore. All other active v0.1.7 classes live in `src/main/java` under one Fabric Loom/Gradle/Java25 project. `build.py` delegates to Gradle; no binary patching is part of production compilation.
 
-A real source migration must reconstruct the independent renderer in Java, build against official Fabric/Java dependencies with Loom and Java 25, and stop depending on bytecode rewriting. Keep original author code out of the repository. Treat original 0.1.0 disassemblies as our own add-on's reverse engineering, not upstream original class code.
+The original Show the Lyrics 2.0.2 Fabric is a **pinned external compile-only dependency** from its published CurseMaven file. It is never copied, patched, stored or redistributed. Its private nested `Lyrics3DRenderer.CameraView` requires a **source-only, non-packaged ABI bridge** to compile the Mixin with the original exact method descriptor. This does not create a renderer, introduce a runtime dependency, or bundle an upstream class.
+
+The new `LyricsRendererMixin` retains three active world-anchor hooks: `placeAnchor TAIL`, `pushAnchor HEAD` and `pushAnchor RETURN`. It does not inject historical forced-LINES, cave-rescue or depth experiments. The original renderer continues to own texture/glyph rendering, layout, timing and shaders. `TestLabPreviewMixin` still supplies the original PreviewState timeline.
+
+**CI evidence:** clean-runner source compilation, JUnit test and JAR class-isolation check must pass before this migration is considered structurally complete. Real game testing remains necessary before claiming runtime parity with user-tested v0.1.7. See `docs/BUILD-AND-SOURCE.md` and issue #1.
 
 ## Upstream/legal
 

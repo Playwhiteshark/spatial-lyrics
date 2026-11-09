@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test build (9 November 2026): v0.1.7** — adds a session-only **in-world Test Lab**, using the original Show the Lyrics preview-to-3D-renderer path. v0.1.6's placement, scaling, world anchoring and presentation-lock classes remain unchanged. **v0.1.7 has not been tested in Minecraft.** v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
+> **Current test build (9 November 2026): v0.1.7** — adds a session-only **in-world Test Lab**, using the original Show the Lyrics preview-to-3D-renderer path. v0.1.6's placement, scaling, world anchoring and presentation-lock classes remain unchanged. **v0.1.7 Test Lab has now been confirmed working by the user in Minecraft.** The source-built v0.1.8 candidate is not yet gameplay verified. v0.1.7 is the current runtime reference.
+
+## Source rebuild — v0.1.8-source-candidate (9 November 2026)
+
+**Foundational repair, not a new gameplay feature:** all active Spatial Lyrics Java source, including the original sky/surface/proxy renderer (`TelescopeLogic`) and its actual renderer `LyricsRendererMixin`, is now independently authored and version-controlled in `src/main/java`. The historical `legacy-0.1.0.jar` *is no longer a build dependency*. Obsolete duplicate source and patch tooling have been removed from the active repository. The old `build.py` now invokes Gradle rather than repackaging bytecode.
+
+**Clean build:** Fabric Loom **1.19.4**, Java **25**, Gradle **9.9.0**, with the separately published original Show the Lyrics **2.0.2 Fabric** downloaded as a pinned `compileOnly` dependency via CurseMaven (`1707626:9466706`). It is never bundled. A tiny isolated Java source signature bridge is used to compile against upstream's private nested `CameraView` type and excluded from packaged JARs. [GitHub Actions](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/actions/workflows/build.yml) builds on a clean Linux runner and verifies that the output contains only independent add-on classes.
+
+**Acceptance boundary:** The new source-built JAR is a **candidate**, not yet accepted in Minecraft. The user has confirmed v0.1.7 Test Lab works, and v0.1.6 world anchoring/positioning/transition behaviours. Do not replace the known working v0.1.7 or label the source migration gameplay-equivalent until that one runtime parity check is completed. No vertical distribution or elytra gameplay changes are included. Full source-build instructions: [docs/BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md), [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
 
 ## v0.1.7 — built-in Test Lab (single-feature candidate)
 
@@ -85,15 +93,15 @@ In the **active v0.1.6 candidate**, the menu contains **Spyglass world lyrics**,
 
 See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, known defects, feature differences, test status, and links to their origin. Version history before this repository was created was reconstructed from actual retained build artifacts and source repair kits; **it is not original Git commit history**. Do not fabricate historical tags or test results.
 
-`0.1.0` through `0.1.3` were built as **incremental bytecode-repair packages**. The partial author-written Java source is preserved, but a normal reproducible Fabric Loom build does not yet exist. See [BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md) before modifying the renderer. The up-to-date canonical source should eventually become fully independent Java compiled with Fabric Loom and Java 25.
+`0.1.0` through `0.1.3` were built as **incremental bytecode-repair packages**. The historical binary repair process is retired; new builds use the complete, version-controlled source and a standard Fabric Loom workflow. See [BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md) for the current clean source-build contract.
 
 ## Source and testing
 
 **Repository policy:** preserve previous versions as a **documented changelog of features, bugs, fixes and test status**; do not check in historical compiled JARs or ZIP repair kits merely for archival purposes. See [Version history](docs/VERSION-HISTORY.md) and [history/versions.json](history/versions.json). The exact binaries are not necessary for ordinary users to install the current add-on.
 
-**Current build limitation:** the restored v0.1.1 repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
+**Build migration completed in source:** the formerly missing original add-on renderer and integration Mixin have been reconstructed as Java source and are compiled by Fabric Loom, with no locally retained legacy add-on binary. The source-build candidate has clean CI evidence but still requires a Minecraft gameplay parity test ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
 
-The **active v0.1.6 isolated suite** checks two switches, five sliders, persistence/reset and settings migration, per-lyric transition state, bounded anchor offsets, and all five legacy Mixin redirects. The older tests for experimental features are preserved in Git history, not run against the clean baseline. The maths-only gaze estimator under `dev/` is not packaged. Tests do **not** launch Minecraft.
+The **current full-source suite** compiles the v0.1.7 implementation from Java, checks the placement policy, builds with pinned dependencies and asserts the final JAR contains no upstream or compilation-stub classes. The older tests for experimental features are preserved in Git history, not run against the clean baseline. The maths-only gaze estimator under `dev/` is not packaged. Tests do **not** launch Minecraft.
 
 ## Planned work
 
@@ -104,9 +112,9 @@ Outstanding work is tracked in this repository's Issues. The original **Show the
 ## Repository layout
 
 ```text
-src/                       Independently authored current repair Java source (partial)
-buildtools/                Local repair-build tools, stubs and provenance (where available)
-tests/                     Standalone Java tests and test plan
+src/main/java/            Complete current first-party Java + Mixin source
+src/compileOnlyStubs/     Non-packaged signature bridge for upstream private CameraView
+src/test/java/            Current Java source tests (JUnit), plus tests/ for historical plans
 docs/                      Architecture, placement design, release and recovery history
 history/                   Retained per-version snapshot manifests
 artifacts/                 Optional local-only recovery material; ignored by Git

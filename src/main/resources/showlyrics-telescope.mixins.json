@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.lyricstelescope.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "LyricsRendererMixin",
+    "TelescopeMenuMixin",
+    "TelescopeLangMixin",
+    "TestLabPreviewMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,59 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    // Published distribution of the exact original Show the Lyrics 2.0.2 Fabric.
+    // An external compile-time dependency, not a vendored or redistributed JAR.
+    maven { url = 'https://cursemaven.com' }
+}
+
+sourceSets {
+    compileOnlyStubs {
+        java.srcDir('src/compileOnlyStubs/java')
+        compileClasspath += configurations.compileClasspath
+    }
+}
+// The real upstream CameraView nested record is private. Its source-only
+// signature bridge MUST be before CurseMaven on javac's classpath, but never
+// in the output JAR. This preserves the exact existing Mixin ABI.
+tasks.named('compileJava', JavaCompile) {
+    dependsOn tasks.named('compileCompileOnlyStubsJava')
+    def originalClasspath = classpath
+    classpath = files(sourceSets.compileOnlyStubs.output) + originalClasspath
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    compileOnly "curse.maven:show-the-lyrics-1707626:9466706"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+jar {
+    exclude('com/showthelyrics/**', 'net/minecraft/**', 'org/joml/**',
+            'com/mojang/**', 'org/spongepowered/**')
+}
+tasks.named('sourcesJar') {
+    exclude('com/showthelyrics/**')
+}
+test { useJUnitPlatform() }

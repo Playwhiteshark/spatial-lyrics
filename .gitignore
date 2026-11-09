@@ -1,26 +1,12 @@
-# Generated objects, caches and platform junk
-/build/
-/release/
-/.gradle/
-/out/
-/tmp/
-__pycache__/
-*.py[cod]
-*.class
-.DS_Store
-Thumbs.db
+# Gradle and IDE outputs
+.gradle/
+build/
+out/
 .idea/
-.vscode/
-# Never check in private Minecraft runtime, original upstream mod or user data
-.minecraft/
-worlds/
-saves/
-config/showlyrics-telescope.properties
-showthelyrics-*.jar
-*.log
-crash-reports/
-
-# Historical compiled add-on binaries belong in local recovery only, not Git.
-artifacts/
-buildtools/legacy-0.1.0.jar
+*.iml
+# Never include any upstream or legacy compiled mod binaries
+*.jar
 *.zip
+# Local user settings / game instances
+config/
+run/

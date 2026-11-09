@@ -1,5 +1,7 @@
 # Legacy artifact recovery
 
+**ARCHIVED REFERENCE ONLY (9 November 2026).** The current Spatial Lyrics project no longer needs the historic add-on binary, historical repair ZIPs, `legacy-0.1.0.jar` or any Python bytecode patcher to compile. Use the clean Fabric Loom/Java25 build in [BUILD-AND-SOURCE.md](BUILD-AND-SOURCE.md). Do not run the historical import workflow for current development or automated builds. Historical hashes and notes remain solely for provenance.
+
 The independently authored experimental JARs **v0.1.0, v0.1.1, v0.1.2 and v0.1.3** and all three retained source repair kits were packaged into a verified offline archive on **7 November 2026**:
 
 `show-the-lyrics-upgrade-migration-archive-2026-11-07.zip`
@@ -11,7 +13,7 @@ The original **Show the Lyrics** JAR is **not** included. Its All-Rights-Reserve
 
 The archive was generated during the original migration conversation. **It is intentionally not uploaded into GitHub.** The user explicitly prefers keeping historical **functionality, bugs, fixes and validation history** rather than versioned compiled releases in the source repository. The exact version notes and hashes are in [VERSION-HISTORY.md](VERSION-HISTORY.md) and [history/versions.json](../history/versions.json).
 
-This document serves only as a developer recovery path for the **old, incomplete source build**. A full-source Fabric Loom/JDK 25 build is the long-term replacement; see [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
+This document serves only as a developer recovery path for the **old, incomplete source build**. The full-source Fabric Loom/JDK25 build now replaces this historical process; see [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
 
 ## Import from a local archive
 
@@ -23,7 +25,7 @@ python scripts/import_historical_binaries.py "$env:USERPROFILE\Downloads\show-th
 
 The script checks SHA-256s against [history/versions.json](../history/versions.json) and places the optional files **locally, in Git-ignored paths**. It also extracts the author-created `buildtools/legacy-0.1.0.jar` needed by the old `build.py`. It does not install Minecraft mods or upload files. **You do not need this script or archive to play Minecraft with the existing installed add-on.**
 
-An independent source-only Fabric Loom build is still an open task. Re-running the old repair builder can produce byte-for-byte identical ZIP member contents but a different **whole-JAR SHA-256** because Python's ZIP entry timestamps are not normalized. Do not confuse that archive metadata nondeterminism with modified code.
+The independent source-only Fabric Loom build has been implemented, with gameplay parity testing remaining. Re-running the old repair builder can produce byte-for-byte identical ZIP member contents but a different **whole-JAR SHA-256** because Python's ZIP entry timestamps are not normalized. Do not confuse that archive metadata nondeterminism with modified code.
 
 ## Version status
 

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "showlyrics_telescope",
+  "version": "${version}",
+  "name": "Spatial Lyrics (Show the Lyrics add-on)",
+  "description": "Client-only world-space spyglass lyrics, placement options and Test Lab.",
+  "authors": ["Community add-on"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["showlyrics-telescope.mixins.json"],
+  "depends": {
+    "minecraft": "26.3",
+    "fabricloader": ">=0.19.5",
+    "showthelyrics": "=2.0.2+26.3"
+  }
+}
