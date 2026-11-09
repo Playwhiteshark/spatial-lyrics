@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current development candidate (9 November 2026): v0.1.6** — adds only a bounded, adjustable per-lyric spyglass world-anchor variation on top of the v0.1.5 focused baseline. **User-tested in Minecraft:** improved off-centre placement at 70%, correct legacy centred fallback at 0%, and existing anchoring/transition lock unchanged. Vertical pitch distribution still favours the centre; further refinement pending. v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
+> **Current test build (9 November 2026): v0.1.7** — adds a session-only **in-world Test Lab**, using the original Show the Lyrics preview-to-3D-renderer path. v0.1.6's placement, scaling, world anchoring and presentation-lock classes remain unchanged. **v0.1.7 has not been tested in Minecraft.** v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
+
+## v0.1.7 — built-in Test Lab (single-feature candidate)
+
+**This release adds no lyric positioning or elytra fixes.** In the original **Show the Lyrics → Advanced** tab, a **Spatial Lyrics — Test Lab** subsection now provides **Sample interval** (click to cycle 1s → 2s → 4s) and **Start test / Stop test**. Enter any Minecraft world, open Advanced, click Start test and return to the world. The Test Lab produces **eight distinct short synthetic lines** on a continuous 8-second loop at the default 1-second interval, independent of Spotify. Observe them with and without the actual spyglass. Stop by reopening Advanced and clicking Stop test; active tests also automatically stop when the world changes.
+
+Unlike a fake HUD or a 2D menu preview, it enables the original upstream `PreviewState.setDemo(true)` and supplies a short synthetic `TrackInfo` + `Lyrics` timeline to **the original `Lyrics3DRenderer`**. Therefore the existing LINES layout, Typewriter animation, ordinary placement and Spatial Lyrics spyglass world-anchor/proxy transformation are exercised by the same rendering code as actual songs. It never pauses, seeks or updates Spotify; its mode/interval are session-only, not persisted to either configuration file. The original preview state is restored when testing stops.
+
+**Limits:** This is a placement stream, not a fully interactive debug console. No test-menu scenario selector, on-screen technical overlay, single-step button, preview-only positioning mock, flight correction or vertical rebalancing is included. Additional scenarios should be separate small iterations only when useful. The new preview Mixin targets were checked against the exact original 2.0.2+26.3 JAR; isolated Java fixture, lifecycle and menu tests pass. **Live Minecraft compatibility and the actual 1-second in-world result remain user-test requirements.** If it fails, remove only v0.1.7 and restore v0.1.6.
 
 ## Current test candidate — v0.1.6 (9 November 2026)
 

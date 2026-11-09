@@ -22,7 +22,10 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.option.offset", "Surface clearance"),
       Map.entry("showlyrics_telescope.option.offset.desc", "Pull the world anchor slightly away from a raycast-hit block surface, to reduce clipping."),
       Map.entry("showlyrics_telescope.reset", "Reset Spatial Lyrics settings"),
-      Map.entry("showlyrics_telescope.reset.desc", "Restores only this extension's spyglass options; leaves Show the Lyrics untouched.")
+      Map.entry("showlyrics_telescope.reset.desc", "Restores only this extension's spyglass options; leaves Show the Lyrics untouched."),
+      Map.entry("showlyrics_telescope.testlab.header", "SPATIAL LYRICS — TEST LAB"),
+      Map.entry("showlyrics_telescope.testlab.interval", "Sample interval"),
+      Map.entry("showlyrics_telescope.testlab.startstop", "Placement stream")
     );
     public static String translate(String key) { return ENGLISH.get(key); }
 }

@@ -14,7 +14,7 @@ public class MenuTest {
     TelescopeMenu.appendToAdvanced((List) pages);
     if (pages.size()!=2 || !pages.get(1).id().equals("advanced")) throw new AssertionError("page lost");
     List<Row> added = pages.get(1).rows();
-    if (added.size()!=11) throw new AssertionError("expected 11 rows, got "+added.size());
+    if (added.size()!=15) throw new AssertionError("expected 15 rows, got "+added.size());
     if (!added.get(0).label.equals("original advanced")) throw new AssertionError("original settings lost");
     int toggles=0, sliders=0, buttons=0;
     for (Row row: added) {
@@ -42,7 +42,7 @@ public class MenuTest {
             buttons++;button.action.run();
         }
     }
-    if (toggles!=2 || sliders!=5 || buttons!=1) throw new AssertionError("wrong controls");
+    if (toggles!=2 || sliders!=5 || buttons!=3) throw new AssertionError("wrong controls");
     if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) throw new AssertionError("line lock must default ON");
     if (TelescopeSettings.booleanValue("spyglass.forceLineLayout")) throw new AssertionError("SCATTER must remain available");
     if (TelescopeSettings.numberValue("spyglass.proxyRenderDistanceBlocks")!=64.0) throw new AssertionError("reset slider");
@@ -51,6 +51,6 @@ public class MenuTest {
     Path conf=tmp.resolve("config/showlyrics-telescope.properties");
     if (!Files.exists(conf)) throw new AssertionError("expected config on disk");
     if (!"SPATIAL LYRICS — SPYGLASS".equals(TelescopeTranslations.translate("showlyrics_telescope.header"))) throw new AssertionError("i18n");
-    System.out.println("PASS: advanced page, originals retained, 2 toggles, 5 sliders, persistent config, reset, translations");
+    System.out.println("PASS: advanced page, originals retained, 2 toggles, 5 sliders, 3 buttons, persistent config, reset, translations");
  }
 }

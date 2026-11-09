@@ -14,17 +14,17 @@ from buildtools.redirect_renderer_hooks import patch_class
 ROOT = Path(__file__).resolve().parent
 legacy = ROOT / 'buildtools' / 'legacy-0.1.0.jar'
 classes = ROOT / 'build' / 'classes'
-output = ROOT / 'release' / 'showlyrics-telescope-0.1.6-26.3.jar'
+output = ROOT / 'release' / 'showlyrics-telescope-0.1.7-26.3.jar'
 output.parent.mkdir(exist_ok=True, parents=True)
 classes.mkdir(exist_ok=True, parents=True)
 sources = sorted((ROOT/'src').rglob('*.java')) + sorted((ROOT/'buildtools'/'stubs').rglob('*.java'))
 subprocess.run(['javac', '--release', '21', '-encoding', 'UTF-8', '-cp', str(legacy), '-d', str(classes),
                 *map(str, sources)], check=True)
-new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin']
+new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin', 'TestLabPreviewMixin']
 meta = {
-    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.6',
+    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.7',
     'name':'Spatial Lyrics (Show the Lyrics add-on)',
-    'description':'Client-side spyglass lyric placement variety, per-lyric transitions and native layout, using the original Show the Lyrics renderer.',
+    'description':'Client-only Spatial Lyrics with session-only real-renderer lyric Test Lab, original spyglass placement and transitions.',
     'authors':['Community add-on'], 'license':'MIT', 'environment':'client',
     'mixins':['showlyrics-telescope.mixins.json'],
     'depends':{'minecraft':'26.3','fabricloader':'>=0.19.5','showthelyrics':'=2.0.2+26.3'}
@@ -39,7 +39,7 @@ with zipfile.ZipFile(legacy, 'r') as before, zipfile.ZipFile(output,'w',zipfile.
         after.writestr(item, blob)
     for item in sorted(classes.rglob('*.class')):
         name = item.relative_to(classes).as_posix()
-        if name.startswith(('org/spongepowered/', 'org/joml/', 'net/minecraft/')): continue
+        if name.startswith(('org/spongepowered/', 'org/joml/', 'net/minecraft/', 'com/showthelyrics/')): continue
         after.write(item, name)
     after.writestr('fabric.mod.json',json.dumps(meta,indent=2)+'\n')
     after.writestr('showlyrics-telescope.mixins.json',json.dumps(mx,indent=2)+'\n')

@@ -11,8 +11,19 @@
 | 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **User tested; broad failure reported. Rejected as development baseline.** |
 | 0.1.5 | 9 Nov | `718ba30fc5ab68209d6d82228edc7ac28aa63634e78c80b8002362939cd5b958` | 22,988 bytes | **Focused spyglass candidate; isolated tests only, awaiting Minecraft test** |
 | 0.1.6 | 9 Nov | `59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781` | 25,385 bytes | **User-tested: 70% improved, 0% restored centre; remaining vertical-centre bias** |
+| 0.1.7 | 9 Nov | `3ce2d21a850fa8522423b655f735998146644a29f376253a06acebd358e218b2` | 30,053 bytes | **Test Lab compiled/isolated tested; Minecraft test pending** |
 
 The v0.1.0–v0.1.3 hashes came from retained original JARs on 7 November; v0.1.4–v0.1.5 hashes were calculated from their respective 9 November test builds. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
+
+### v0.1.7 — synthetic in-world Test Lab (9 November 2026)
+
+- **Single addition**: original Advanced page has a `Spatial Lyrics — Test Lab` subsection with **Sample interval** (1s / 2s / 4s, default 1s) and **Start test / Stop test**. Test runs only in a loaded world. No settings file or user-owned music data written.
+- Reuses original Show the Lyrics `PreviewState.setDemo(true)` and the existing `Lyrics3DRenderer` path. A new narrowly scoped Mixin intercepts original `PreviewState.track()`, `lyrics()` while session active, supplying a deterministic eight-line synthetic timeline (e.g. `Test 01` to `Test 08`), with a small world-change cleanup check on `standsIn(...)`. No new text rendering path, no Spotify control, no server packets, no real track modification.
+- Restores the previous original preview/demo flag on Stop; self-disables when player changes/leaves world. Interval selection stays session-only. The original Show the Lyrics config and all v0.1.6 user settings stay untouched.
+- The final JAR adds only `TestLab.class` and `TestLabPreviewMixin.class`, and updates menu, translations and metadata/mixin config. Original independent `TelescopeLogic`, `TelescopeLineGate`, `SpyglassPlacement`, `LinePresentationState`, and five-hook `LyricsRendererMixin` are **byte-for-byte identical** to v0.1.6.
+- Isolated unit tests for 8 unique lines and clock looping (1s/2s/4s), current-world checks, start/stop, restoration of previous demo flag, no-world refusal and menu controls pass. Original upstream class names/method signatures were checked from the user's separately provided original 2.0.2+26.3 JAR. JAR archive integrity / no upstream or stub classes verified. **No live Minecraft runtime test performed.**
+- Built test artifact `Spatial-Lyrics-v0.1.7-Fabric-26.3.jar`, **30,053 bytes**, SHA-256 `3ce2d21a850fa8522423b655f735998146644a29f376253a06acebd358e218b2`. Compiled files are not committed to Git.
+- **Not implemented:** vertical distribution rebalance (#5), scoped elytra text growth (#6), future predictor (#2), a separate debug overlay, step-through test UI, or changes to existing rendering settings.
 
 ### v0.1.6 — varied spyglass world-anchor positions (9 November 2026)
 

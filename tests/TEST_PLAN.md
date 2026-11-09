@@ -1,3 +1,18 @@
+# Spatial Lyrics v0.1.7 — Test Lab acceptance (only new feature)
+
+Install only `Spatial-Lyrics-v0.1.7-Fabric-26.3.jar` alongside the original `showthelyrics-2.0.2-26.3.jar`. Leave all existing original Show the Lyrics settings and v0.1.6 spyglass sliders unchanged. User has already confirmed world anchoring, presentation lock and 0% fallback; **do not ask to retest these unrelated unchanged behaviours**.
+
+1. Load a world, open **Show the Lyrics → Advanced → Spatial Lyrics — Test Lab**. Confirm **Sample interval: Every 1s** and **Start test**.
+2. Click **Start test**, close the menu, and observe `Test 01` through `Test 08` appearing as real **world-space** lyric lines, cycling roughly once per second without a playing song. Use spyglass for some of the cycle and normal viewing for some.
+3. Reopen Advanced; click **Stop test**. The stream stops and actual original lyric/music display resumes. If Spotify happens to be playing, it must not pause or change track.
+4. While stopped, click **Sample interval** to cycle through **2s**, then **4s**, and verify the next started stream slows correspondingly.
+5. Exit/change world while Test Lab is running; it should not remain active in the next world. No persistent toggle or config changes.
+6. A single real-runtime test is enough for v0.1.7. Note bugs with Test Lab controls, missing synthetic lyrics, unwanted preview leftovers, or crashes. If Minecraft fails to launch, send `logs/latest.log` and revert to v0.1.6.
+
+This version does **not** fix the v0.1.6 vertical middle bias or elytra ballooning. The Test Lab is intended to accelerate their *separate later* fixes.
+
+---
+
 # Spatial Lyrics v0.1.6 — single feature Minecraft acceptance
 
 **Current candidate: v0.1.6; gameplay not yet verified.** Install only `Spatial-Lyrics-v0.1.6-Fabric-26.3.jar` alongside the original separately installed `showthelyrics-2.0.2-26.3.jar`. Move v0.1.5/older add-on JARs into `mods\\unused`. Keep the user's existing original Show the Lyrics configuration and four saved spyglass distance sliders unchanged (original LINES, 15/50 distance/spread, speed lead 2, follow 1, spyglass sky 192/proxy 64/apparent 102/clearance 0.35).

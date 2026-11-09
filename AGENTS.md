@@ -4,6 +4,12 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
+## v0.1.7 — Test Lab candidate implemented, awaiting in-world confirmation
+
+The next *independent* feature after user-tested v0.1.6 is now **implemented** as v0.1.7: opt-in synthetic in-world placement test via original `PreviewState.setDemo(true)`, with eight short original-text lines and selectable 1/2/4-second intervals under the **existing Advanced page**. `TestLabPreviewMixin` replaces only `PreviewState.track()/lyrics()` while Test Lab is active and observes `standsIn(...)` to stop on world change. No second renderer, new song requests, Spotify control, persistent settings, telemetric storage or graphics overlays. The original `PreviewState.demo` flag is captured and restored. Test Lab cannot start without a live client world.
+
+Source build must exclude new **compile-only** `com/showthelyrics/` stubs from packaged JAR. The renderer's five existing Mixin hooks, v0.1.6 `TelescopeLogic`, `TelescopeLineGate`, `SpyglassPlacement`, `LinePresentationState`, prior configs, and original upstream all remain untouched. A new preview mixin is the *only* new runtime injection. Isolated tests pass but live Minecraft/Fabric 26.3 startup and generated-line rendering are **not yet confirmed**. Keep [issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13) open until actual user test. Vertical pattern refinement #5 and elytra scaling #6 remain separate.
+
 ## Real gameplay acceptance and the next Test Lab (9 November evening)
 
 User has now tried **v0.1.6 in Minecraft**: 70% placement variety is an improvement, 0% returns to centred as designed, and original world anchoring / mid-line presentation lock remain good. Vertical pitch still clusters around middle due to the current eight deterministic offsets (three of eight within ±0.3° at 70%). **Do not repeat already-passed unrelated tests**. Keep #5 open for separate vertical-placement tuning.

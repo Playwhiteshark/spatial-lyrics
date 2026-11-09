@@ -14,7 +14,7 @@ import sys
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-jar = root / "release/showlyrics-telescope-0.1.6-26.3.jar"
+jar = root / "release/showlyrics-telescope-0.1.7-26.3.jar"
 if not jar.exists():
     raise SystemExit(f"Missing build artifact: {jar}")
 with zipfile.ZipFile(jar) as z:
@@ -22,7 +22,7 @@ with zipfile.ZipFile(jar) as z:
         raise SystemExit("Invalid JAR ZIP contents")
     names = set(z.namelist())
     meta = json.loads(z.read("fabric.mod.json"))
-    assert meta["version"] == "0.1.6"
+    assert meta["version"] == "0.1.7"
     assert meta["id"] == "showlyrics_telescope"
     assert all(n in names for n in (
         "dev/lyricstelescope/SpyglassPlacement.class",
@@ -30,6 +30,8 @@ with zipfile.ZipFile(jar) as z:
         "dev/lyricstelescope/TelescopeLineGate.class",
         "dev/lyricstelescope/TelescopeLogic.class",
         "dev/lyricstelescope/mixin/LyricsRendererMixin.class",
+        "dev/lyricstelescope/TestLab.class",
+        "dev/lyricstelescope/mixin/TestLabPreviewMixin.class",
     ))
     assert not any(n.startswith(("org/joml/", "org/spongepowered/", "net/minecraft/",
                                   "com/showthelyrics/")) for n in names), "compile stubs / upstream mod bundled"
@@ -53,4 +55,20 @@ gate = subprocess.check_output(
 assert "SpyglassPlacement.choose" in gate
 assert "org/joml/Quaternionf.rotateY:(F)Lorg/joml/Quaternionf;" in gate
 assert "org/joml/Quaternionf.rotateX:(F)Lorg/joml/Quaternionf;" in gate
-print("PASS: v0.1.6 ZIP, five active mixin hooks, no upstream/stub classes, bounded placement policy")
+preview_mixin = subprocess.check_output(
+    ["javap", "-v", "-p", "-classpath", str(jar),
+     "dev.lyricstelescope.mixin.TestLabPreviewMixin"], text=True
+)
+for target in (
+    "track()Lcom/showthelyrics/media/TrackInfo;",
+    "lyrics()Lcom/showthelyrics/lyrics/Lyrics;",
+    "standsIn(Lcom/showthelyrics/media/TrackInfo;Lcom/showthelyrics/lyrics/Lyrics;Lcom/showthelyrics/config/LyricsConfig;)Z",
+):
+    assert target in preview_mixin, f"Missing original PreviewState hook: {target}"
+assert "com.showthelyrics.render.PreviewState" in preview_mixin
+with zipfile.ZipFile(jar) as z:
+    mixins = json.loads(z.read("showlyrics-telescope.mixins.json"))
+    assert mixins["client"] == [
+        "LyricsRendererMixin", "TelescopeMenuMixin", "TelescopeLangMixin", "TestLabPreviewMixin"
+    ]
+print("PASS: v0.1.7 original five renderer hooks, three preview hooks, no upstream/stub classes")

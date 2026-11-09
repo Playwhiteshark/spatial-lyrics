@@ -5,6 +5,12 @@
 
 **Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
 
+## User-driven test infrastructure — v0.1.7
+
+v0.1.6 was user-tested: 70% improved world-anchor variation and 0% correctly restored centred placement. Both world anchoring and per-lyric presentation lock remained good. The same eight-point pattern tends toward the vertical middle. To avoid wasting time on repeated songs, v0.1.7 implements **only** the Test Lab: Start/Stop and 1/2/4-second synthetic lyric intervals via the original Show the Lyrics `PreviewState` and `Lyrics3DRenderer` path. Eight original-text fixtures in-world; it uses the current LINES/spyglass mode and user settings rather than a new mock renderer. The test stream is session-only, changes no Spotify or config files and auto-stops on world change.
+
+The new Mixin targets were verified against original 2.0.2+26.3 bytecode, and isolated tests validate timing, menu and cleanup. The v0.1.7 JAR still needs a Minecraft test. **Do not** simultaneously rebalance pitch or touch elytra scaling; those are future independent changes.
+
 ## First isolated placement implementation — v0.1.6
 
 After the initial v0.1.5 focused baseline and user config analysis, a **separate 0.1.6 test candidate** implements **only** varied whole-line sky/surface anchor directions during spyglass use. It preserves upstream LINES text layout, the v0.1.5 presentation latch, unchanged original `TelescopeLogic`, its original raycast/proxy scaling, and the user's saved sky/proxy/apparent/clearance values. Add-on slider **Spyglass position variety** 0–100% (default 70, 0 = old centred behaviour) is the only new control.

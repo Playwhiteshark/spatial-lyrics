@@ -56,6 +56,26 @@ public final class TelescopeMenu {
                         (Supplier<String>) () -> "Reset",
                         (BooleanSupplier) () -> true,
                         (Runnable) TelescopeSettings::reset));
+
+                // Test-only fixture uses PreviewState and the real world 3D renderer.
+                // The interval selection and active test never modify saved config.
+                combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.testlab.header"));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) () -> "Run eight sample lyrics in-world; no song or Spotify needed."));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.testlab.interval",
+                        (Supplier<String>) () -> "Sample interval",
+                        (Supplier<String>) TestLab::intervalLabel,
+                        (BooleanSupplier) () -> !TestLab.isActive(),
+                        (Runnable) TestLab::nextInterval));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.testlab.startstop",
+                        (Supplier<String>) TestLab::statusText,
+                        (Supplier<String>) TestLab::toggleLabel,
+                        (BooleanSupplier) () -> true,
+                        (Runnable) TestLab::toggle));
                 Object updated = pageType.getConstructor(String.class, String[].class, List.class)
                         .newInstance("advanced", pageType.getMethod("icon").invoke(existing), combined);
                 pages.set(index, updated);

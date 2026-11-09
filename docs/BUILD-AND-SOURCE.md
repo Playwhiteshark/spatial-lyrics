@@ -15,6 +15,12 @@ The initial independently authored 0.1.0 renderer survives only as **our add-on'
 
 The source-migration priority remains separately tracked: rewrite the authored spyglass renderer in Java, compile against official Fabric Loom / Gradle **JDK 25**, remove old bytecode patching and then verify in Minecraft. **Do not combine that architectural migration with a SCATTER, elytra, depth, cave, running-follow or prediction feature.**
 
+## Current v0.1.7 Test Lab build
+
+`build.py` continues to package the independently authored legacy renderer and the original five gated hooks, and now compiles `TestLab.java` plus `TestLabPreviewMixin.java`. Compile-time-only Java 21 stubs for the original `com.showthelyrics.render.PreviewState`, `TrackInfo`, `Lyrics`, `LyricLine`, `LyricsConfig`, and the client Minecraft world access are **excluded** from the distributed JAR via `build.py` package filters. The actual upstream Show the Lyrics 2.0.2+26.3 JAR must remain separately installed. The original binary's preview `track()`, `lyrics()` and `standsIn(...)` method descriptors were inspected before authoring the three Mixin injectors. No API guesses, or borrowed upstream source code, are required in the final JAR.
+
+Use `python scripts/test_isolated.py` with retained ignored `buildtools/legacy-0.1.0.jar` to verify all original five renderer hooks, all three new preview hook names, actual mixin metadata, no accidental `com/showthelyrics/` classes and Test Lab fixture clock / cleanup tests. v0.1.7's Java21 compile and ZIP/Mixin static checks do **not** replace Minecraft gameplay confirmation. The original independent renderer migration to full Loom/JDK25 source remains separate (#1).
+
 ## Active v0.1.5 test build
 
 Focused source built from the v0.1.2 author-created repair kit. The original experimental `TelescopeLogic` renderer bytecode remains unchanged and packaged as our own add-on code, **not** the original All Rights Reserved Show the Lyrics mod. The independent `TelescopeLineGate` redirects five old Mixin calls (newLine, forceScopedLine, spyglass, enforceDepth and caveRescue): maintain the per-lyric lock, return false for forced LINES/depth and null for cave rescue. Stale old config flags cannot activate these dropped experiments. The renderer source migration into Fabric Loom/JDK25 is still outstanding under #1.
