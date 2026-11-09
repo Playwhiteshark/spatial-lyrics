@@ -8,7 +8,7 @@
 | 0.1.1 | 7 Nov | `3f54f2d590cecdb923efdef12e7bebd53d43fbd8e935f4c005b30930c110b383` | 20,637 bytes | **Confirmed working well by user** |
 | 0.1.2 | 7 Nov | `7de522f6d34e353dad29ad60eb4ff9f19d6279659f53df5f528b91b51bdb71b4` | 23,475 bytes | **Not tested by user** as of next request |
 | 0.1.3 | 7 Nov | `84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362` | 26,040 bytes | **User tested on 9 Nov; regressions reported** |
-| 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **Isolated Java tests passed; not tested in Minecraft** |
+| 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **User tested; broad failure reported. Rejected as development baseline.** |
 
 All four hashes were calculated from the exact retained local JARs on 7 November 2026. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
 
@@ -49,6 +49,12 @@ All four hashes were calculated from the exact retained local JARs on 7 November
 - Separate experimental cave rescue rejects too-near candidates (6-block default, slider 2–12 blocks) and restores the correct render distance after the original renderer overwrites it, repairing the observed scale mismatch.
 - **Not implemented:** gaze prediction, per-world context learning, and the off-screen second-try mechanic. The user requested a lower exposure threshold and same-song-timestamp relocation, captured in the prediction design.
 - Six independent test suites passed: settings/menu, presentation lock, running-follow math, depth/cave/elytra policies, old config migration, and a source-only gaze-estimator prototype. Minecraft startup and shader compatibility remain **unverified**.
+
+### Development direction following v0.1.4 user test (9 November)
+
+The user described v0.1.4 as broadly unsuccessful, without an individually isolated failure report. **Do not promote v0.1.4 or treat its experiments as accepted**. The user's preferred earlier reference is **v0.1.3's spyglass world-placement behaviour**, not all its experimental features; the remaining focused scope issues are the forced central LINES presentation (wanted: original SCATTER layout) and elytra interaction. **v0.1.1** remains the last release explicitly praised as working well overall.
+
+Future work is **one narrowly scoped feature or defect at a time, with Minecraft testing after each change**. No code revert, compiled artifact or repair was produced by this decision. Working name **Spatial Lyrics**, user-facing feature **Spyglass Mode**; no runtime identifiers have been renamed.
 
 ## Documentation-only version history
 
