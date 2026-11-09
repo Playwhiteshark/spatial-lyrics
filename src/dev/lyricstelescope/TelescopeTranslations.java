@@ -11,6 +11,8 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.option.spyglass.desc", "Anchor distant lyrics in world space while scoping. The line remains stationary until it changes or scoping ends."),
       Map.entry("showlyrics_telescope.option.lineLock", "Finish the current lyric before switching mode"),
       Map.entry("showlyrics_telescope.option.lineLock.desc", "Keep an existing lyric in its original normal or spyglass presentation until the next lyric begins."),
+      Map.entry("showlyrics_telescope.option.variety", "Spyglass position variety"),
+      Map.entry("showlyrics_telescope.option.variety.desc", "Vary where successive complete lyric lines appear around the spyglass view. 0% restores centred placement. Each line stays anchored once created."),
       Map.entry("showlyrics_telescope.option.sky", "Sky anchor distance"),
       Map.entry("showlyrics_telescope.option.sky.desc", "Maximum distance in blocks for a newly anchored spyglass lyric. This is its apparent world position, not the proxy rendering distance."),
       Map.entry("showlyrics_telescope.option.proxy", "Rendering proxy distance"),

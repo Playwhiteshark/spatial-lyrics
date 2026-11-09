@@ -44,6 +44,7 @@ public final class TelescopeMenu {
                         (Supplier<String>) () -> "Spyglass only: other rendering experiments are intentionally disabled."));
                 addToggle(combined, fieldFactory, toggleConstructor, "spyglass.enabled", "spyglass");
                 addToggle(combined, fieldFactory, toggleConstructor, "spyglass.lockLinePresentation", "lineLock");
+                addSlider(combined, fieldFactory, sliderConstructor, "spyglass.positionVarietyPercent", "variety", 0, 100, 10);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.skyAnchorDistanceBlocks", "sky", 32, 512, 16);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.proxyRenderDistanceBlocks", "proxy", 8, 112, 4);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.apparentDistanceBlocks", "apparent", 12, 120, 3);
@@ -82,6 +83,8 @@ public final class TelescopeMenu {
         Object field = factory.invoke(null, getter, setter);
         DoubleFunction<String> formatter = val -> label.equals("offset")
                 ? String.format(Locale.ROOT, "%.2f blocks", val)
+                : label.equals("variety")
+                ? String.format(Locale.ROOT, "%.0f%%", val)
                 : String.format(Locale.ROOT, "%.0f blocks", val);
         rows.add(constructor.newInstance("showlyrics_telescope.option." + label, field, min, max, step, formatter));
     }

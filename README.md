@@ -2,7 +2,17 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current development candidate (9 November 2026): v0.1.5** — deliberately combines the confirmed v0.1.1 spyglass geometry with the v0.1.2 per-lyric presentation lock. The new focused JAR passed isolated tests but **has not been tested in Minecraft**. v0.1.1 is the known-working fallback; v0.1.3/0.1.4 experiments remain excluded.
+> **Current development candidate (9 November 2026): v0.1.6** — adds only a bounded, adjustable per-lyric spyglass world-anchor variation on top of the v0.1.5 focused baseline. **Not yet tested in Minecraft.** v0.1.5 is the immediate comparison build; v0.1.1 is the user-confirmed fallback.
+
+## Current test candidate — v0.1.6 (9 November 2026)
+
+**Exactly one gameplay change from v0.1.5: varied world-space placement of successive spyglass lyric lines.** [Issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5) is implemented in a test build, **not yet validated in Minecraft**. Normal Show the Lyrics `LINES` remains the user's selected layout; v0.1.6 changes only the **direction of a newly created spyglass world's anchor**. A tiny deterministic sequence of bounded camera-local directions (within 1.9° horizontal and 1.05° vertical at 100%) alternates new lines without continuous motion, extra rendering, or prediction. The original `TelescopeLogic` raycast, surface detection, world-anchor persistence, proxy scale/perspective, and `LinePresentationState` class are **byte-identical to v0.1.5**.
+
+The existing Show the Lyrics **Advanced** menu gains **Spyglass position variety**, a 0–100% slider in steps of 10, **70% default**. **0% restores exactly centred v0.1.5 direction selection**, so comparisons need no JAR swap. A saved prior config without this key defaults to 70%; the user's recorded apparent distance of **102 blocks** and all other existing preferences are preserved. This is an **angular placement** control, not the upstream SCATTER text layout.
+
+No changes to elytra movement/scale, on-foot follow, cave rescue, add-on depth override, gaze prediction, second-chance relocation or learning. Elytra size diagnosis remains independently tracked in [issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6). The full source still temporarily relies on the separately authored v0.1.0 add-on renderer bytecode until the Loom migration in #1.
+
+The new JAR passed isolated menu, placement math, transition-state and saved-config upgrade tests and a structural check of all five original Mixin redirects; **it has not been run in Minecraft here**. For in-game acceptance, see [tests/TEST_PLAN.md](tests/TEST_PLAN.md). Roll back to v0.1.5 by swapping only the add-on JAR. All versions remain recoverable from build history; generated JARs are not committed.
 
 ## Placement requirement — current user setup (clarified 9 November)
 
@@ -10,9 +20,9 @@ An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3
 
 When gliding with elytra while scoped, the user observes lines growing very large on approach, possibly because normal fast-flight placement interacts with fixed spyglass anchors/proxy scaling. This **cause is unverified** ([issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6)). The user also finds unscoped elytra lyrics too HUD-like; optional positions around a **predicted flight path** are a later, separately tested [prediction feature](docs/PREDICTIVE-PLACEMENT-DESIGN.md), not part of an immediate flight-size bug fix.
 
-**Actual settings supplied 9 November 2026:** the user uploaded `showthelyrics.json` and `showlyrics-telescope.properties` (no screenshots needed). Original `LINES`, distance **15**, side spread **50**, speed lead **2**, anchor follow **1**, keep-on-screen ON, face-player ON, See Through Walls ON, font scale **1.25** and Typewriter animation. Spatial Lyrics sky anchor **192**, render proxy **64**, apparent distance **102** (different from the baseline default 45), surface clearance **0.35**, spyglass and presentation lock ON. These are observed **saved config values, not proof of the currently installed JAR**. The obsolete `follow.*` flags persist in the user's properties file but are not implemented in the focused v0.1.5 runtime. Store the personal configuration snapshot in the private customization record; do not commit the raw files here. Optimise for this real LINES profile, with one or two lightweight alternate-mode checks. See [development baseline](docs/DEVELOPMENT-BASELINE.md) and the earlier project retrospective. **No code/JAR change followed the settings upload.**
+**Actual settings supplied 9 November 2026:** the user uploaded `showthelyrics.json` and `showlyrics-telescope.properties` (no screenshots needed). Original `LINES`, distance **15**, side spread **50**, speed lead **2**, anchor follow **1**, keep-on-screen ON, face-player ON, See Through Walls ON, font scale **1.25** and Typewriter animation. Spatial Lyrics sky anchor **192**, render proxy **64**, apparent distance **102** (different from the baseline default 45), surface clearance **0.35**, spyglass and presentation lock ON. These are observed **saved config values, not proof of the currently installed JAR**. The obsolete `follow.*` flags persist in the user's properties file but are not implemented in the focused v0.1.5 runtime. Store the personal configuration snapshot in the private customization record; do not commit the raw files here. Optimise for this real LINES profile, with one or two lightweight alternate-mode checks. See [development baseline](docs/DEVELOPMENT-BASELINE.md) and the earlier project retrospective. **The later v0.1.6 work changes only per-lyric spyglass placement.**
 
-## Active test candidate — v0.1.5 (9 November 2026)
+## Previous focused foundation — v0.1.5 (9 November 2026)
 
 A focused **Spatial Lyrics (Spyglass Mode)** experimental build is now the **development candidate**. It combines the unchanged v0.1.1 world-anchored spyglass renderer with the v0.1.2 per-lyric normal/spyglass presentation lock. The original Show the Lyrics SCATTER/LINES setting remains authoritative, and cave rescue and the add-on's depth override are **hard-disabled**, even when old config flags say ON. It does not include running follow, elytra adaptation, prediction or activity learning.
 
@@ -48,14 +58,14 @@ This repository is the **canonical owner** of the add-on's authored code, archit
 | Elytra-aware telescope anchor translation (experimental, independent switch) | 0.1.4 | On |
 | Cave/forest rescue proper scale and adjustable minimum distance | 0.1.4 | 6 blocks |
 
-In the **active v0.1.5 candidate**, the menu contains **Spyglass world lyrics**, **Finish current lyric before switching mode**, four placement sliders and Reset. The historical v0.1.1 menu also included depth/cave/forced-LINES experiments; v0.1.5 intentionally hard-disables these, regardless of old saved properties. Settings remain in `config/showlyrics-telescope.properties`. Predictive placement and activity learning are not active.
+In the **active v0.1.6 candidate**, the menu contains **Spyglass world lyrics**, **Finish current lyric before switching mode**, **Spyglass position variety**, four original placement sliders and Reset. The historical v0.1.1 menu also included depth/cave/forced-LINES experiments; v0.1.5 intentionally hard-disables these, regardless of old saved properties. Settings remain in `config/showlyrics-telescope.properties`. Predictive placement and activity learning are not active.
 
 ## Install and rollback
 
 1. Install the **original upstream Show the Lyrics 2.0.2+26.3 separately** using its official distribution. Do not replace or patch it.
 2. Install only one `showlyrics-telescope-<version>-26.3.jar` at the top level of `%APPDATA%\.minecraft\mods`. Keep older versions under `mods\unused`.
 3. Open Show the Lyrics settings → **Advanced** for the Telescope & World Depth options.
-4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.5 is the focused candidate; v0.1.1 is the known-working rollback build.**
+4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.6 is the one-change candidate; v0.1.5 is the closest comparison build and v0.1.1 is the user-confirmed fallback.**
 
 ## Version and provenance
 
@@ -69,7 +79,7 @@ See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, 
 
 **Current build limitation:** the restored v0.1.1 repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
 
-The **active baseline** isolated test checks the original Advanced menu's four switches and four sliders, persistence and reset. The older tests for experimental features are preserved in Git history, not run against the clean baseline. The maths-only gaze estimator under `dev/` is not packaged. Tests do **not** launch Minecraft.
+The **active v0.1.6 isolated suite** checks two switches, five sliders, persistence/reset and settings migration, per-lyric transition state, bounded anchor offsets, and all five legacy Mixin redirects. The older tests for experimental features are preserved in Git history, not run against the clean baseline. The maths-only gaze estimator under `dev/` is not packaged. Tests do **not** launch Minecraft.
 
 ## Planned work
 

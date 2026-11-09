@@ -4,6 +4,14 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
+## Current v0.1.6 single-change test candidate (9 November 2026)
+
+**Gameplay scope: only per-new-lyric spyglass world-anchor direction variation.** The original `LINES` setting, `TelescopeLogic` geometry, per-lyric latch, original animation, shader rendering, sky/proxy/apparent distances, cave/depth exclusions, and movement behaviour remain as v0.1.5. No elytra scaling change or prediction. The new `SpyglassPlacement` supplies a deterministic small angular offset (no extra raycast) on `newLine()`; slider `spyglass.positionVarietyPercent` defaults 70, is settable from the original Advanced page, and **0 restores the old centred direction**. Existing user config keys (notably apparent distance 102) persist.
+
+**Do not assert gameplay success:** v0.1.6 has isolated tests and exact-member comparison only. After actual Minecraft testing of varied anchors against the 0% fallback, decide whether #5 is accepted. **Next feature, elytra size/near-anchor diagnosis (#6), must remain a separate candidate**.
+
+Source build guard: `tests/verify_jar.py` must check the five legacy Mixin hooks still redirect to `TelescopeLineGate`; old v0.1.2 repair scripts route only three hooks, silently reintroducing discarded cave/depth paths. Use the repo's **current** five-hook helper from `buildtools/redirect_renderer_hooks.py`, not a stale repair-kit script. Independent legacy add-on renderer binary remains a temporary ignored input; do not bundle original Show the Lyrics.
+
 ## User's actual goal: separate text layout from world placement
 
 **Clarification 9 Nov:** the user's usual upstream style is **LINES**. Their word "scattered" meant successive **line anchor positions vary in the world/on screen**, not the upstream SCATTER mode. Do **not** change a layout selection to solve centre-crosshair spawning. v0.1.5 does not yet solve central anchor distribution; issue #5 is the narrow next placement concern. Retain original layout, lyric timing, animation, proxy scaling and the transition lock.
@@ -38,7 +46,7 @@ The new user-requested feature/test DAG lives in **UCL Timeline Checklist** (UCL
 
 ## Release and source rules
 
-- **v0.1.5** is the active focused candidate with unverified Minecraft behaviour; v0.1.1 is the user-confirmed fallback. v0.1.3 was user-tested with problems; v0.1.4 was rejected. v0.1.0 crashed at startup. Do not promote a release without gameplay testing.
+- **v0.1.6** is the active one-change candidate awaiting gameplay tests; v0.1.5 is the direct comparison, v0.1.1 the last user-confirmed working fallback. v0.1.3 was user-tested with problems; v0.1.4 was rejected. v0.1.0 crashed at startup. Do not promote a release without gameplay testing.
 - Retain the exact historical build hashes and incremental repair kit lineage in `docs/VERSION-HISTORY.md`. Historical logs do not become fabricated release tags or commits.
 - Current source is incomplete: `build.py` depends on the independent 0.1.0 **addon** bytecode. Complete migration to a standard Fabric Loom + Java 25 build from independently written sources is a tracked priority before public release.
 - Test Mixin annotation retention/method signatures, menu injection, config persistence, camera-state transitions, walking/sprint/mounted/flying follow and shader interop. Never assert runtime validation from compilation alone.

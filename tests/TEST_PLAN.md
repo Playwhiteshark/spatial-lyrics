@@ -1,4 +1,20 @@
-# Current v0.1.5 acceptance — correct LINES profile (9 November clarification)
+# Spatial Lyrics v0.1.6 — single feature Minecraft acceptance
+
+**Current candidate: v0.1.6; gameplay not yet verified.** Install only `Spatial-Lyrics-v0.1.6-Fabric-26.3.jar` alongside the original separately installed `showthelyrics-2.0.2-26.3.jar`. Move v0.1.5/older add-on JARs into `mods\\unused`. Keep the user's existing original Show the Lyrics configuration and four saved spyglass distance sliders unchanged (original LINES, 15/50 distance/spread, speed lead 2, follow 1, spyglass sky 192/proxy 64/apparent 102/clearance 0.35).
+
+1. **Start/gameplay:** world loads; normal unscoped LINES lyric positions and TYPEWRITER animation remain unchanged.
+2. **New in-game control:** Show the Lyrics → Advanced contains **Spyglass position variety** (0–100%, default 70%) plus the previous 2 switches and 4 original sliders. Existing `apparentDistanceBlocks=102` remains saved.
+3. **One-change comparison:** with variety **70%**, scope across several **new lyrics** at open sky or horizon. The entire line should appear at noticeably different positions around the crosshair, not always perfectly centred. It remains anchored in the world after creation while you turn.
+4. **0% fallback:** change variety to **0%**, wait for the *next lyric*, and repeat. New spyglass lyrics should use the original centred direction; scale, parallax and animation otherwise remain unchanged.
+5. **Transition regression:** raise/lower the spyglass *during the same lyric* and verify the v0.1.5 per-lyric presentation lock still behaves as before. New scoped lines adopt the varied position.
+6. **Light compatibility:** quick check of upstream SCATTER (text layout stays selected) and one See Through Walls setting, only for regressions. Do not require full multi-mode support in this change.
+7. **Elytra observation only:** giant scoped text on approach may still happen; **v0.1.6 deliberately does not fix or modify elytra behaviour**.
+
+If any runtime error, provide `.minecraft\\logs\\latest.log` and restore v0.1.5 (or known user-confirmed v0.1.1). Do not alter multiple settings while diagnosing. After accepting #5, begin a **separate** v0.1.7 candidate for elytra near-anchor/size safety (#6) only. Flight-path-aware prediction comes later.
+
+---
+
+# Previous v0.1.5 acceptance (historical) — correct LINES profile (9 November clarification)
 
 **User config supplied 9 November 2026:** the two actual config files are now available to the analysis and key values are documented in [DEVELOPMENT-BASELINE.md](../docs/DEVELOPMENT-BASELINE.md). Primary profile: upstream `LINES`, distance 15, side spread 50, speed lead 2, anchor follow 1, keep-on-screen ON, see-through ON, font scale 1.25; add-on sky 192, proxy 64, apparent 102, offset 0.35, per-line lock ON. **Do not ask for screenshots merely to recover these values**. Current installed add-on version and real v0.1.5 gameplay results remain unconfirmed. Never collect tokens or secrets from configs.
 

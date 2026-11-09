@@ -20,6 +20,7 @@ public final class TelescopeSettings {
     private static final Map<String, String> DEFAULTS = Map.of(
             "spyglass.enabled", "true",
             "spyglass.lockLinePresentation", "true",
+            "spyglass.positionVarietyPercent", "70.0",
             "spyglass.forceLineLayout", "false",
             "caves.enabled", "false",
             "mobs.depthOcclusionEnabled", "false",

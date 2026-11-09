@@ -5,6 +5,12 @@
 
 **Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
 
+## First isolated placement implementation — v0.1.6
+
+After the initial v0.1.5 focused baseline and user config analysis, a **separate 0.1.6 test candidate** implements **only** varied whole-line sky/surface anchor directions during spyglass use. It preserves upstream LINES text layout, the v0.1.5 presentation latch, unchanged original `TelescopeLogic`, its original raycast/proxy scaling, and the user's saved sky/proxy/apparent/clearance values. Add-on slider **Spyglass position variety** 0–100% (default 70, 0 = old centred behaviour) is the only new control.
+
+The design provides a minimal `SpyglassPlacement.choose(index, variety)` seam for later gaze prediction without building prediction now. The implementation and settings migration passed isolated tests; **the user has not yet provided a Minecraft runtime result**. Do not couple the later elytra scale fix to this release. Read [current acceptance tests](../tests/TEST_PLAN.md).
+
 ## Current observed profile and compatibility strategy — clarification 9 November
 
 **Known:** user mostly selects **LINES** in the original mod; lines normally originate in different view/world locations, but spyglass lyrics generally appear immediately under the crosshair. Original `SCATTER` is a *separate layout mode*. The v0.1.5 forced-LINES no-op preserves original layout choice but does **not** remedy the centre-biased placement. The user sometimes flies with an elytra and reports spyglass words becoming very large as the anchored position is approached. In ordinary flight some lyrics look too much like a screen overlay. These symptoms and an upstream-speed/spatial-proxy interaction are **not yet root-cause verified**.

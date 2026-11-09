@@ -14,7 +14,7 @@ from buildtools.redirect_renderer_hooks import patch_class
 ROOT = Path(__file__).resolve().parent
 legacy = ROOT / 'buildtools' / 'legacy-0.1.0.jar'
 classes = ROOT / 'build' / 'classes'
-output = ROOT / 'release' / 'showlyrics-telescope-0.1.5-26.3.jar'
+output = ROOT / 'release' / 'showlyrics-telescope-0.1.6-26.3.jar'
 output.parent.mkdir(exist_ok=True, parents=True)
 classes.mkdir(exist_ok=True, parents=True)
 sources = sorted((ROOT/'src').rglob('*.java')) + sorted((ROOT/'buildtools'/'stubs').rglob('*.java'))
@@ -22,9 +22,9 @@ subprocess.run(['javac', '--release', '21', '-encoding', 'UTF-8', '-cp', str(leg
                 *map(str, sources)], check=True)
 new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin']
 meta = {
-    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.5',
+    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.6',
     'name':'Spatial Lyrics (Show the Lyrics add-on)',
-    'description':'Focused client-only spyglass world lyrics, per-lyric transitions and native layout, using the original Show the Lyrics renderer.',
+    'description':'Client-side spyglass lyric placement variety, per-lyric transitions and native layout, using the original Show the Lyrics renderer.',
     'authors':['Community add-on'], 'license':'MIT', 'environment':'client',
     'mixins':['showlyrics-telescope.mixins.json'],
     'depends':{'minecraft':'26.3','fabricloader':'>=0.19.5','showthelyrics':'=2.0.2+26.3'}

@@ -28,6 +28,14 @@ Normal sprinting commonly falls below 7 blocks/s and so upstream followStrength 
 - v0.1.2 presentation lock changes scope mode only when new lyric anchor begins, and caches the previous telescope proxy transform on scope exit. Its exact lifecycle with multiple simultaneous lyrics requires in-game testing.
 - v0.1.4 on-foot following reuses the upstream renderer, changes no draw passes and restores the original configuration at render exit. Legacy per-line state remains experimental with complex overlapping prior-line effects.
 
+## v0.1.6 minimal spyglass anchor-choice seam (current)
+
+This release changes **only the world-anchor direction selected for a new scoped lyric**; it does not change the original Show the Lyrics text-layout engine. `SpyglassPlacement.choose(scopedLyricIndex, varietyPercent)` chooses one of eight bounded deterministic camera-local angular offsets. The baseline 70% corresponds to a small portion of the narrow spyglass field of view. `TelescopeLineGate.newLine()` snapshots that choice **once** for each new scoped lyric. `TelescopeLineGate.spyglass()` rotates a **copy** of the incoming JOML camera quaternion before calling the byte-identical original author-created `TelescopeLogic.spyglass(...)`. That logic still performs its usual single raycast (surface or sky), caches the world anchor, preserves creation-camera reference, proxy render distance, and apparent scale, while the original upstream renderer owns timing/glyphs and LINES/SCATTER layout. No additional renderer pass, screen-space overlay, travel sampling or prediction.
+
+**0% = 0°/0° offset**, which returns the original quaternion unchanged and reproduces legacy centred direction. Each separate lyric receives a different initial orientation but never jumps during its current line; preserving the v0.1.5 `LinePresentationState` is intentional. No elytra special rules or flight-size correction, deferred to #6.
+
+**Verification contract:** Source-only `SpyglassPlacementTest`, `MenuTest`, `LinePresentationStateTest`, `SettingsUpgradeTest` and `SpyglassOnlyGateTest`, plus `tests/verify_jar.py` for all **five** redirect callsites. The latest `buildtools/redirect_renderer_hooks.py` must be used; an archived v0.1.2 three-hook script silently leaves `TelescopeLogic.caveRescue` and `TelescopeLogic.enforceDepth` active. Generated JAR must package only add-on classes, never original Show the Lyrics or compile-time JOML/Mixin/Minecraft stubs. The 0.1.6 JAR has not been run in-game.
+
 ## Runtime-owned data
 
 | Type | Location | Recovery/cleanup |

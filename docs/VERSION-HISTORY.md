@@ -10,8 +10,18 @@
 | 0.1.3 | 7 Nov | `84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362` | 26,040 bytes | **User tested on 9 Nov; regressions reported** |
 | 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **User tested; broad failure reported. Rejected as development baseline.** |
 | 0.1.5 | 9 Nov | `718ba30fc5ab68209d6d82228edc7ac28aa63634e78c80b8002362939cd5b958` | 22,988 bytes | **Focused spyglass candidate; isolated tests only, awaiting Minecraft test** |
+| 0.1.6 | 9 Nov | `59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781` | 25,385 bytes | **One-change variety candidate; isolated tests only, awaiting Minecraft test** |
 
 The v0.1.0–v0.1.3 hashes came from retained original JARs on 7 November; v0.1.4–v0.1.5 hashes were calculated from their respective 9 November test builds. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
+
+### v0.1.6 — varied spyglass world-anchor positions (9 November 2026)
+
+- First **independent gameplay feature** after v0.1.5: for each newly scoped lyric, select one of eight bounded camera-local angular directions using `SpyglassPlacement.choose`. This offsets the entire upstream LINES lyric (not the upstream SCATTER layout). Offsets are up to **1.9° horizontal** and **1.05° vertical** at 100% and are not continuously re-selected while a lyric is in view.
+- Adds **Spyglass position variety** slider (0–100% in steps of 10; **70% default**, and **0% restores legacy centred direction**). Existing `config/showlyrics-telescope.properties` keys remain intact, including the user's saved 102-block apparent-distance slider.
+- Preserves **byte-for-byte** the independent original `TelescopeLogic`, original five-hook `LyricsRendererMixin` and v0.1.5 `LinePresentationState`; the upstream Show the Lyrics mod still owns lyric timing, formatting, animations and GPU rendering. No extra Mixin, second renderer, terrain scan, flight-detection hook, or future predictor added.
+- **Isolated tests passed**: `MenuTest` (2 switches, 5 sliders, reset), `SpyglassPlacementTest` (0% fallback, bounded deterministic varied choice), `LinePresentationStateTest` (unchanged lock), `SettingsUpgradeTest` (old config preserved), and `SpyglassOnlyGateTest` (disabled experiments). Current five-hook repair script was rebuilt and compared against packaged add-on; a stale v0.1.2 three-hook script was explicitly detected as unsafe. `tests/verify_jar.py` now rejects stale/unpatched Mixin JARs.
+- Final source-build artifact **25,385 bytes**, SHA-256 `59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781`. Compiled JAR not committed to Git. **No Minecraft gameplay testing has been confirmed.**
+- **NOT included**: the scoped elytra text-growth issue (#6), normal flight HUD-like appearance, gaze/travel prediction, offscreen retry, cave rescue, on-foot follow or depth-test changes. Keep those separate and do not label them resolved by this JAR.
 
 ### v0.1.5 — Spatial Lyrics focused baseline (9 November 2026)
 

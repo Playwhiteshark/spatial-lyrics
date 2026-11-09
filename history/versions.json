@@ -52,6 +52,14 @@
       "sha256": "718ba30fc5ab68209d6d82228edc7ac28aa63634e78c80b8002362939cd5b958",
       "status": "Focused Spatial Lyrics candidate: isolated Java/Mixin tests pass; no Minecraft gameplay yet",
       "mode": "v0.1.1 spyglass renderer plus v0.1.2 lock; forced line/depth/cave hooks disabled"
+    },
+    {
+      "version": "0.1.6",
+      "file": "showlyrics-telescope-0.1.6-26.3.jar",
+      "bytes": 25385,
+      "sha256": "59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781",
+      "status": "Focused per-lyric spyglass world-anchor variation; isolated source build, menu, settings and class-routing tests pass; no Minecraft gameplay verified",
+      "mode": "v0.1.5 unchanged original renderer and line lock; deterministic angular offsets with 0-100% UI slider default 70, 0 legacy-centred"
     }
   ],
   "repairKits": [
@@ -88,10 +96,10 @@
     "rebuildNote": "Legacy build rewrites five own-addon Mixin Methodrefs and patches original add-on annotation; still requires 0.1.0 independent add-on bytecode. No upstream compiled classes bundled."
   },
   "activeDevelopmentBaseline": {
-    "version": "0.1.5",
+    "version": "0.1.6",
     "selectedOn": "2026-11-09",
-    "reason": "User requests a focused middle-ground: original spyglass projection and v0.1.2 transition lock, excluding v0.1.3/0.1.4 experimental movement/depth/cave",
-    "sourceStatus": "legacy independent add-on bytecode still required; authored Java repaired as narrow v0.1.5 test candidate",
-    "notes": "All user-facing tested functionality awaits Minecraft acceptance. Historical versions remain documented, not committed as compiled JARs."
+    "reason": "First single-feature addition after focused v0.1.5: small selectable whole-line position variety when scoped, no independent elytra/scaling work",
+    "sourceStatus": "Current five-hook repair builder produces v0.1.6 from own v0.1.0 legacy add-on binary; independent Java/Mixin stub tests plus packed JAR guard",
+    "notes": "Compiled original geometry/Mixin/state unchanged since v0.1.5. No real Minecraft user test yet; v0.1.5 is direct comparison, v0.1.1 known-working fallback; original upstream Show the Lyrics never included."
   }
 }
