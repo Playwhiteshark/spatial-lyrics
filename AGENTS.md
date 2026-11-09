@@ -4,6 +4,16 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
+## User's actual goal: separate text layout from world placement
+
+**Clarification 9 Nov:** the user's usual upstream style is **LINES**. Their word "scattered" meant successive **line anchor positions vary in the world/on screen**, not the upstream SCATTER mode. Do **not** change a layout selection to solve centre-crosshair spawning. v0.1.5 does not yet solve central anchor distribution; issue #5 is the narrow next placement concern. Retain original layout, lyric timing, animation, proxy scaling and the transition lock.
+
+**Elytra:** user reports fixed spyglass words seeming near, then ballooning in scale on approach, plus unscoped flying lyrics seeming HUD-like. Interaction between upstream flight-speed lead/follow and spyglass proxy/anchor is a **hypothesis to inspect**, not a proved implementation cause. Limit immediate elytra work to a separately tested size/near-anchor safety fix (#6). User wishes for flight-path-aware world-spatial positioning **later**, after predictive gaze/travel sampling (#2).
+
+**Configuration/profile first:** capture screenshots of original Show the Lyrics layout, distance, speed/follow, visibility, shader settings and the add-on's four sliders; do not infer user values from defaults. Optimise first for user LINES + spyglass + occasional elytra, with light smoke tests for SCATTER, unscoped, and alternative visibility contexts. Avoid reading/storing secret-bearing upstream config files in Git.
+
+**Reuse the earlier project retrospective carefully:** one known-good vertical slice; narrow placement/context contract; one independently tested feature per build; test UI/gameplay cases beyond the favourite scenario; avoid specific case assumptions that later force cross-cutting rewrites. Keep the contract extensible but **do not construct a general compatibility engine or predictor before needed**.
+
 ## Current focused candidate (9 November 2026)
 
 The user corrected the earlier v0.1.1-only rollback: the good development middle ground must **also retain v0.1.2's per-lyric presentation lock**. Issue #8 scopes **v0.1.5** exactly: original v0.1.1 renderer/proxy + v0.1.2 transition lock, original SCATTER layout preserved, cave and add-on depth override hard-disabled even with legacy config flags. **No running follow, elytra fix, prediction, activity learning or unseen retry.** Current release candidate has only isolated Java/Mixin tests, not Minecraft acceptance.
@@ -28,7 +38,7 @@ The new user-requested feature/test DAG lives in **UCL Timeline Checklist** (UCL
 
 ## Release and source rules
 
-- **v0.1.1** is the active source and user-confirmed baseline. v0.1.3 was user-tested with problems and v0.1.4 was user-tested and rejected. v0.1.0 has a confirmed startup crash. Do not promote a new release without Minecraft gameplay testing.
+- **v0.1.5** is the active focused candidate with unverified Minecraft behaviour; v0.1.1 is the user-confirmed fallback. v0.1.3 was user-tested with problems; v0.1.4 was rejected. v0.1.0 crashed at startup. Do not promote a release without gameplay testing.
 - Retain the exact historical build hashes and incremental repair kit lineage in `docs/VERSION-HISTORY.md`. Historical logs do not become fabricated release tags or commits.
 - Current source is incomplete: `build.py` depends on the independent 0.1.0 **addon** bytecode. Complete migration to a standard Fabric Loom + Java 25 build from independently written sources is a tracked priority before public release.
 - Test Mixin annotation retention/method signatures, menu injection, config persistence, camera-state transitions, walking/sprint/mounted/flying follow and shader interop. Never assert runtime validation from compilation alone.

@@ -4,6 +4,14 @@ An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3
 
 > **Current development candidate (9 November 2026): v0.1.5** — deliberately combines the confirmed v0.1.1 spyglass geometry with the v0.1.2 per-lyric presentation lock. The new focused JAR passed isolated tests but **has not been tested in Minecraft**. v0.1.1 is the known-working fallback; v0.1.3/0.1.4 experiments remain excluded.
 
+## Placement requirement — current user setup (clarified 9 November)
+
+**User's usual original Show the Lyrics layout is LINES**, not SCATTER. "Different spots" means **successive complete lyric lines appear in varied positions around the player's view/world**; it does NOT mean the upstream SCATTER text-layout algorithm. Current spyglass lines appear too consistently under the centre crosshair. That is an **anchor placement/distribution defect** ([issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5)), not a force-LINES issue. v0.1.5 hard-disabling `forceScopedLine()` preserves selected formatting but does **not** implement varied anchor distribution.
+
+When gliding with elytra while scoped, the user observes lines growing very large on approach, possibly because normal fast-flight placement interacts with fixed spyglass anchors/proxy scaling. This **cause is unverified** ([issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6)). The user also finds unscoped elytra lyrics too HUD-like; optional positions around a **predicted flight path** are a later, separately tested [prediction feature](docs/PREDICTIVE-PLACEMENT-DESIGN.md), not part of an immediate flight-size bug fix.
+
+**No current settings snapshot has been received.** First obtain the user's existing Show the Lyrics layout/movement/depth sliders and Spatial Lyrics sky/proxy/apparent/clearance settings (screenshots preferred, no credentials). Optimise for that actual profile, then make one or two lightweight alternative-mode smoke checks. See [development baseline](docs/DEVELOPMENT-BASELINE.md) for the context-compatible feature method informed by the earlier project retrospective. These clarifications make **no runtime/code changes**.
+
 ## Active test candidate — v0.1.5 (9 November 2026)
 
 A focused **Spatial Lyrics (Spyglass Mode)** experimental build is now the **development candidate**. It combines the unchanged v0.1.1 world-anchored spyglass renderer with the v0.1.2 per-lyric normal/spyglass presentation lock. The original Show the Lyrics SCATTER/LINES setting remains authoritative, and cave rescue and the add-on's depth override are **hard-disabled**, even when old config flags say ON. It does not include running follow, elytra adaptation, prediction or activity learning.
@@ -18,7 +26,7 @@ The [v0.1.1 baseline](docs/DEVELOPMENT-BASELINE.md) remains the rendering refere
 
 The user's goal is a **controlled engineering starting point**, not just a comfort rollback. Keep the working spyglass perspective unchanged. Disable forced single-line, add-on depth testing and cave rescue during baseline tests **using the existing Advanced menu**; these options are still present in the old working JAR and aren't independently fixed here.
 
-**One change per future release**: first establish what SCATTER does with the baseline toggles OFF; then address any resulting scope-layout defect; then elytra separately; then consider the per-line presentation lock and all other experiments. Do not combine unrelated fixes or rename the Fabric mod ID during baseline work.
+**One change per future release**: first confirm the user's LINES mode and current settings, establish centre-biased spyglass anchor behaviour, then fix varied whole-line **world placement** without changing layout; diagnose scoped elytra scale separately; later add opt-in flight-path prediction. Do not bundle unrelated features or rename the Fabric mod ID during baseline work.
 
 This repository is the **canonical owner** of the add-on's authored code, architecture, tests, release history and outstanding issues. The earlier private notes record is an installation/recovery pointer, not a second copy of product architecture.
 
@@ -40,14 +48,14 @@ This repository is the **canonical owner** of the add-on's authored code, archit
 | Elytra-aware telescope anchor translation (experimental, independent switch) | 0.1.4 | On |
 | Cave/forest rescue proper scale and adjustable minimum distance | 0.1.4 | 6 blocks |
 
-In the **active v0.1.1 source**, the menu includes only spyglass on/off, single-line override, depth testing, cave rescue, four placement sliders and reset. Turn the last three optional behaviours OFF during the engineering baseline test. Later features are shown above as historical provenance, **not current functionality**. Settings remain in `config/showlyrics-telescope.properties`. The predictive model and activity learning were never integrated into the runtime.
+In the **active v0.1.5 candidate**, the menu contains **Spyglass world lyrics**, **Finish current lyric before switching mode**, four placement sliders and Reset. The historical v0.1.1 menu also included depth/cave/forced-LINES experiments; v0.1.5 intentionally hard-disables these, regardless of old saved properties. Settings remain in `config/showlyrics-telescope.properties`. Predictive placement and activity learning are not active.
 
 ## Install and rollback
 
 1. Install the **original upstream Show the Lyrics 2.0.2+26.3 separately** using its official distribution. Do not replace or patch it.
 2. Install only one `showlyrics-telescope-<version>-26.3.jar` at the top level of `%APPDATA%\.minecraft\mods`. Keep older versions under `mods\unused`.
 3. Open Show the Lyrics settings → **Advanced** for the Telescope & World Depth options.
-4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.1 is the chosen development and rollback baseline.**
+4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.5 is the focused candidate; v0.1.1 is the known-working rollback build.**
 
 ## Version and provenance
 

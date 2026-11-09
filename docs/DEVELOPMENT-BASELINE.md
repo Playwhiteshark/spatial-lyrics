@@ -5,6 +5,21 @@
 
 **Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
 
+## Current observed profile and compatibility strategy — clarification 9 November
+
+**Known:** user mostly selects **LINES** in the original mod; lines normally originate in different view/world locations, but spyglass lyrics generally appear immediately under the crosshair. Original `SCATTER` is a *separate layout mode*. The v0.1.5 forced-LINES no-op preserves original layout choice but does **not** remedy the centre-biased placement. The user sometimes flies with an elytra and reports spyglass words becoming very large as the anchored position is approached. In ordinary flight some lyrics look too much like a screen overlay. These symptoms and an upstream-speed/spatial-proxy interaction are **not yet root-cause verified**.
+
+**Unknown:** actual original Show the Lyrics movement and anchor-follow/speed-lead values, font/scale/distance, render mode and other options; current four Spatial Lyrics slider values; precise reproduction scenario and whether v0.1.5 was tested. **Do not substitute defaults for a user settings snapshot.** Screenshots are preferred before any new code.
+
+**Feature contract approach (based on earlier project retrospective, not over-engineering):**
+- Separate `TextLayout` (LINES, SCATTER or other upstream formats) from **world-anchor choice**, **proxy placement/scaling**, **player-motion interpretation**, and **render timing/animation state**. Pass small read-only context (scope mode, motion mode, camera/FOV, velocity, selected upstream options) to a single chosen placement policy; preserve an explicit fallback to upstream placement when data is missing. This is an interface design for a future change, not a request to implement generic adapters now.
+- First prove one complete in-game sequence for **LINES + stationary/on-foot spyglass** with per-lyric transition lock, using the actual user settings. Then introduce **varied line anchor positions** in one isolated candidate; do not mix prediction in.
+- Flight diagnosis is separate: test same song and settings on foot, gliding unscoped, gliding scoped, and while transitioning scope in air. Identify if close anchored text naturally grows or proxy/scale rules amplify it. Correct only size/near-anchor safety before developing any predicted flight-corridor design.
+- Light, representative compatibility smoke checks: original SCATTER arrangement, original See Through Walls on/off where appropriate, shaders ON/OFF if a visibility discrepancy appears, and one alternative movement state. No exhaustive combinatorial testing or new framework at this stage.
+- A future gaze/travel predictor can supply candidate anchor offsets through the same narrow seam. Flight-path world placement is a **future independent feature**, not a hidden part of the immediate elytra fix.
+
+This applies the earlier project retrospective lessons on avoiding a one-scenario prototype, keeping one canonical runnable path, small feature contracts and real end-to-end acceptance beyond isolated tests. Preserve the old source/test history but do not merge failed multi-feature experiments into a new JAR.
+
 ## Verified reference
 
 Use the source and authored renderer behaviour of **Show the Lyrics Telescope v0.1.1**, which the user explicitly confirmed worked well in-game. The user also liked the spyglass view in v0.1.3, but that is **not evidence that v0.1.3's additional movement hooks worked**.

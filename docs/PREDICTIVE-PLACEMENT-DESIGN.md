@@ -1,6 +1,16 @@
 # Predictive Lyric Placement — design (7 November 2026)
 
-Status: **design and isolated mathematics prototype only**; not active in the v0.1.4 Minecraft release. The original Show the Lyrics **owns lyric timestamps, Spotify, animation, and GPU rendering**. Use its `placeAnchor`/`pushAnchor` transforms, not a second renderer. Minecraft 26.3 Fabric client-side add-on; no Mod Menu prerequisite.
+Status: **design and isolated mathematics prototype only**; not active in the v0.1.5 Minecraft candidate. The original Show the Lyrics **owns lyric timestamps, Spotify, animation, and GPU rendering**. Use its `placeAnchor`/`pushAnchor` transforms, not a second renderer. Minecraft 26.3 Fabric client-side add-on; no Mod Menu prerequisite.
+
+## Later-phase user direction — 9 November 2026
+
+The user's ordinary layout is **LINES**. "Scattered" in earlier discussion meant successive *whole lyric lines appearing at different world/screen coordinates*, **not** changing upstream text layout to SCATTER. Immediate centre-crosshair-biased spyglass placement belongs to [issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5) and should be improved independently of prediction.
+
+**Flight-path vision, later:** unscoped elytra lyrics currently feel too HUD-attached; the user imagines world-anchored lines in and around the predicted flight corridor rather than locked to the screen. Defer this until gaze+travel prediction is working in read-only mode and the independent spyglass-elytra **near-anchor/scale** issue [#6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6) is diagnosed. Prediction should propose a suitable *world anchor* near an anticipated path, while the upstream LINES layout, animation progress and original rendering remain intact. Do not glue text to the camera or teleport clearly viewed text.
+
+Design separable lightweight context fields for upstream layout, spyglass state, flying/grounded motion, camera/FOV, player velocity and the upstream distance/follow/speed-lead settings. Use a single anchor-policy boundary, one renderer and a conservative no-prediction fallback; don't prematurely implement a general-purpose multi-mode layer. Default test profile is user's actual LINES configuration (still awaiting screenshots); only a couple of representative alternate-mode smoke tests are needed early. This follows the earlier project integration and future-proofing lessons: small contracts, one running vertical slice, and tests against realistic variation rather than retrofits after overfitting to one demonstration.
+
+No prediction feature is active in v0.1.5. These are product requirements, not implementation claims.
 
 ## Core rules
 

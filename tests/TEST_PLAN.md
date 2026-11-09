@@ -1,4 +1,18 @@
-# Spatial Lyrics v0.1.5 — current Minecraft acceptance
+# Current v0.1.5 acceptance — correct LINES profile (9 November clarification)
+
+**Before testing new mechanics:** capture a screenshot of each relevant original Show the Lyrics settings page (layout LINES, distance/scale, speed lead, anchor follow, See Through Walls and any around-player modes) and the four Spatial Lyrics placement sliders. Avoid copying secrets/tokens from raw configs. Actual values have not been supplied yet.
+
+1. **Usual LINES, normal view:** play several new lyrics while standing and moving. Record whether the *whole line's screen/world anchor* varies naturally from lyric to lyric. This is **not** a SCATTER-layout test.
+2. **Usual LINES, spyglass view:** play successive new lyrics while scoped in an open area. Observe whether each whole line consistently appears under the crosshair, despite upstream LINES layout being unchanged. Preserve snapshots for anchor diversity before implementing issue #5.
+3. **Current transition lock:** raise and lower spyglass mid-lyric in each direction; observe whether the current text's form/animation stays stable until the next lyric.
+4. **Elytra diagnosis:** same settings and similar scene, compare grounded scoped, gliding unscoped, gliding scoped and changing scope mid-flight. Note how far away words appear, whether they are world-stationary, and whether they balloon when approaching. Do not assume normal speed-lead is the complete cause.
+5. **Light non-primary compatibility:** quick check original SCATTER and one other original visibility/motion setting only for regressions. Don't redesign around these configurations before the main LINES case works.
+
+The **first future standalone fix** is varied world-anchor placement for whole LINES lyrics; **second** is safe scoped elytra size/proximity. Attractive flight-path-aware positioning belongs to later prediction work. No new JAR was built from this clarification. The older test plan below is retained only as historical/provenance material.
+
+---
+
+## Earlier v0.1.5 test runbook (historical; mode wording superseded)
 
 These are the tests for the newly constructed *middle-ground* candidate. **No in-game result is yet confirmed.** Original Show the Lyrics 2.0.2+26.3 plus one v0.1.5 JAR must be installed; all earlier add-on JARs go into mods/unused.
 
