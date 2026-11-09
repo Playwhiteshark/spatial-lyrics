@@ -34,18 +34,13 @@ See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, 
 
 `0.1.0` through `0.1.3` were built as **incremental bytecode-repair packages**. The partial author-written Java source is preserved, but a normal reproducible Fabric Loom build does not yet exist. See [BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md) before modifying the renderer. The up-to-date canonical source should eventually become fully independent Java compiled with Fabric Loom and Java 25.
 
-## Recovery and isolated regression checks
+## Source and testing
 
-The full, exact historical binary archive was retained as a [conversation download](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/3) and its SHA-256 recorded in [legacy artifact recovery](docs/LEGACY-ARTIFACT-IMPORT.md). **It has not been uploaded to GitHub yet**, so a fresh checkout currently lacks `buildtools/legacy-0.1.0.jar` and cannot run the old repair builder without explicit archive import. That is tracked, not hidden.
+**Repository policy:** preserve previous versions as a **documented changelog of features, bugs, fixes and test status**; do not check in historical compiled JARs or ZIP repair kits merely for archival purposes. See [Version history](docs/VERSION-HISTORY.md) and [history/versions.json](history/versions.json). The exact binaries are not necessary for ordinary users to install the current add-on.
 
-After supplying the verified archive, use:
+**Current build limitation:** the legacy repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
 
-```powershell
-python scripts/import_historical_binaries.py "C:\path\to\show-the-lyrics-upgrade-migration-archive-2026-11-07.zip"
-python scripts/test_isolated.py
-```
-
-Those tests verify the author-created menu, per-line lock, speed-follow and non-deployed gaze estimator. They do **not** launch Minecraft. The archive contains no original upstream JAR.
+The isolated Java tests cover the menu, per-line lock, on-foot follow and a **not-deployed** gaze estimator. They do **not** launch Minecraft.
 
 ## Planned work
 
@@ -61,7 +56,7 @@ buildtools/                Local repair-build tools, stubs and provenance (where
 tests/                     Standalone Java tests and test plan
 docs/                      Architecture, placement design, release and recovery history
 history/                   Retained per-version snapshot manifests
-artifacts/                 Historical authored add-on builds only (when imported)
+artifacts/                 Optional local-only recovery material; ignored by Git
 dev/                       Source-only research prototypes (not shipped)
 ```
 
