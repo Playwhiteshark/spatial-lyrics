@@ -39,10 +39,14 @@ All four hashes were calculated from the exact retained local JARs on 7 November
 - Gaze-estimation prototype tested separately and **not shipped as gameplay code**; comprehensive future-context-learning design created.
 - Java compile/static tests passed. **No in-game launch or performance measurement** reported.
 
+## Documentation-only version history
+
+The user prefers preserving *what each version did*, *what broke*, *what changed*, and *whether gameplay was actually tested*, not keeping every old compiled JAR in Git. The hashes below are optional provenance and identity evidence, **not an instruction to publish compiled binaries**. The last known-working user build is 0.1.1; newer builds require a Minecraft test.
+
 ## Artifact integrity and recovery
 
 The migration source bundle supplied in the original ChatGPT exchange is `showlyrics-telescope-source-repair-kit-0.1.3.zip`. It includes the authored Java source, `build.py`, patch scripts, original 0.1.0 **add-on** binary, a v0.1.3 JAR, tests and the predictive design; it does *not* contain the upstream original Show the Lyrics JAR. The v0.1.1 and v0.1.2 repair kits and their JARs were also retained as local conversation artifacts.
 
-A local archival package may preserve these files for exact recovery; until all binary artifacts have actually been committed/uploaded, the hashes above are authoritative identification, **not claims of available GitHub Releases**. Any published artifact must be checked against these hashes.
+The original repair-kit archive is optional local recovery material, **not part of the required repository migration**. No historical compiled JAR or ZIP upload is planned. These hashes document the original build identities; they are **not claims of GitHub release assets**. Future distributable builds should come from fully authored source.
 
 No historical tag, release or source snapshot should be invented to represent tests or source completeness that never happened. The long-term goal is independently authored full Java source and a proper Fabric Loom rebuild.
