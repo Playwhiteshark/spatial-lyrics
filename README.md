@@ -1,8 +1,18 @@
-# Show the Lyrics Upgrade — Telescope & World Depth
+# Spatial Lyrics — add-on for Show the Lyrics
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
 > **Compatibility status (9 November 2026):** **v0.1.1 is user-confirmed working.** The user has since launched **v0.1.3** and reported weak running following, wrong wall-depth precedence, intrusive cave text, and poorly coordinated elytra+scope movement. **v0.1.4 is a focused test candidate** addressing these; its isolated Java tests pass, but Minecraft/Complementary Unbound runtime has NOT been tested. v0.1.0 is a known startup failure.
+
+## Current direction — baseline freeze (9 November 2026)
+
+**Working name: Spatial Lyrics.** In Minecraft the item is called a **spyglass**, not a telescope; use **Spyglass Mode** for the gameplay feature. The GitHub repository name, mod ID, JAR filenames and in-game menus have **not** been renamed yet. This is a naming decision for new documentation and discussion, not a code change.
+
+**Focus on the earlier spyglass implementation, not the multi-feature v0.1.4 experiment.** The user liked the world-anchored spyglass placement in **v0.1.3** before 0.1.4, but reported two specific remaining problems: (1) looking through a spyglass defaults to central single-line presentation instead of preserving SCATTER; and (2) using the spyglass with elytra feels uncoordinated. The very early **v0.1.1** remains the last build explicitly confirmed to work well overall. Neither v0.1.3 nor v0.1.4 should be mislabelled fully stable.
+
+**Do not touch, rewrite or 'improve' that existing spyglass geometry without explicit user approval.** **v0.1.4 is not the chosen development baseline**: it attempted too many fixes at once and the user reports that practically nothing works well. Restore the earlier version on the user's computer by installing it manually; no code rollback or new JAR was performed as part of this direction change.
+
+**One feature/change per iteration:** agree on *one* defect or feature, make the smallest change behind the existing original Show the Lyrics Advanced menu when relevant, and validate it in Minecraft before touching another behaviour. Maintain tests and record actual gameplay observations. Defer running-follow fixes, depth-precedence experiments, cave/forest rescue modifications, gaze prediction, activity learning and unseen-lyric retry unless individually selected later. Do not bundle elytra and SCATTER fixes in a single experimental build.
 
 This repository is the **canonical owner** of the add-on's authored code, architecture, tests, release history and outstanding issues. The earlier private notes record is an installation/recovery pointer, not a second copy of product architecture.
 
