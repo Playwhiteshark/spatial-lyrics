@@ -7,7 +7,8 @@
 | 0.1.0 | 7 Nov | `bd5e33088552e1c88ee493b1b46f802403305056daa044a19a2f96f2067c2444` | 11,108 bytes | **Startup crash confirmed**: missing `@Mixin` as seen by Mixin |
 | 0.1.1 | 7 Nov | `3f54f2d590cecdb923efdef12e7bebd53d43fbd8e935f4c005b30930c110b383` | 20,637 bytes | **Confirmed working well by user** |
 | 0.1.2 | 7 Nov | `7de522f6d34e353dad29ad60eb4ff9f19d6279659f53df5f528b91b51bdb71b4` | 23,475 bytes | **Not tested by user** as of next request |
-| 0.1.3 | 7 Nov | `84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362` | 26,040 bytes | **Not tested by user**, static/isolated tests only |
+| 0.1.3 | 7 Nov | `84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362` | 26,040 bytes | **User tested on 9 Nov; regressions reported** |
+| 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **Isolated Java tests passed; not tested in Minecraft** |
 
 All four hashes were calculated from the exact retained local JARs on 7 November 2026. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
 
@@ -37,7 +38,17 @@ All four hashes were calculated from the exact retained local JARs on 7 November
 - Default-on low-speed follow ramp, 0–50% slider (20% default), plus default-on `Keep telescope lyrics stationary`.
 - Uses upstream `followStrength()` injection; does not introduce a renderer or terrain scanning.
 - Gaze-estimation prototype tested separately and **not shipped as gameplay code**; comprehensive future-context-learning design created.
-- Java compile/static tests passed. **No in-game launch or performance measurement** reported.
+- Java compile/static tests passed. **On 9 Nov the user ran v0.1.3 and reported weak running follow, conflicts with See Through Walls, forced single-line, poor elytra-scope coordination, and oversized cave-rescued text.**
+
+### v0.1.4 — targeted compatibility repairs (9 Nov, unverified in-game)
+
+- Running-follow slider extends to 0–100%, initially 20%; low-speed follow no longer gets suppressed by the upstream Anchor Follow master gate. Restores upstream config value after rendering, leaving high-speed original behaviour intact.
+- An optional **elytra-aware anchor-follow mode** moves the telescope's *own* distant anchor and its reference/creation camera together during actual fall-flying, instead of assuming adjusting the upstream renderer alone would change telescope geometry.
+- Optional single-line override now defaults OFF. Existing settings migrate once to preserve the upstream SCATTER layout.
+- Depth-tested option now defaults OFF; upstream See Through Walls takes precedence if explicitly enabled, including when the old depth property was true. Existing configs migrate once.
+- Separate experimental cave rescue rejects too-near candidates (6-block default, slider 2–12 blocks) and restores the correct render distance after the original renderer overwrites it, repairing the observed scale mismatch.
+- **Not implemented:** gaze prediction, per-world context learning, and the off-screen second-try mechanic. The user requested a lower exposure threshold and same-song-timestamp relocation, captured in the prediction design.
+- Six independent test suites passed: settings/menu, presentation lock, running-follow math, depth/cave/elytra policies, old config migration, and a source-only gaze-estimator prototype. Minecraft startup and shader compatibility remain **unverified**.
 
 ## Documentation-only version history
 
