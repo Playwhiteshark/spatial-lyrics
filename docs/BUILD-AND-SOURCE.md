@@ -7,9 +7,9 @@ The historical `build.py` does the following:
 1. Compile source in `src/` plus compile-only API stubs with `javac --release 21`.
 2. Read `buildtools/legacy-0.1.0.jar` (our experimental add-on JAR, not upstream Show the Lyrics).
 3. Correct class-retention metadata on the legacy `LyricsRendererMixin` class.
-4. Redirect three original authored Mixin method references to the new presentation-state logic.
-5. Overlay compiled Java source and regenerate `fabric.mod.json` and Mixin config for **v0.1.3**.
-6. Write `release/showlyrics-telescope-0.1.3-26.3.jar`.
+4. Redirect five original authored Mixin method references (three line-presentation, one depth precedence, one cave-rescue) to the new presentation-state logic.
+5. Overlay compiled Java source and regenerate `fabric.mod.json` and Mixin config for **v0.1.4**.
+6. Write `release/showlyrics-telescope-0.1.4-26.3.jar`.
 
 The original 0.1.0 bytecode is needed to rerun this repair builder. If that bytecode hasn't been imported to the repository, the source here is a **partial snapshot only** and `build.py` cannot build a working JAR from the GitHub checkout on its own. Use the separately retained 7 Nov 2026 repair kit for exact recovery, verify its SHA and avoid claiming reproducibility.
 
@@ -26,4 +26,14 @@ A **full source conversion** is outstanding: reconstruct/reimplement independent
 - Check depth/mobs with Iris, Complementary Unbound and Distant Horizons; check cave-safe only when explicitly enabled.
 - Separate gaze prediction prototype and planning do *not* count as Minecraft gameplay tests.
 
-Use `.minecraft/logs/latest.log` and the deepest `Caused by` for faults. Restore v0.1.1 if v0.1.2 or 0.1.3 fails.
+Use `.minecraft/logs/latest.log` and the deepest `Caused by` for faults. Restore v0.1.1 if v0.1.4 crashes or misbehaves. v0.1.3 has now been tested by the user and has known defects.
+
+## v0.1.4 compatibility hooks
+
+- Depth precedence: the old mixin's `TelescopeLogic.enforceDepth()` call is redirected to `TelescopeDepthPolicy.enforceDepth()`. The original See Through Walls setting wins.
+- Cave scale: `TelescopeCavePolicy` filters too-near rescue anchors and remembers their actual distance; `CaveScaleMixin` restores that value **after the upstream render overwrites anchorPlacedDistance and before it computes anchorScale**. This targets the identified oversized-text cause.
+- Running-follow: `OnFootFollowMixin` modifies the upstream strength result, and at walking/sprint speed `TelescopeFollowRuntime` temporarily lifts the upstream Anchor Follow multiplier/gate to 1.0, restoring its value on each normal RETURN.
+- Elytra: `TelescopeElytraPolicy` translates the separate telescope anchor and creation camera together when the player is actually fall-flying. No gaze prediction is involved.
+- Defaults: `TelescopeSettings` performs a one-time `migration.v014` update that turns forced single-line mode and depth override OFF, without resetting unrelated settings. Both remain re-enableable from the original Advanced tab.
+
+**All five new/modified behaviours require a real Fabric/Minecraft acceptance test**. The build process still uses legacy author-created bytecode; its incomplete source reconstruction is the main remaining build debt.
