@@ -18,7 +18,7 @@ public final class OnFootFollow {
         // Speed is blocks/s. A sprint approaches ~5.6, below upstream's 7-block threshold.
         double t = clamp((horizontalSpeed - 1.8) / (5.5 - 1.8), 0.0, 1.0);
         double smooth = t * t * (3.0 - 2.0 * t);
-        double gentle = clamp(sprintPercentage / 100.0, 0.0, 0.5) * smooth;
+        double gentle = clamp(sprintPercentage / 100.0, 0.0, 1.0) * smooth;
         return Math.max(upstream, gentle);
     }
 
