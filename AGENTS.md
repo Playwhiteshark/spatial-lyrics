@@ -4,17 +4,17 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
-## Active development baseline (9 November 2026)
+## Current focused candidate (9 November 2026)
 
-**Working product name:** Spatial Lyrics, feature **Spyglass Mode**. Do not rename runtime Fabric IDs/config paths/JARs as part of a mechanics change.
+The user corrected the earlier v0.1.1-only rollback: the good development middle ground must **also retain v0.1.2's per-lyric presentation lock**. Issue #8 scopes **v0.1.5** exactly: original v0.1.1 renderer/proxy + v0.1.2 transition lock, original SCATTER layout preserved, cave and add-on depth override hard-disabled even with legacy config flags. **No running follow, elytra fix, prediction, activity learning or unseen retry.** Current release candidate has only isolated Java/Mixin tests, not Minecraft acceptance.
 
-**Active source has been restored to v0.1.1 EXACTLY**, verified against the retained 7 November original source kit (matching Git blob IDs for menu, settings, translations, build recipe and menu tests) and locally rebuilt/tested with identical ZIP member content to the user-confirmed working v0.1.1 JAR. Read [docs/DEVELOPMENT-BASELINE.md](docs/DEVELOPMENT-BASELINE.md) before editing.
+Build metadata name **Spatial Lyrics**, gameplay feature **Spyglass Mode**, retain old Fabric mod ID and config path for compatibility. One new feature per subsequent tested iteration, tracked in the new UCL Timeline dependency checklist (issue #103). Do not mistake the old v0.1.1 snapshot guidance below as an instruction to remove the per-line lock again.
 
-The user's purpose is a stable, repeatable engineering starting point, **not** a comfort rollback. v0.1.3's world-space spyglass logic is byte-identical to v0.1.1, but v0.1.3's follow hooks were faulty and the v0.1.4 multi-fix build was rejected. Extra 0.1.2–0.1.4 code is absent from active `src/` and `build.py` yet preserved in Git history. Do not automatically port it back.
+## Historical rollback and current v0.1.5
 
-**Strict sequencing:** baseline smoke test with `Single line while scoping`, `Depth-tested lyrics`, `Cave-safe placement` OFF in original Advanced menu. Next create one narrowly scoped change only (first inspect whether the existing toggle fixes SCATTER), test in real Minecraft, then address elytra as a separate iteration. The per-line presentation lock, running follow, depth/cave experiments, prediction and learned placement must remain out of the build until individually chosen.
+The prior source-only rollback to exactly v0.1.1 was a **comparison point**, not the final development baseline. The user's correction requires the per-lyric transition lock too. **Current version under test is v0.1.5** (see issue #8): v0.1.1 core renderer + v0.1.2 lock, with forced LINES/depth/cave behaviours hard-disabled. Do not reintroduce the v0.1.3 running-follow or v0.1.4 elytra/cave-scale/depth patches without their own isolated feature choice and in-game acceptance.
 
-**No new runtime version has been created by this source rollback**. Keep v0.1.1's version and provenance truthful; issue a new version only for a real subsequent change. No new release may be called user-tested before actual gameplay confirmation.
+The new user-requested feature/test DAG lives in **UCL Timeline Checklist** (UCL-Timeline #103), as an implementation-independent progress view. This repo still owns all canonical mod code, bugs and version history. A node should be marked completed only after the user performs its real Minecraft acceptance test.
 
 ## Non-negotiable compatibility and UX
 

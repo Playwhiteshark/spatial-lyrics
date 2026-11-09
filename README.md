@@ -2,11 +2,19 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current development baseline (9 November 2026): v0.1.1** — the last user-confirmed working build. The source tree has been restored to its exact v0.1.1 Java implementation; the v0.1.3 spyglass visuals use identical core logic, while v0.1.4's bundled experiments were unsuccessful. **This is a source rollback, not a new JAR release or a claim that SCATTER/elytra are fixed.**
+> **Current development candidate (9 November 2026): v0.1.5** — deliberately combines the confirmed v0.1.1 spyglass geometry with the v0.1.2 per-lyric presentation lock. The new focused JAR passed isolated tests but **has not been tested in Minecraft**. v0.1.1 is the known-working fallback; v0.1.3/0.1.4 experiments remain excluded.
+
+## Active test candidate — v0.1.5 (9 November 2026)
+
+A focused **Spatial Lyrics (Spyglass Mode)** experimental build is now the **development candidate**. It combines the unchanged v0.1.1 world-anchored spyglass renderer with the v0.1.2 per-lyric normal/spyglass presentation lock. The original Show the Lyrics SCATTER/LINES setting remains authoritative, and cave rescue and the add-on's depth override are **hard-disabled**, even when old config flags say ON. It does not include running follow, elytra adaptation, prediction or activity learning.
+
+The original Show the Lyrics Advanced tab contains just **two toggles** (Spyglass world lyrics and Finish current lyric before switching mode), four distance/proxy sliders and Reset. Fabric mod ID `showlyrics_telescope` and existing config file are intentionally unchanged; the display name is now Spatial Lyrics. **The v0.1.5 JAR has passed isolated Java/Mixin packaging tests, but has not been launched in Minecraft.** v0.1.1 remains a working fallback, not the feature-complete foundation.
+
+The staged development and hands-on acceptance milestones are in UCL Timeline's [Spatial Lyrics feature/test checklist](https://github.com/Playwhiteshark/UCL-Timeline/blob/main/public/checklist-spatial-lyrics.js), tracked by [UCL-Timeline #103](https://github.com/Playwhiteshark/UCL-Timeline/issues/103).
 
 ## Development approach
 
-The exact [v0.1.1 development baseline](docs/DEVELOPMENT-BASELINE.md) is now the **active source**, because its spyglass renderer is byte-for-byte identical to v0.1.3 but does **not** include the later problematic running/elytra/cave/depth hooks. Previous versions are preserved in Git history and [version notes](docs/VERSION-HISTORY.md), not as duplicated compiled binaries.
+The [v0.1.1 baseline](docs/DEVELOPMENT-BASELINE.md) remains the rendering reference. v0.1.5 adds only the earlier per-lyric lock and disables unrelated experimental hooks. Previous versions are preserved in Git history and [version notes](docs/VERSION-HISTORY.md), not as duplicated compiled binaries.
 
 The user's goal is a **controlled engineering starting point**, not just a comfort rollback. Keep the working spyglass perspective unchanged. Disable forced single-line, add-on depth testing and cave rescue during baseline tests **using the existing Advanced menu**; these options are still present in the old working JAR and aren't independently fixed here.
 

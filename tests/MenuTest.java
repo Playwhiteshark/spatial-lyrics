@@ -14,16 +14,14 @@ public class MenuTest {
     TelescopeMenu.appendToAdvanced((List) pages);
     if (pages.size()!=2 || !pages.get(1).id().equals("advanced")) throw new AssertionError("page lost");
     List<Row> added = pages.get(1).rows();
-    if (added.size()!=12) throw new AssertionError("expected 12 rows, got "+added.size());
+    if (added.size()!=10) throw new AssertionError("expected 10 rows, got "+added.size());
     if (!added.get(0).label.equals("original advanced")) throw new AssertionError("original settings lost");
     int toggles=0, sliders=0, buttons=0;
     for (Row row: added) {
         if (row instanceof ToggleRow toggle) {
             toggles++;
-            if (toggle.label.equals("showlyrics_telescope.option.caves")) {
-                if (toggle.field.get()) throw new AssertionError("caves must default to false");
-                toggle.field.set(true);
-                if (!TelescopeSettings.booleanValue("caves.enabled")) throw new AssertionError("menu change not stored");
+            if (toggle.label.equals("showlyrics_telescope.option.spyglass")) {
+                if (!toggle.field.get()) throw new AssertionError("spyglass should default ON");
             }
         }
         if (row instanceof SliderRow slider) {
@@ -37,12 +35,13 @@ public class MenuTest {
             buttons++;button.action.run();
         }
     }
-    if (toggles!=4 || sliders!=4 || buttons!=1) throw new AssertionError("wrong controls");
-    if (TelescopeSettings.booleanValue("caves.enabled")) throw new AssertionError("reset did not work");
+    if (toggles!=2 || sliders!=4 || buttons!=1) throw new AssertionError("wrong controls");
+    if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) throw new AssertionError("line lock must default ON");
+    if (TelescopeSettings.booleanValue("spyglass.forceLineLayout")) throw new AssertionError("SCATTER must remain available");
     if (TelescopeSettings.numberValue("spyglass.proxyRenderDistanceBlocks")!=64.0) throw new AssertionError("reset slider");
     Path conf=tmp.resolve("config/showlyrics-telescope.properties");
     if (!Files.exists(conf)) throw new AssertionError("expected config on disk");
-    if (!"Depth-tested lyrics".equals(TelescopeTranslations.translate("showlyrics_telescope.option.mobs"))) throw new AssertionError("i18n");
-    System.out.println("PASS: advanced page, originals retained, 4 toggles, 4 sliders, persistent config, reset, translations");
+    if (!"SPATIAL LYRICS — SPYGLASS".equals(TelescopeTranslations.translate("showlyrics_telescope.header"))) throw new AssertionError("i18n");
+    System.out.println("PASS: advanced page, originals retained, 2 toggles, 4 sliders, persistent config, reset, translations");
  }
 }

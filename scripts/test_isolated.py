@@ -20,11 +20,13 @@ classes = ROOT / "build/classes"
 tests = ROOT / "build/testclasses"
 tests.mkdir(parents=True, exist_ok=True)
 fixtures = sorted((ROOT / "tests/fixtures").rglob("*.java"))
-cases = [ROOT / "tests/MenuTest.java"]
-subprocess.run(["javac", "--release", "21", "-cp", str(classes),
+cases = [ROOT / "tests/MenuTest.java", ROOT / "tests/LinePresentationStateTest.java",
+         ROOT / "tests/SpyglassOnlyGateTest.java"]
+subprocess.run(["javac", "--release", "21", "-cp", os.pathsep.join([str(classes), str(legacy)]),
                 "-d", str(tests), *map(str, fixtures + cases)],
                cwd=ROOT, check=True)
-classpath = os.pathsep.join([str(classes), str(tests)])
-subprocess.run(["java", "-cp", classpath, "MenuTest"], cwd=ROOT, check=True)
-print("PASS: verified v0.1.1 source baseline packaging and Advanced-tab menu test.")
+classpath = os.pathsep.join([str(classes), str(tests), str(legacy)])
+for name in ("MenuTest", "LinePresentationStateTest", "SpyglassOnlyGateTest"):
+    subprocess.run(["java", "-cp", classpath, name], cwd=ROOT, check=True)
+print("PASS: focused v0.1.5 menu, per-lyric state and disabled-experiment gate tests.")
 print("Minecraft gameplay and shader runtime have not been exercised by this script.")

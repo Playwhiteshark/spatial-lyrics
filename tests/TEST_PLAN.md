@@ -1,4 +1,21 @@
-# Current acceptance: verified v0.1.1 baseline first
+# Spatial Lyrics v0.1.5 — current Minecraft acceptance
+
+These are the tests for the newly constructed *middle-ground* candidate. **No in-game result is yet confirmed.** Original Show the Lyrics 2.0.2+26.3 plus one v0.1.5 JAR must be installed; all earlier add-on JARs go into mods/unused.
+
+1. **Launch and controls** — Minecraft 26.3/Fabric starts; Show the Lyrics Advanced tab contains 2 Spatial Lyrics toggles, 4 sliders and Reset.
+2. **Original lyrics** — normal unscoped lyric animations, timing and SCATTER/LINES remain unchanged.
+3. **Spyglass projection** — scope at distant terrain, move/strafe, confirm the good v0.1.1 perspective and parallax.
+4. **Per-lyric lock** — scope midway through a normal lyric; it remains normal. Lower scope during a spyglass lyric; it remains spyglass-style. Next lyric adopts the new mode.
+5. **SCATTER** — explicitly select SCATTER, check it is not silently forced into LINES. Report any centre-screen clustering separately; preserving mode does not guarantee good placement.
+6. **Rendering experiments absent** — original See Through Walls works according to upstream behaviour, and cave rescue/depth override do not unexpectedly activate even with old saved flags.
+7. **Elytra observations only** — note any movement/scale/anchor oddities while gliding and scoping; **there is no elytra fix in v0.1.5**.
+8. **Change song/world** — verify no stale world anchors or duplicate lyrics after normal transition boundaries; check shader+Distant Horizons context.
+
+If startup fails, restore v0.1.1, save `.minecraft/logs/latest.log`, and leave other mods untouched. **After these tests, implement one feature/fix at a time; UCL Timeline's Spatial Lyrics Checklist graph tracks completion.**
+
+---
+
+## Historical 0.1.1 test runbook
 
 The **active source** is restored to v0.1.1 (see [development baseline](../docs/DEVELOPMENT-BASELINE.md)). The later v0.1.2–v0.1.4 test notes below are **historical/for future isolated changes**, not a checklist for the current build.
 

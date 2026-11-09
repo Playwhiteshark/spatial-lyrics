@@ -41,11 +41,9 @@ public final class TelescopeMenu {
                 List<Object> combined = new ArrayList<>((List<?>) pageType.getMethod("rows").invoke(existing));
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
-                        (Supplier<String>) () -> "Add-on options (saved immediately; no Mod Menu needed)."));
+                        (Supplier<String>) () -> "Spyglass only: other rendering experiments are intentionally disabled."));
                 addToggle(combined, fieldFactory, toggleConstructor, "spyglass.enabled", "spyglass");
-                addToggle(combined, fieldFactory, toggleConstructor, "spyglass.forceLineLayout", "oneLine");
-                addToggle(combined, fieldFactory, toggleConstructor, "mobs.depthOcclusionEnabled", "mobs");
-                addToggle(combined, fieldFactory, toggleConstructor, "caves.enabled", "caves");
+                addToggle(combined, fieldFactory, toggleConstructor, "spyglass.lockLinePresentation", "lineLock");
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.skyAnchorDistanceBlocks", "sky", 32, 512, 16);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.proxyRenderDistanceBlocks", "proxy", 8, 112, 4);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.apparentDistanceBlocks", "apparent", 12, 120, 3);
@@ -53,7 +51,7 @@ public final class TelescopeMenu {
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.reset",
-                        (Supplier<String>) () -> "Restore Telescope defaults",
+                        (Supplier<String>) () -> "Restore Spatial Lyrics defaults",
                         (Supplier<String>) () -> "Reset",
                         (BooleanSupplier) () -> true,
                         (Runnable) TelescopeSettings::reset));

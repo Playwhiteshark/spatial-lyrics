@@ -19,9 +19,10 @@ public final class TelescopeSettings {
             "config", "showlyrics-telescope.properties");
     private static final Map<String, String> DEFAULTS = Map.of(
             "spyglass.enabled", "true",
-            "spyglass.forceLineLayout", "true",
+            "spyglass.lockLinePresentation", "true",
+            "spyglass.forceLineLayout", "false",
             "caves.enabled", "false",
-            "mobs.depthOcclusionEnabled", "true",
+            "mobs.depthOcclusionEnabled", "false",
             "spyglass.skyAnchorDistanceBlocks", "192.0",
             "spyglass.proxyRenderDistanceBlocks", "64.0",
             "spyglass.apparentDistanceBlocks", "45.0",
@@ -95,7 +96,7 @@ public final class TelescopeSettings {
             Path temporary = Files.createTempFile(CONFIG.getParent(), "showlyrics-telescope-", ".tmp");
             try {
                 try (OutputStream output = Files.newOutputStream(temporary)) {
-                    values.store(output, "Show the Lyrics Telescope; managed by the in-game Advanced tab");
+                    values.store(output, "Spatial Lyrics; managed by the original Show the Lyrics Advanced tab");
                 }
                 Files.move(temporary, CONFIG, StandardCopyOption.REPLACE_EXISTING);
             } finally {

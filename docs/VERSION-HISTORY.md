@@ -9,8 +9,19 @@
 | 0.1.2 | 7 Nov | `7de522f6d34e353dad29ad60eb4ff9f19d6279659f53df5f528b91b51bdb71b4` | 23,475 bytes | **Not tested by user** as of next request |
 | 0.1.3 | 7 Nov | `84e7fb2e5a33e6d88fd5fb353cfd0e6e98bd6f1b8f4a60289983688a31d37362` | 26,040 bytes | **User tested on 9 Nov; regressions reported** |
 | 0.1.4 | 9 Nov | `5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd` | 32,302 bytes | **User tested; broad failure reported. Rejected as development baseline.** |
+| 0.1.5 | 9 Nov | `718ba30fc5ab68209d6d82228edc7ac28aa63634e78c80b8002362939cd5b958` | 22,988 bytes | **Focused spyglass candidate; isolated tests only, awaiting Minecraft test** |
 
-All four hashes were calculated from the exact retained local JARs on 7 November 2026. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
+The v0.1.0–v0.1.3 hashes came from retained original JARs on 7 November; v0.1.4–v0.1.5 hashes were calculated from their respective 9 November test builds. Historical JARs have the naming pattern `showlyrics-telescope-<version>-26.3.jar`.
+
+### v0.1.5 — Spatial Lyrics focused baseline (9 November 2026)
+
+- A new purpose-built **spyglass-only** development candidate from v0.1.2, retaining v0.1.1's world-anchor/proxy geometry and v0.1.2's per-lyric presentation lock.
+- The original Minecraft **SCATTER/LINES layout is always respected** (forced single-line hook hard-disabled). Original Show the Lyrics **See Through Walls** and text rendering are untouched (depth override hard-disabled). Cave rescue is also hard-disabled, including when old add-on config contains legacy enabled flags.
+- Exactly two new in-menu controls: Spyglass World Lyrics and Finish Current Lyric Before Switching Mode, plus four sky/proxy/apparent/clearance sliders and Reset. Underlying old Fabric mod ID/config path retained for compatibility; display name is **Spatial Lyrics**.
+- No running-follow, elytra adaptation, second-try relocation, gaze prediction or per-world learning.
+- `TelescopeLogic` original compiled author-created renderer remains unchanged; five Mixin Methodref calls redirected into a tiny focused gate. Initial Java/menu + annotation + packaging tests passed in an isolated environment. **Not launched/tested in Minecraft by the user.**
+- New version built in the original conversation as `showlyrics-telescope-0.1.5-26.3.jar`, SHA-256 `718ba30fc5ab68209d6d82228edc7ac28aa63634e78c80b8002362939cd5b958`. Distribution files are not stored in the Git repo.
+- The failure mode from v0.1.1 (instant transition) is expected to be addressed by the carried-over v0.1.2 lock, but must be validated in-game. SCATTER geometry and elytra remain explicit tests, not assumed corrected.
 
 ## Detailed progression
 
@@ -62,7 +73,7 @@ After the multi-feature v0.1.4 user test failed, v0.1.1 was selected as the **so
 
 The v0.1.1 author-written Java menu/settings/translation source, original 3-mixin config and Python build script were restored exactly (verified by their Git blob SHA values), and the v0.1.2–v0.1.4 helper classes removed from active source. Old commits and version records preserve every removed experiment. The rebuilt historic 0.1.1 artifact passed its isolated menu test and had the same **12 ZIP members with identical entry bytes** as the original release. This reset **is not v0.1.5**, does not claim a new Minecraft runtime test, and does not fix scope SCATTER or elytra by itself.
 
-See [DEVELOPMENT-BASELINE.md](DEVELOPMENT-BASELINE.md). The code/source baseline is now v0.1.1; the visual reference is the user's liked v0.1.3 spyglass geometry, which is the same implementation.
+See [DEVELOPMENT-BASELINE.md](DEVELOPMENT-BASELINE.md). The development branch now builds the newly assembled v0.1.5 spyglass-only test candidate; the known-good renderer geometry still originates from v0.1.1, while later experiments remain in Git history.
 
 ## Documentation-only version history
 

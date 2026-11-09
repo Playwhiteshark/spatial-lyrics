@@ -1,5 +1,8 @@
 # Development baseline — Spatial Lyrics
 
+> **Current update, 9 November 2026:** The earlier source reset to v0.1.1 was a useful comparison but omitted the needed per-line transition fix. [Issue #8](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/8) authorizes a deliberately constructed **v0.1.5** middle-ground release: original v0.1.1 spyglass geometry + v0.1.2 per-lyric lock, hard-disable the forced LINES/depth/cave hooks, and exclude running/elytra/prediction experiments. v0.1.5 is an **unverified Minecraft candidate**; do not mistake isolated tests for gameplay acceptance. The prior 0.1.1 source snapshot remains recoverable from Git history.
+
+
 **Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
 
 ## Verified reference
