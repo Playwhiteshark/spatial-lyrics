@@ -14,15 +14,15 @@ from buildtools.redirect_renderer_hooks import patch_class
 ROOT = Path(__file__).resolve().parent
 legacy = ROOT / 'buildtools' / 'legacy-0.1.0.jar'
 classes = ROOT / 'build' / 'classes'
-output = ROOT / 'release' / 'showlyrics-telescope-0.1.3-26.3.jar'
+output = ROOT / 'release' / 'showlyrics-telescope-0.1.4-26.3.jar'
 output.parent.mkdir(exist_ok=True, parents=True)
 classes.mkdir(exist_ok=True, parents=True)
 sources = sorted((ROOT/'src').rglob('*.java')) + sorted((ROOT/'buildtools'/'stubs').rglob('*.java'))
 subprocess.run(['javac', '--release', '21', '-encoding', 'UTF-8', '-cp', str(legacy), '-d', str(classes),
                 *map(str, sources)], check=True)
-new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin', 'OnFootFollowMixin']
+new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin', 'OnFootFollowMixin', 'CaveScaleMixin']
 meta = {
-    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.3',
+    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.4',
     'name':'Show the Lyrics: Telescope & Depth',
     'description':'Client-only extension with integrated Advanced-tab settings for spyglass lyrics, depth and cave placement.',
     'authors':['Community add-on'], 'license':'MIT', 'environment':'client',
