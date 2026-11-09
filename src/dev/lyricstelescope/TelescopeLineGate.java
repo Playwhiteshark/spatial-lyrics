@@ -19,6 +19,7 @@ public final class TelescopeLineGate {
     /** Invoked after Show the Lyrics places a new lyric anchor. */
     public static void newLine() {
         TelescopeLogic.newLine();
+        TelescopeElytraPolicy.reset();
         STATE.begin(scoping() && TelescopeSettings.booleanValue("spyglass.enabled"), level());
     }
 
@@ -34,12 +35,22 @@ public final class TelescopeLineGate {
     /** Invoked before pushAnchor; keep the previous proxy after lowering spyglass. */
     public static TelescopeLogic.SpyglassResult spyglass(Vec3 camera, Quaternionf orientation,
                                                         Vec3 originalAnchor, float originalScale) {
+        Object currentLevel = level();
+        boolean currentScope = scoping();
         if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) {
+            TelescopeElytraPolicy.beforeSpyglass(camera, currentLevel,
+                    currentScope && isFallFlying() && TelescopeSettings.booleanValue("follow.elytraAware"));
             return TelescopeLogic.spyglass(camera, orientation, originalAnchor, originalScale);
         }
-        if (!TelescopeSettings.booleanValue("spyglass.enabled")) return null;
-        STATE.invalidateIfOtherLevel(level());
-        return STATE.render(scoping(),
+        if (!TelescopeSettings.booleanValue("spyglass.enabled")) {
+            TelescopeElytraPolicy.reset();
+            return null;
+        }
+        STATE.invalidateIfOtherLevel(currentLevel);
+        TelescopeElytraPolicy.beforeSpyglass(camera, currentLevel,
+                STATE.telescopeLine() && currentScope && isFallFlying()
+                        && TelescopeSettings.booleanValue("follow.elytraAware"));
+        return STATE.render(currentScope,
                 () -> TelescopeLogic.spyglass(camera, orientation, originalAnchor, originalScale));
     }
 
@@ -81,4 +92,16 @@ public final class TelescopeLineGate {
     }
 
     private static Object level() { return member(client(), "level"); }
+
+    /** Elytra flight detection uses vanilla's isFallFlying(), not a speed guess. */
+    public static boolean isFallFlying() {
+        Object player = member(client(), "player");
+        if (player == null) return false;
+        try {
+            Method method = player.getClass().getMethod("isFallFlying");
+            return Boolean.TRUE.equals(method.invoke(player));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return false;
+        }
+    }
 }
