@@ -4,6 +4,14 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
+## User direction — 9 November 2026
+
+**Working product name:** Spatial Lyrics (add-on for Show the Lyrics). Call the Minecraft item **spyglass**, not telescope. This is a documentation-only working name: do not rename the mod ID, classes, configuration path, release files or Git repository without a later explicit decision.
+
+**Do not treat v0.1.4 as the baseline.** The user reports that the combined five-feature change largely fails. The user wants to preserve the earlier **v0.1.3 spyglass appearance and world-space anchoring**, with only two known unresolved items: forced centered LINES rather than SCATTER while scoping, and poorly coordinated spyglass+elytra use. v0.1.1 remains the clearest earlier working fallback. The current task authorizes **no code edits, no build, and no bug fix**.
+
+Future work: make **one** narrowly scoped change at a time, get a real Minecraft gameplay test, then consider the next. Do not merge SCATTER, elytra, running-follow, cave, depth and prediction changes into one release. Keep existing experiments in version history, never delete their provenance, but do not automatically port them into the next baseline.
+
 ## Non-negotiable compatibility and UX
 
 - User's original setup: Minecraft 26.3, Fabric 0.19.5, Show the Lyrics 2.0.2, Sodium, Iris/Complementary Unbound, Distant Horizons. Original upstream mod JAR is required **separately**; do not modify, embed or redistribute it.
