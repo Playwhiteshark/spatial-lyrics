@@ -50,6 +50,8 @@ public final class TelescopeMenu {
                 addToggle(combined, fieldFactory, toggleConstructor, "follow.onFoot.enabled", "runningFollow");
                 addSlider(combined, fieldFactory, sliderConstructor, "follow.onFoot.sprintStrengthPercent", "runningStrength", 0, 50, 5);
                 addToggle(combined, fieldFactory, toggleConstructor, "follow.spyglass.stationary", "stationarySpyglass");
+                addToggle(combined, fieldFactory, toggleConstructor, "follow.elytraAware", "elytraAware");
+                addSlider(combined, fieldFactory, sliderConstructor, "caves.minimumDistanceBlocks", "caveMinimum", 2, 12, 1);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.skyAnchorDistanceBlocks", "sky", 32, 512, 16);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.proxyRenderDistanceBlocks", "proxy", 8, 112, 4);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.apparentDistanceBlocks", "apparent", 12, 120, 3);
