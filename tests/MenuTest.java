@@ -14,7 +14,7 @@ public class MenuTest {
     TelescopeMenu.appendToAdvanced((List) pages);
     if (pages.size()!=2 || !pages.get(1).id().equals("advanced")) throw new AssertionError("page lost");
     List<Row> added = pages.get(1).rows();
-    if (added.size()!=16) throw new AssertionError("expected 16 rows, got "+added.size());
+    if (added.size()!=18) throw new AssertionError("expected 16 rows, got "+added.size());
     if (!added.get(0).label.equals("original advanced")) throw new AssertionError("original settings lost");
     int toggles=0, sliders=0, buttons=0;
     for (Row row: added) {
@@ -37,7 +37,11 @@ public class MenuTest {
             buttons++;button.action.run();
         }
     }
-    if (toggles!=7 || sliders!=5 || buttons!=1) throw new AssertionError("wrong controls");
+    if (toggles!=8 || sliders!=6 || buttons!=1) throw new AssertionError("wrong controls");
+    if (TelescopeSettings.booleanValue("spyglass.forceLineLayout")) throw new AssertionError("original SCATTER layout must survive");
+    if (TelescopeSettings.booleanValue("mobs.depthOcclusionEnabled")) throw new AssertionError("depth should be opt-in by default");
+    if (!TelescopeSettings.booleanValue("follow.elytraAware")) throw new AssertionError("elytra setting");
+    if (TelescopeSettings.numberValue("caves.minimumDistanceBlocks") != 6) throw new AssertionError("cave minimum");
     if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) throw new AssertionError("line lock default/reset");
     if (!TelescopeSettings.booleanValue("follow.onFoot.enabled") || !TelescopeSettings.booleanValue("follow.spyglass.stationary")) throw new AssertionError("follow defaults");
     if (TelescopeSettings.numberValue("follow.onFoot.sprintStrengthPercent") != 20) throw new AssertionError("follow amount default");
@@ -46,6 +50,6 @@ public class MenuTest {
     Path conf=tmp.resolve("config/showlyrics-telescope.properties");
     if (!Files.exists(conf)) throw new AssertionError("expected config on disk");
     if (!"Depth-tested lyrics".equals(TelescopeTranslations.translate("showlyrics_telescope.option.mobs"))) throw new AssertionError("i18n");
-    System.out.println("PASS: advanced page, originals retained, 7 toggles, 5 sliders, persistent config, reset, translations");
+    System.out.println("PASS: advanced page, originals retained, 8 toggles, 6 sliders, persistent config, reset, translations");
  }
 }
