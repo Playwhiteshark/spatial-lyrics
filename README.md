@@ -2,7 +2,7 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Compatibility status (7 November 2026):** **v0.1.1 is confirmed working by the user** in their Minecraft installation with Sodium, Iris, Complementary Unbound and Distant Horizons. **v0.1.2 and v0.1.3 are builds that passed isolated/static tests but have not been verified in the game.** v0.1.0 fails at launch due to incorrect Mixin annotation retention. Do not present any untested build as stable.
+> **Compatibility status (9 November 2026):** **v0.1.1 is user-confirmed working.** The user has since launched **v0.1.3** and reported weak running following, wrong wall-depth precedence, intrusive cave text, and poorly coordinated elytra+scope movement. **v0.1.4 is a focused test candidate** addressing these; its isolated Java tests pass, but Minecraft/Complementary Unbound runtime has NOT been tested. v0.1.0 is a known startup failure.
 
 This repository is the **canonical owner** of the add-on's authored code, architecture, tests, release history and outstanding issues. The earlier private notes record is an installation/recovery pointer, not a second copy of product architecture.
 
@@ -18,8 +18,13 @@ This repository is the **canonical owner** of the add-on's authored code, archit
 | Hold existing lyric's presentation until the next lyric | 0.1.2 | On |
 | Gentle camera-follow when walking/sprinting | 0.1.3 | On (20%) |
 | Keep telescope lyrics world-stationary when moving | 0.1.3 | On |
+| Make 0–100% running-follow slider independent of upstream master setting at on-foot speeds | 0.1.4 | 20% |
+| Original layout preserved while scoping; optional single-line mode still available | 0.1.4 | Single-line OFF |
+| Original See Through Walls setting takes precedence over depth-test experiment | 0.1.4 | Depth-tested OFF |
+| Elytra-aware telescope anchor translation (experimental, independent switch) | 0.1.4 | On |
+| Cave/forest rescue proper scale and adjustable minimum distance | 0.1.4 | 6 blocks |
 
-All new user-adjustable options are in **Show the Lyrics' own Advanced page** and saved separately to `config/showlyrics-telescope.properties`. **Prediction, activity learning, forest visibility scoring, and fleetingly-seen-line relocation are designed but not implemented in the 0.1.3 JAR.**
+All new user-adjustable options are in **Show the Lyrics' own Advanced page** and saved separately to `config/showlyrics-telescope.properties`. **Prediction, activity learning, advanced forest scoring, and fleetingly-seen-line relocation are not implemented in v0.1.4.** The simple cave rescue is a separate opt-in experiment.
 
 ## Install and rollback
 
@@ -40,7 +45,7 @@ See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, 
 
 **Current build limitation:** the legacy repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
 
-The isolated Java tests cover the menu, per-line lock, on-foot follow and a **not-deployed** gaze estimator. They do **not** launch Minecraft.
+The isolated Java tests cover the menu, per-line lock, running follow, depth precedence, cave distance, elytra movement safety, legacy settings migration and the **not-deployed** gaze estimator. They do **not** launch Minecraft.
 
 ## Planned work
 
