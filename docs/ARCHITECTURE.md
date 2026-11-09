@@ -15,16 +15,18 @@ followStrength = isPassenger ? 1 : clamp((speed - 7) / 13, 0, 1)
 actualAnchorFollowing = min(1, anchorFollow3D) * followStrength
 ```
 
-Normal sprinting commonly falls below 7 blocks/s and so upstream followStrength is zero at those speeds. v0.1.3 extends the existing follow-strength result with a smooth low-speed ramp up to the selected percentage, preserving upstream higher-speed behaviour. For telescope text, v0.1.3 can suppress movement-follow to preserve fixed-world parallax. The upstream Anchor Follow value remains the master multiplier.
+Normal sprinting commonly falls below 7 blocks/s and so upstream followStrength is zero at those speeds. v0.1.4 extends the original follow-strength result with a smooth low-speed ramp of 0–100% (default 20%). While walking/sprinting, it temporarily sets the upstream Anchor Follow multiplier to 1.0 *within the current render only* and restores it on return, so the extra follow works even if the original setting is 0 or low. At high speeds, the original setting and algorithm are preserved. Telescope words remain stationary on foot, with an independent opt-in **fall-flying elytra exception**.
 
 ## Rendering
 
 - Anchor selection: upstream `placeAnchor()` is used. The experimental add-on chooses adjusted anchor/proxy geometry only where enabled.
 - Text: upstream timings, layouts, glyph renderer and animations reused. Proxy transforms keep distant apparent scale while avoiding oversized glyphs hundreds of blocks away.
 - Depth: the current depth-tested mode can allow both mobs **and nearer blocks/foliage** to obscure lyrics. It is **not** a guarantee every mob draws in front with all shaders.
-- Cave-safe rescue: independent, experimental and off by default; no detailed Distant Horizons integration.
+- Cave-safe rescue: independent, experimental and off by default; no detailed Distant Horizons integration. The previous implementation selected a nearby cave anchor but upstream render overwrote the selected distance, making text oversized. v0.1.4 uses a one-time per-anchor scale-distance correction just before anchorScale is computed, rejecting rescue points closer than a separately adjustable six-block minimum.
+- Depth precedence: original See Through Walls wins over optional add-on depth testing; the depth experiment defaults OFF. True depth-tested text may be hidden behind walls, leaves and some entities.
+- Elytra: the telescope keeps an independent distant anchor, so the upstream anchor-follow mechanism alone is insufficient. v0.1.4 optionally translates the telescope anchor and its creation-camera reference together when actually fall-flying. This is an experimental fast-motion compromise, not gaze prediction; normal scoping keeps parallax stationary.
 - v0.1.2 presentation lock changes scope mode only when new lyric anchor begins, and caches the previous telescope proxy transform on scope exit. Its exact lifecycle with multiple simultaneous lyrics requires in-game testing.
-- v0.1.3 on-foot following modifies only upstream motion response, not rendering/shader passes.
+- v0.1.4 on-foot following reuses the upstream renderer, changes no draw passes and restores the original configuration at render exit. Legacy per-line state remains experimental with complex overlapping prior-line effects.
 
 ## Runtime-owned data
 
