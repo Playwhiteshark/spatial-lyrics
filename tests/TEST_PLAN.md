@@ -1,3 +1,17 @@
+# Current acceptance: verified v0.1.1 baseline first
+
+The **active source** is restored to v0.1.1 (see [development baseline](../docs/DEVELOPMENT-BASELINE.md)). The later v0.1.2–v0.1.4 test notes below are **historical/for future isolated changes**, not a checklist for the current build.
+
+1. Test the existing user-confirmed v0.1.1 JAR alone, with the original Show the Lyrics and Fabric.
+2. Under the original mod's Advanced settings: **Spyglass world lyrics ON**, **Single line while scoping OFF**, **Depth-tested lyrics OFF**, **Cave rescue OFF**. Do **not** click Reset, because v0.1.1's defaults re-enable the first two experiments.
+3. Confirm normal lyrics still work, spyglass text remains correctly anchored/appears proportionate, and SCATTER behaves when entering/exiting scope. **Record failures; do not fix another feature during this test.**
+4. Observe elytra separately once the non-elytra baseline passes. The current baseline has no custom elytra adaptation.
+5. After a single focused change, compare with the untouched v0.1.1 baseline and obtain an explicit user gameplay test before merging another change.
+
+**No v0.1.5/0.2.0 JAR is claimed; this is a source-only reset.**
+
+---
+
 # In-game validation plan (not completed)
 
 Use the exact Minecraft Java 26.3 / Fabric Loader 0.19.5 / Show the Lyrics 2.0.2+26.3 installation.

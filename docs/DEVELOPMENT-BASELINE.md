@@ -1,0 +1,47 @@
+# Development baseline — Spatial Lyrics
+
+**Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
+
+## Verified reference
+
+Use the source and authored renderer behaviour of **Show the Lyrics Telescope v0.1.1**, which the user explicitly confirmed worked well in-game. The user also liked the spyglass view in v0.1.3, but that is **not evidence that v0.1.3's additional movement hooks worked**.
+
+Direct byte comparison of the retained JARs confirmed the following classes have the **same SHA-256 in all four v0.1.1–v0.1.4 builds**:
+
+| Class | SHA-256 |
+|---|---|
+| `TelescopeLogic.class` | `5e215e679d2ac76761f2889e8c83bf4a95f6ebd6ce16c773c7e228888918626f` |
+| `TelescopeLogic$CaveResult.class` | `9c908a788fc518e1294a3c258245b8df530bf60b8c25c332622c225101207535` |
+| `TelescopeLogic$SpyglassResult.class` | `b2db28ffdc211a6d99a2dffc27dcd3405d039a11bceadccfdde8e24adfd9fc05` |
+
+The **v0.1.1 JAR** has SHA-256 `3f54f2d590cecdb923efdef12e7bebd53d43fbd8e935f4c005b30930c110b383`. The original v0.1.1 source kit's `build.py` was executed in the development environment on 9 November: it compiled, its test passed, and the rebuilt JAR had the **same 12 ZIP entries and identical bytes in every entry** as the original known-working JAR (whole ZIP timestamps may differ).
+
+The active source tree was restored from v0.1.4 to the **exact v0.1.1 Java source** of `TelescopeSettings`, `TelescopeMenu`, `TelescopeTranslations`, and `build.py`, plus the original menu mixins/stubs. Subsequent experimental source files were removed from the active build. **Prior commits, documentation, issues and version history remain intact.** This is a source reset, **not** a new runtime release.
+
+## What belongs in the lean baseline
+
+- **In scope:** original-world-space spyglass anchor/proxy placement, original Show the Lyrics text rendering, scale/perspective, its existing Advanced-tab controls and song timing.
+- **Configuration only, disabled during smoke tests:** forced one-line-on-scope (`spyglass.forceLineLayout=false`), depth override (`mobs.depthOcclusionEnabled=false`), cave rescue (`caves.enabled=false`). These legacy options still exist in the exact v0.1.1 binary, but should not influence the baseline test.
+- **Not in the active build:** per-line presentation lock (v0.1.2), running follow / extra stationarity (v0.1.3), elytra anchor compensation, new cave-scale correction, depth-precedence patch, extra menu sliders (v0.1.4).
+- **Outside active runtime:** source-only mathematical gaze estimator, contextual per-world learning and unseen-line rescue proposals. No predictor changes lyric placement now.
+- **Known baseline limitations:** v0.1.1 may change the appearance of an existing line immediately on entering/leaving scope; SCATTER and elytra interactions are unverified and must be tested separately. Do not call them fixed.
+
+## Testing the exact reference in Minecraft
+
+1. Keep only `showlyrics-telescope-0.1.1-26.3.jar` directly in `mods`, alongside the separately installed original `showthelyrics-2.0.2-26.3.jar`. Move other add-on JAR versions to `mods\unused`.
+2. In Show the Lyrics **Advanced** menu, enable **Spyglass world lyrics**; turn **Single line while scoping**, **Depth-tested lyrics**, and **Cave-safe placement** OFF. **Do not press Reset**: v0.1.1's historical defaults re-enable single-line and depth.
+3. Test normal stationary spyglass view and unscoped normal lyrics, observing appearance/scale/anchor stability. Compare SCATTER with and without spyglass **without code changes**. Keep videos/screenshot notes for the baseline.
+4. Test elytra+spyglass separately with no new fixes; record exactly how it differs from stationary spyglass. Do not conflate with flight speed/predictive placement.
+5. Only after the above is established, select **one** change (e.g. preserving SCATTER when scope changes) for the **next** candidate JAR. Keep v0.1.1 intact as the reference. Separate the elytra issue into its own later build and gameplay test.
+
+## Naming and version control
+
+**Working product name:** Spatial Lyrics. **Minecraft feature:** Spyglass Mode. Keep the old `showlyrics_telescope` Fabric mod ID, filename and config keys unchanged during this baseline reset; a display-name/metadata rename is an independent later change.
+
+**Version:** the source baseline is the *historical v0.1.1 implementation*, not an invented `v0.1.5` or `v0.2.0` release. Use a new version **only when the first individual behaviour actually changes** and then require an in-game acceptance test. Do not tag a historical reconstruction as if it were a contemporaneous release.
+
+**Canonical branch:** `main`. The temporary restoration branch should return to main after validation. The full history of v0.1.2–v0.1.4 remains available via Git commits, [VERSION-HISTORY.md](VERSION-HISTORY.md) and issues.
+
+## Build limitation
+
+The initial authored `TelescopeLogic` / `LyricsRendererMixin` are still compiled add-on bytecode inside the locally retained original v0.1.0 **add-on** JAR, not complete authored Java source. The documented legacy repair build temporarily depends on that ignored file; it does **not** package the original upstream All Rights Reserved Show the Lyrics mod. Full-source Fabric Loom / JDK25 migration remains separate architectural debt under [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1). Do not perform a rewrite at the same time as a gameplay feature.

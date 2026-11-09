@@ -78,5 +78,12 @@
     ],
     "outcome": "All isolated Java tests pass; Minecraft/Fabric/shader runtime not tested for v0.1.4",
     "rebuildNote": "Legacy build rewrites five own-addon Mixin Methodrefs and patches original add-on annotation; still requires 0.1.0 independent add-on bytecode. No upstream compiled classes bundled."
+  },
+  "activeDevelopmentBaseline": {
+    "version": "0.1.1",
+    "selectedOn": "2026-11-09",
+    "reason": "User-confirmed working; spyglass core byte-identical across v0.1.1–v0.1.4; newer movement hooks rejected",
+    "sourceStatus": "author-written v0.1.1 Java and build recipe restored; no new JAR version created",
+    "notes": "Original core renderer remains independent legacy addon bytecode. Additional options disabled via Advanced menu during baseline test. Historical versions remain documented."
   }
 }

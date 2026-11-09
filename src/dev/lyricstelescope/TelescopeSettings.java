@@ -17,21 +17,15 @@ import java.util.Properties;
 public final class TelescopeSettings {
     private static final Path CONFIG = Path.of(System.getProperty("user.dir", "."),
             "config", "showlyrics-telescope.properties");
-    private static final Map<String, String> DEFAULTS = Map.ofEntries(
-            Map.entry("spyglass.enabled", "true"),
-            Map.entry("spyglass.lockLinePresentation", "true"),
-            Map.entry("follow.onFoot.enabled", "true"),
-            Map.entry("follow.onFoot.sprintStrengthPercent", "20.0"),
-            Map.entry("follow.spyglass.stationary", "true"),
-            Map.entry("follow.elytraAware", "true"),
-            Map.entry("caves.minimumDistanceBlocks", "6.0"),
-            Map.entry("spyglass.forceLineLayout", "false"),
-            Map.entry("caves.enabled", "false"),
-            Map.entry("mobs.depthOcclusionEnabled", "false"),
-            Map.entry("spyglass.skyAnchorDistanceBlocks", "192.0"),
-            Map.entry("spyglass.proxyRenderDistanceBlocks", "64.0"),
-            Map.entry("spyglass.apparentDistanceBlocks", "45.0"),
-            Map.entry("spyglass.surfaceOffsetBlocks", "0.35")
+    private static final Map<String, String> DEFAULTS = Map.of(
+            "spyglass.enabled", "true",
+            "spyglass.forceLineLayout", "true",
+            "caves.enabled", "false",
+            "mobs.depthOcclusionEnabled", "true",
+            "spyglass.skyAnchorDistanceBlocks", "192.0",
+            "spyglass.proxyRenderDistanceBlocks", "64.0",
+            "spyglass.apparentDistanceBlocks", "45.0",
+            "spyglass.surfaceOffsetBlocks", "0.35"
     );
     private static final Properties values = new Properties();
     private static boolean loaded;
@@ -55,15 +49,6 @@ public final class TelescopeSettings {
             values.putAll(fresh);
             loaded = true;
             lastStamp = stamp;
-            // One-time compatibility migration: old defaults forcibly changed SCATTER
-            // to LINES and silently disabled original See Through Walls.
-            // Persist the new choices so our legacy renderer reads them as well.
-            if (!"done".equals(values.getProperty("migration.v014"))) {
-                values.setProperty("spyglass.forceLineLayout", "false");
-                values.setProperty("mobs.depthOcclusionEnabled", "false");
-                values.setProperty("migration.v014", "done");
-                save();
-            }
         } catch (IOException | RuntimeException failure) {
             System.err.println("[Show Lyrics Telescope] Cannot load settings: " + failure);
         }

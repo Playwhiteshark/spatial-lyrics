@@ -9,20 +9,19 @@ import subprocess
 import zipfile
 from pathlib import Path
 from buildtools.patch_mixin_annotation import fix
-from buildtools.redirect_renderer_hooks import patch_class
 
 ROOT = Path(__file__).resolve().parent
 legacy = ROOT / 'buildtools' / 'legacy-0.1.0.jar'
 classes = ROOT / 'build' / 'classes'
-output = ROOT / 'release' / 'showlyrics-telescope-0.1.4-26.3.jar'
+output = ROOT / 'release' / 'showlyrics-telescope-0.1.1-26.3.jar'
 output.parent.mkdir(exist_ok=True, parents=True)
 classes.mkdir(exist_ok=True, parents=True)
 sources = sorted((ROOT/'src').rglob('*.java')) + sorted((ROOT/'buildtools'/'stubs').rglob('*.java'))
-subprocess.run(['javac', '--release', '21', '-encoding', 'UTF-8', '-cp', str(legacy), '-d', str(classes),
+subprocess.run(['javac', '--release', '21', '-encoding', 'UTF-8', '-d', str(classes),
                 *map(str, sources)], check=True)
-new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin', 'OnFootFollowMixin', 'CaveScaleMixin']
+new_mixins = ['LyricsRendererMixin', 'TelescopeMenuMixin', 'TelescopeLangMixin']
 meta = {
-    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.4',
+    'schemaVersion':1, 'id':'showlyrics_telescope', 'version':'0.1.1',
     'name':'Show the Lyrics: Telescope & Depth',
     'description':'Client-only extension with integrated Advanced-tab settings for spyglass lyrics, depth and cave placement.',
     'authors':['Community add-on'], 'license':'MIT', 'environment':'client',
@@ -35,11 +34,11 @@ with zipfile.ZipFile(legacy, 'r') as before, zipfile.ZipFile(output,'w',zipfile.
     for item in before.namelist():
         if item.endswith('/') or item in ('fabric.mod.json','showlyrics-telescope.mixins.json'): continue
         blob = before.read(item)
-        if item == 'dev/lyricstelescope/mixin/LyricsRendererMixin.class': blob = patch_class(fix(blob))
+        if item == 'dev/lyricstelescope/mixin/LyricsRendererMixin.class': blob = fix(blob)
         after.writestr(item, blob)
     for item in sorted(classes.rglob('*.class')):
         name = item.relative_to(classes).as_posix()
-        if name.startswith(('org/spongepowered/', 'org/joml/', 'net/minecraft/')): continue
+        if name.startswith('org/spongepowered/'): continue
         after.write(item, name)
     after.writestr('fabric.mod.json',json.dumps(meta,indent=2)+'\n')
     after.writestr('showlyrics-telescope.mixins.json',json.dumps(mx,indent=2)+'\n')

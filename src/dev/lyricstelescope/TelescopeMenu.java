@@ -43,15 +43,9 @@ public final class TelescopeMenu {
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
                         (Supplier<String>) () -> "Add-on options (saved immediately; no Mod Menu needed)."));
                 addToggle(combined, fieldFactory, toggleConstructor, "spyglass.enabled", "spyglass");
-                addToggle(combined, fieldFactory, toggleConstructor, "spyglass.lockLinePresentation", "lineLock");
                 addToggle(combined, fieldFactory, toggleConstructor, "spyglass.forceLineLayout", "oneLine");
                 addToggle(combined, fieldFactory, toggleConstructor, "mobs.depthOcclusionEnabled", "mobs");
                 addToggle(combined, fieldFactory, toggleConstructor, "caves.enabled", "caves");
-                addToggle(combined, fieldFactory, toggleConstructor, "follow.onFoot.enabled", "runningFollow");
-                addSlider(combined, fieldFactory, sliderConstructor, "follow.onFoot.sprintStrengthPercent", "runningStrength", 0, 100, 5);
-                addToggle(combined, fieldFactory, toggleConstructor, "follow.spyglass.stationary", "stationarySpyglass");
-                addToggle(combined, fieldFactory, toggleConstructor, "follow.elytraAware", "elytraAware");
-                addSlider(combined, fieldFactory, sliderConstructor, "caves.minimumDistanceBlocks", "caveMinimum", 2, 12, 1);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.skyAnchorDistanceBlocks", "sky", 32, 512, 16);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.proxyRenderDistanceBlocks", "proxy", 8, 112, 4);
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.apparentDistanceBlocks", "apparent", 12, 120, 3);
@@ -88,7 +82,7 @@ public final class TelescopeMenu {
         Function<Object, Double> getter = ignored -> TelescopeSettings.numberValue(key);
         BiConsumer<Object, Double> setter = (ignored, value) -> TelescopeSettings.setNumber(key, value);
         Object field = factory.invoke(null, getter, setter);
-        DoubleFunction<String> formatter = val -> label.equals("runningStrength") ? String.format(Locale.ROOT, "%.0f%%", val) : label.equals("offset")
+        DoubleFunction<String> formatter = val -> label.equals("offset")
                 ? String.format(Locale.ROOT, "%.2f blocks", val)
                 : String.format(Locale.ROOT, "%.0f blocks", val);
         rows.add(constructor.newInstance("showlyrics_telescope.option." + label, field, min, max, step, formatter));

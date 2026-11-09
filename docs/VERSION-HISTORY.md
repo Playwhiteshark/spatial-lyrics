@@ -56,6 +56,14 @@ The user described v0.1.4 as broadly unsuccessful, without an individually isola
 
 Future work is **one narrowly scoped feature or defect at a time, with Minecraft testing after each change**. No code revert, compiled artifact or repair was produced by this decision. Working name **Spatial Lyrics**, user-facing feature **Spyglass Mode**; no runtime identifiers have been renamed.
 
+## Development source reset (9 November 2026 — no new JAR version)
+
+After the multi-feature v0.1.4 user test failed, v0.1.1 was selected as the **source reference** because the compiled `TelescopeLogic` geometry and its two result classes are byte-identical across v0.1.1–v0.1.4, whereas the later builds introduced additional experimental hooks.
+
+The v0.1.1 author-written Java menu/settings/translation source, original 3-mixin config and Python build script were restored exactly (verified by their Git blob SHA values), and the v0.1.2–v0.1.4 helper classes removed from active source. Old commits and version records preserve every removed experiment. The rebuilt historic 0.1.1 artifact passed its isolated menu test and had the same **12 ZIP members with identical entry bytes** as the original release. This reset **is not v0.1.5**, does not claim a new Minecraft runtime test, and does not fix scope SCATTER or elytra by itself.
+
+See [DEVELOPMENT-BASELINE.md](DEVELOPMENT-BASELINE.md). The code/source baseline is now v0.1.1; the visual reference is the user's liked v0.1.3 spyglass geometry, which is the same implementation.
+
 ## Documentation-only version history
 
 The user prefers preserving *what each version did*, *what broke*, *what changed*, and *whether gameplay was actually tested*, not keeping every old compiled JAR in Git. The hashes below are optional provenance and identity evidence, **not an instruction to publish compiled binaries**. The last known-working user build is 0.1.1; newer builds require a Minecraft test.

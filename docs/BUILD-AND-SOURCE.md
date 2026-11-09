@@ -1,19 +1,19 @@
-# Current build and source completeness
+# Build and source status
 
-This repository was migrated after v0.1.3 from small local author-created repair kits, **not** from a proper Fabric Loom project. Source written for versions 0.1.1–0.1.3 is available as Java; the initial 0.1.0 renderer exists only as an **independent add-on compiled JAR** (`legacy-0.1.0.jar`), not complete Java source. That is a known architectural limitation, not a small missing configuration.
+**Active source: the exact v0.1.1 known-working spyglass implementation**, restored on 9 November 2026 after the user's failed v0.1.4 gameplay test. See [DEVELOPMENT-BASELINE.md](DEVELOPMENT-BASELINE.md). The experiment history, including the 0.1.2 presentation lock, 0.1.3 running follow and 0.1.4 elytra/cave/depth interventions, remains in Git history and [VERSION-HISTORY.md](VERSION-HISTORY.md), not in the active build.
 
-The historical `build.py` does the following:
+The initial independently authored 0.1.0 renderer survives only as **our add-on's compiled JAR**, not full Java source. The upstream original All-Rights-Reserved Show the Lyrics mod is *never bundled or patched*. The legacy repair build still requires the retained, ignored add-on-only `buildtools/legacy-0.1.0.jar`; there is not yet a completely self-contained Loom source build.
 
-1. Compile source in `src/` plus compile-only API stubs with `javac --release 21`.
-2. Read `buildtools/legacy-0.1.0.jar` (our experimental add-on JAR, not upstream Show the Lyrics).
-3. Correct class-retention metadata on the legacy `LyricsRendererMixin` class.
-4. Redirect five original authored Mixin method references (three line-presentation, one depth precedence, one cave-rescue) to the new presentation-state logic.
-5. Overlay compiled Java source and regenerate `fabric.mod.json` and Mixin config for **v0.1.4**.
-6. Write `release/showlyrics-telescope-0.1.4-26.3.jar`.
+**Current `build.py` steps:**
 
-The original 0.1.0 bytecode is needed to rerun this repair builder. If that bytecode hasn't been imported to the repository, the source here is a **partial snapshot only** and `build.py` cannot build a working JAR from the GitHub checkout on its own. Use the separately retained 7 Nov 2026 repair kit for exact recovery, verify its SHA and avoid claiming reproducibility.
+1. Compile exactly the v0.1.1 menu, settings, translation classes and the two integration mixins, using isolated compile-only Mixin stubs and Java 21.
+2. Take the authored 0.1.0 add-on classes (including its original spyglass geometry logic). Correct only the original mixin's annotation retention from runtime-visible to class-retained.
+3. Add the compiled menu integration classes and metadata for **v0.1.1**, with **three** mixins (renderer/menu/translations).
+4. Write `release/showlyrics-telescope-0.1.1-26.3.jar`. It is a **rebuild of the historic version**, not a newly numbered release or a new feature.
 
-A **full source conversion** is outstanding: reconstruct/reimplement independently authored `TelescopeLogic` and `LyricsRendererMixin` in real Java; avoid raw classfile rewriting; use official Fabric Loom/Gradle and **JDK 25** for Minecraft 26.3. All configuration/toggle tests should remain valid. Do not ship compile-time stub classes in the JAR.
+**Evidence:** The archived v0.1.1 source kit was rebuilt locally on 9 November 2026. It passed `MenuTest` (4 toggles, 4 sliders, persistence, reset and original options preserved). Comparing the rebuilt ZIP to the original user-confirmed v0.1.1 JAR found **12 matching paths and byte-for-byte identical contents for every entry**; ZIP metadata timestamps can still change the outer SHA-256. Git blob SHA values for the seven principal Java/build/test files on the restoration branch were checked against the exact original source kit and matched.
+
+The source-migration priority remains separately tracked: rewrite the authored spyglass renderer in Java, compile against official Fabric Loom / Gradle **JDK 25**, remove old bytecode patching and then verify in Minecraft. **Do not combine that architectural migration with a SCATTER, elytra, depth, cave, running-follow or prediction feature.**
 
 ## Minimum runtime tests
 
@@ -26,14 +26,8 @@ A **full source conversion** is outstanding: reconstruct/reimplement independent
 - Check depth/mobs with Iris, Complementary Unbound and Distant Horizons; check cave-safe only when explicitly enabled.
 - Separate gaze prediction prototype and planning do *not* count as Minecraft gameplay tests.
 
-Use `.minecraft/logs/latest.log` and the deepest `Caused by` for faults. Restore v0.1.1 if v0.1.4 crashes or misbehaves. v0.1.3 has now been tested by the user and has known defects.
+Use `.minecraft/logs/latest.log` and the deepest `Caused by` for faults. Treat v0.1.1 as the experimental reference. Do not treat v0.1.3's additional hooks or v0.1.4's combined fixes as the baseline.
 
-## v0.1.4 compatibility hooks
+## Historical v0.1.4 intervention
 
-- Depth precedence: the old mixin's `TelescopeLogic.enforceDepth()` call is redirected to `TelescopeDepthPolicy.enforceDepth()`. The original See Through Walls setting wins.
-- Cave scale: `TelescopeCavePolicy` filters too-near rescue anchors and remembers their actual distance; `CaveScaleMixin` restores that value **after the upstream render overwrites anchorPlacedDistance and before it computes anchorScale**. This targets the identified oversized-text cause.
-- Running-follow: `OnFootFollowMixin` modifies the upstream strength result, and at walking/sprint speed `TelescopeFollowRuntime` temporarily lifts the upstream Anchor Follow multiplier/gate to 1.0, restoring its value on each normal RETURN.
-- Elytra: `TelescopeElytraPolicy` translates the separate telescope anchor and creation camera together when the player is actually fall-flying. No gaze prediction is involved.
-- Defaults: `TelescopeSettings` performs a one-time `migration.v014` update that turns forced single-line mode and depth override OFF, without resetting unrelated settings. Both remain re-enableable from the original Advanced tab.
-
-**All five new/modified behaviours require a real Fabric/Minecraft acceptance test**. The build process still uses legacy author-created bytecode; its incomplete source reconstruction is the main remaining build debt.
+v0.1.4 introduced extra depth, cave-scale, elytra and running-follow hooks. The user reported that the combined build did not work well; **none of those hooks is in the active v0.1.1 source**. Their details remain in Git history and [VERSION-HISTORY.md](VERSION-HISTORY.md), not in the current build instructions.

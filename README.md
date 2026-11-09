@@ -2,21 +2,19 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Compatibility status (9 November 2026):** **v0.1.1 is user-confirmed working.** The user has since launched **v0.1.3** and reported weak running following, wrong wall-depth precedence, intrusive cave text, and poorly coordinated elytra+scope movement. **v0.1.4 is a focused test candidate** addressing these; its isolated Java tests pass, but Minecraft/Complementary Unbound runtime has NOT been tested. v0.1.0 is a known startup failure.
+> **Current development baseline (9 November 2026): v0.1.1** — the last user-confirmed working build. The source tree has been restored to its exact v0.1.1 Java implementation; the v0.1.3 spyglass visuals use identical core logic, while v0.1.4's bundled experiments were unsuccessful. **This is a source rollback, not a new JAR release or a claim that SCATTER/elytra are fixed.**
 
-## Current direction — baseline freeze (9 November 2026)
+## Development approach
 
-**Working name: Spatial Lyrics.** In Minecraft the item is called a **spyglass**, not a telescope; use **Spyglass Mode** for the gameplay feature. The GitHub repository name, mod ID, JAR filenames and in-game menus have **not** been renamed yet. This is a naming decision for new documentation and discussion, not a code change.
+The exact [v0.1.1 development baseline](docs/DEVELOPMENT-BASELINE.md) is now the **active source**, because its spyglass renderer is byte-for-byte identical to v0.1.3 but does **not** include the later problematic running/elytra/cave/depth hooks. Previous versions are preserved in Git history and [version notes](docs/VERSION-HISTORY.md), not as duplicated compiled binaries.
 
-**Focus on the earlier spyglass implementation, not the multi-feature v0.1.4 experiment.** The user liked the world-anchored spyglass placement in **v0.1.3** before 0.1.4, but reported two specific remaining problems: (1) looking through a spyglass defaults to central single-line presentation instead of preserving SCATTER; and (2) using the spyglass with elytra feels uncoordinated. The very early **v0.1.1** remains the last build explicitly confirmed to work well overall. Neither v0.1.3 nor v0.1.4 should be mislabelled fully stable.
+The user's goal is a **controlled engineering starting point**, not just a comfort rollback. Keep the working spyglass perspective unchanged. Disable forced single-line, add-on depth testing and cave rescue during baseline tests **using the existing Advanced menu**; these options are still present in the old working JAR and aren't independently fixed here.
 
-**Do not touch, rewrite or 'improve' that existing spyglass geometry without explicit user approval.** **v0.1.4 is not the chosen development baseline**: it attempted too many fixes at once and the user reports that practically nothing works well. Restore the earlier version on the user's computer by installing it manually; no code rollback or new JAR was performed as part of this direction change.
-
-**One feature/change per iteration:** agree on *one* defect or feature, make the smallest change behind the existing original Show the Lyrics Advanced menu when relevant, and validate it in Minecraft before touching another behaviour. Maintain tests and record actual gameplay observations. Defer running-follow fixes, depth-precedence experiments, cave/forest rescue modifications, gaze prediction, activity learning and unseen-lyric retry unless individually selected later. Do not bundle elytra and SCATTER fixes in a single experimental build.
+**One change per future release**: first establish what SCATTER does with the baseline toggles OFF; then address any resulting scope-layout defect; then elytra separately; then consider the per-line presentation lock and all other experiments. Do not combine unrelated fixes or rename the Fabric mod ID during baseline work.
 
 This repository is the **canonical owner** of the add-on's authored code, architecture, tests, release history and outstanding issues. The earlier private notes record is an installation/recovery pointer, not a second copy of product architecture.
 
-## Features
+## Feature history (not all present in the active baseline)
 
 | Added | Version | Default |
 |---|---|---|
@@ -34,14 +32,14 @@ This repository is the **canonical owner** of the add-on's authored code, archit
 | Elytra-aware telescope anchor translation (experimental, independent switch) | 0.1.4 | On |
 | Cave/forest rescue proper scale and adjustable minimum distance | 0.1.4 | 6 blocks |
 
-All new user-adjustable options are in **Show the Lyrics' own Advanced page** and saved separately to `config/showlyrics-telescope.properties`. **Prediction, activity learning, advanced forest scoring, and fleetingly-seen-line relocation are not implemented in v0.1.4.** The simple cave rescue is a separate opt-in experiment.
+In the **active v0.1.1 source**, the menu includes only spyglass on/off, single-line override, depth testing, cave rescue, four placement sliders and reset. Turn the last three optional behaviours OFF during the engineering baseline test. Later features are shown above as historical provenance, **not current functionality**. Settings remain in `config/showlyrics-telescope.properties`. The predictive model and activity learning were never integrated into the runtime.
 
 ## Install and rollback
 
 1. Install the **original upstream Show the Lyrics 2.0.2+26.3 separately** using its official distribution. Do not replace or patch it.
 2. Install only one `showlyrics-telescope-<version>-26.3.jar` at the top level of `%APPDATA%\.minecraft\mods`. Keep older versions under `mods\unused`.
 3. Open Show the Lyrics settings → **Advanced** for the Telescope & World Depth options.
-4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.1 is the latest user-confirmed good fallback.**
+4. If the experimental add-on crashes or misbehaves, remove *only* its JAR. The original mod and other graphics mods should remain untouched. **v0.1.1 is the chosen development and rollback baseline.**
 
 ## Version and provenance
 
@@ -53,9 +51,9 @@ See [VERSION-HISTORY.md](docs/VERSION-HISTORY.md) for **exact build SHA-256s**, 
 
 **Repository policy:** preserve previous versions as a **documented changelog of features, bugs, fixes and test status**; do not check in historical compiled JARs or ZIP repair kits merely for archival purposes. See [Version history](docs/VERSION-HISTORY.md) and [history/versions.json](history/versions.json). The exact binaries are not necessary for ordinary users to install the current add-on.
 
-**Current build limitation:** the legacy repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
+**Current build limitation:** the restored v0.1.1 repair builder still needs the independent compiled **0.1.0 add-on** renderer, because its source has not been fully reconstructed yet. That is a temporary *development* dependency, not a reason to archive all compiled versions in Git. The priority is to replace it with full, first-party Java source and a proper Loom build ([issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1)). See [legacy developer recovery](docs/LEGACY-ARTIFACT-IMPORT.md) only if working on that migration.
 
-The isolated Java tests cover the menu, per-line lock, running follow, depth precedence, cave distance, elytra movement safety, legacy settings migration and the **not-deployed** gaze estimator. They do **not** launch Minecraft.
+The **active baseline** isolated test checks the original Advanced menu's four switches and four sliders, persistence and reset. The older tests for experimental features are preserved in Git history, not run against the clean baseline. The maths-only gaze estimator under `dev/` is not packaged. Tests do **not** launch Minecraft.
 
 ## Planned work
 

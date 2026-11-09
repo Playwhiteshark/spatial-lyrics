@@ -4,13 +4,17 @@
 
 Before changing code, read `README.md`, `docs/BUILD-AND-SOURCE.md`, `docs/VERSION-HISTORY.md`, `docs/ARCHITECTURE.md`, `docs/PREDICTIVE-PLACEMENT-DESIGN.md`, relevant source/tests and open issues. Check upstream mod's actual compiled APIs *locally*; never guess mapped/mangled Minecraft class signatures or Mixin targets.
 
-## User direction — 9 November 2026
+## Active development baseline (9 November 2026)
 
-**Working product name:** Spatial Lyrics (add-on for Show the Lyrics). Call the Minecraft item **spyglass**, not telescope. This is a documentation-only working name: do not rename the mod ID, classes, configuration path, release files or Git repository without a later explicit decision.
+**Working product name:** Spatial Lyrics, feature **Spyglass Mode**. Do not rename runtime Fabric IDs/config paths/JARs as part of a mechanics change.
 
-**Do not treat v0.1.4 as the baseline.** The user reports that the combined five-feature change largely fails. The user wants to preserve the earlier **v0.1.3 spyglass appearance and world-space anchoring**, with only two known unresolved items: forced centered LINES rather than SCATTER while scoping, and poorly coordinated spyglass+elytra use. v0.1.1 remains the clearest earlier working fallback. The current task authorizes **no code edits, no build, and no bug fix**.
+**Active source has been restored to v0.1.1 EXACTLY**, verified against the retained 7 November original source kit (matching Git blob IDs for menu, settings, translations, build recipe and menu tests) and locally rebuilt/tested with identical ZIP member content to the user-confirmed working v0.1.1 JAR. Read [docs/DEVELOPMENT-BASELINE.md](docs/DEVELOPMENT-BASELINE.md) before editing.
 
-Future work: make **one** narrowly scoped change at a time, get a real Minecraft gameplay test, then consider the next. Do not merge SCATTER, elytra, running-follow, cave, depth and prediction changes into one release. Keep existing experiments in version history, never delete their provenance, but do not automatically port them into the next baseline.
+The user's purpose is a stable, repeatable engineering starting point, **not** a comfort rollback. v0.1.3's world-space spyglass logic is byte-identical to v0.1.1, but v0.1.3's follow hooks were faulty and the v0.1.4 multi-fix build was rejected. Extra 0.1.2–0.1.4 code is absent from active `src/` and `build.py` yet preserved in Git history. Do not automatically port it back.
+
+**Strict sequencing:** baseline smoke test with `Single line while scoping`, `Depth-tested lyrics`, `Cave-safe placement` OFF in original Advanced menu. Next create one narrowly scoped change only (first inspect whether the existing toggle fixes SCATTER), test in real Minecraft, then address elytra as a separate iteration. The per-line presentation lock, running follow, depth/cave experiments, prediction and learned placement must remain out of the build until individually chosen.
+
+**No new runtime version has been created by this source rollback**. Keep v0.1.1's version and provenance truthful; issue a new version only for a real subsequent change. No new release may be called user-tested before actual gameplay confirmation.
 
 ## Non-negotiable compatibility and UX
 
@@ -24,7 +28,7 @@ Future work: make **one** narrowly scoped change at a time, get a real Minecraft
 
 ## Release and source rules
 
-- **v0.1.1** is the most recent build actually verified in the user's Minecraft installation. **v0.1.2** and **v0.1.3** are isolated-test candidates. **v0.1.0** is a known startup crash. Do not promote a release without user confirmation and inspection of `latest.log` and gameplay.
+- **v0.1.1** is the active source and user-confirmed baseline. v0.1.3 was user-tested with problems and v0.1.4 was user-tested and rejected. v0.1.0 has a confirmed startup crash. Do not promote a new release without Minecraft gameplay testing.
 - Retain the exact historical build hashes and incremental repair kit lineage in `docs/VERSION-HISTORY.md`. Historical logs do not become fabricated release tags or commits.
 - Current source is incomplete: `build.py` depends on the independent 0.1.0 **addon** bytecode. Complete migration to a standard Fabric Loom + Java 25 build from independently written sources is a tracked priority before public release.
 - Test Mixin annotation retention/method signatures, menu injection, config persistence, camera-state transitions, walking/sprint/mounted/flying follow and shader interop. Never assert runtime validation from compilation alone.
