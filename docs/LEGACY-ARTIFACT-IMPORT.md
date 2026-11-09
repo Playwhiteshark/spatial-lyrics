@@ -9,17 +9,19 @@ The independently authored experimental JARs **v0.1.0, v0.1.1, v0.1.2 and v0.1.3
 
 The original **Show the Lyrics** JAR is **not** included. Its All-Rights-Reserved assets/classes are excluded.
 
-The archive was generated during the original migration conversation and is downloadable there. **It has not been uploaded into GitHub**. GitHub's connected tools available during this migration could create and update text files, trees and blobs but did not offer a direct authenticated transfer from the mounted sandbox files. The missing binary upload is explicitly tracked in [issue #3](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/3), rather than concealed behind misleading links.
+The archive was generated during the original migration conversation. **It is intentionally not uploaded into GitHub.** The user explicitly prefers keeping historical **functionality, bugs, fixes and validation history** rather than versioned compiled releases in the source repository. The exact version notes and hashes are in [VERSION-HISTORY.md](VERSION-HISTORY.md) and [history/versions.json](../history/versions.json).
+
+This document serves only as a developer recovery path for the **old, incomplete source build**. A full-source Fabric Loom/JDK 25 build is the long-term replacement; see [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
 
 ## Import from a local archive
 
-Run this after cloning the canonical repository and downloading the verified archive:
+**Optional for maintainers of the legacy bytecode repair build only.** Run after cloning and locating the separately retained, verified recovery archive:
 
 ```powershell
 python scripts/import_historical_binaries.py "$env:USERPROFILE\Downloads\show-the-lyrics-upgrade-migration-archive-2026-11-07.zip"
 ```
 
-The script rejects missing or mismatched SHA-256s against [history/versions.json](../history/versions.json), copies the exact authored add-on JARs and repair kits into `artifacts/historical/`, and installs the **addon-only** legacy `buildtools/legacy-0.1.0.jar` needed by `build.py`. It never installs the mod to Minecraft or uploads anything.
+The script checks SHA-256s against [history/versions.json](../history/versions.json) and places the optional files **locally, in Git-ignored paths**. It also extracts the author-created `buildtools/legacy-0.1.0.jar` needed by the old `build.py`. It does not install Minecraft mods or upload files. **You do not need this script or archive to play Minecraft with the existing installed add-on.**
 
 An independent source-only Fabric Loom build is still an open task. Re-running the old repair builder can produce byte-for-byte identical ZIP member contents but a different **whole-JAR SHA-256** because Python's ZIP entry timestamps are not normalized. Do not confuse that archive metadata nondeterminism with modified code.
 
@@ -30,4 +32,4 @@ An independent source-only Fabric Loom build is still an open task. Re-running t
 - 0.1.2: transition lock passed static/isolated tests only.
 - 0.1.3: low-speed follow passed isolated tests only.
 
-User testing is the final authority for upgrading any candidate. Preserve old binaries and historical source/repair kits; don't overwrite or rename them to create false release history.
+User testing is the final authority for upgrading any candidate. Preserve the **historical feature/bug/validation documentation in Git**. Keep the known-working v0.1.1 JAR locally as a rollback option if desired; archived old JARs are not required in Git.
