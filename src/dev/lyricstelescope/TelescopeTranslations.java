@@ -18,7 +18,7 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.option.runningFollow", "Gentle following while running"),
       Map.entry("showlyrics_telescope.option.runningFollow.desc", "Allow normal lyrics to follow your movement gently at walking/sprinting speed, without changing their timing or the original follow setting."),
       Map.entry("showlyrics_telescope.option.runningStrength", "Running follow amount"),
-      Map.entry("showlyrics_telescope.option.runningStrength.desc", "Independently follows 0–50% of your movement at running speed, even when original Anchor Follow is set low. Defaults to 20%."),
+      Map.entry("showlyrics_telescope.option.runningStrength.desc", "Independently follows 0–100% of your movement at running speed, even when original Anchor Follow is set low. Defaults to 20%."),
       Map.entry("showlyrics_telescope.option.stationarySpyglass", "Keep telescope lyrics stationary"),
       Map.entry("showlyrics_telescope.option.stationarySpyglass.desc", "Normally keep telescope words world-fixed for parallax. Elytra-aware following can override this while gliding."),
       Map.entry("showlyrics_telescope.option.elytraAware", "Follow during elytra flight (experimental)"),
