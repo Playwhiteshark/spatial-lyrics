@@ -19,3 +19,8 @@ config/showlyrics-telescope.properties
 showthelyrics-*.jar
 *.log
 crash-reports/
+
+# Historical compiled add-on binaries belong in local recovery only, not Git.
+artifacts/
+buildtools/legacy-0.1.0.jar
+*.zip
