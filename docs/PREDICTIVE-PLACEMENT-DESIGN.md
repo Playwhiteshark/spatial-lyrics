@@ -1,6 +1,6 @@
 # Predictive Lyric Placement — design (7 November 2026)
 
-Status: **design and isolated mathematics prototype only**; not active in the v0.1.3 Minecraft release. The original Show the Lyrics **owns lyric timestamps, Spotify, animation, and GPU rendering**. Use its `placeAnchor`/`pushAnchor` transforms, not a second renderer. Minecraft 26.3 Fabric client-side add-on; no Mod Menu prerequisite.
+Status: **design and isolated mathematics prototype only**; not active in the v0.1.4 Minecraft release. The original Show the Lyrics **owns lyric timestamps, Spotify, animation, and GPU rendering**. Use its `placeAnchor`/`pushAnchor` transforms, not a second renderer. Minecraft 26.3 Fabric client-side add-on; no Mod Menu prerequisite.
 
 ## Core rules
 
@@ -52,9 +52,15 @@ The user likes immersive text behind terrain, **except when it becomes unreadabl
 
 ## Crucial user correction: fleetingly seen lyrics
 
-The line **may start onscreen**. Track cumulative *meaningful exposure* from the actual text projection (bounding box, legibility threshold, not only FOV center). Once it has had >=0.20 seconds meaningful exposure, a clear centered fixation, or too little time left (<~0.5s), lock it permanently. The 0.20s value should be a menu slider, not a hidden constant.
+The line **may start onscreen**. Track cumulative *meaningful exposure* from the actual text projection (bounding box, legibility threshold, not only FOV center). Once it has had >=0.15 seconds meaningful exposure, a clear centered fixation, or too little time left (<~0.5s), lock it permanently. The 0.15s value should be a menu slider, not a hidden constant.
 
-While a line has <=0.20 seconds exposure **and is now entirely OFFSCREEN**, allow **one single** optional relocation *also to an offscreen candidate* that the short-horizon gaze model predicts the player could encounter soon. It must have sufficient lyric time left; it must not restart the timing/animation or teleport visible words. A relocated line cannot be relocated again. This is an independent default-off setting; it may use prediction but should still be independently switchable. If observed under 0.2s but currently partly visible, do **not** move it.
+While a line has <=0.15 seconds exposure **and is now entirely OFFSCREEN**, allow **one single** optional relocation *also to an offscreen candidate* that the short-horizon gaze model predicts the player could encounter soon. It must have sufficient lyric time left; it must not restart the timing/animation or teleport visible words. A relocated line cannot be relocated again. This is an independent default-off setting; it may use prediction but should still be independently switchable. If observed under 0.15s but currently partly visible, do **not** move it.
+
+### Exactly one render after relocation
+
+The second-try feature is **not implemented yet**. When implemented, a relocation must **replace the existing world anchor/proxy** rather than create another lyric instance or GPU text pass. The previous representation is discarded. The original Show the Lyrics lyric timestamp and elapsed animation phase (including word highlighting and entrance/exit progress) must be preserved at the moment of relocation. The relocated text begins in the **same animation state the original would be showing now**, never at the start. If the original text is still partly visible, do not relocate it.
+
+This should have its own independent in-game toggle and adjustable initial 0.15-second meaningful-exposure threshold. It may use gaze prediction to choose a new off-screen position, but the two features must be individually disableable.
 
 ## Per-world adaptive learning
 
@@ -75,7 +81,7 @@ Stages:
 2. Isolated `GazeEstimator` prototype for yaw wrap, smooth pans, interrupted samples and scope changes, supplied in the 0.1.3 source repair kit, **not deployed in-game**.
 3. Next: integrate read-only real camera/timeline sampling, verify scheduled upcoming lyric time and profile without moving anchors.
 4. Then: opt-in screen-edge placement using original renderer, free-look and spyglass parameter profiles.
-5. Then: independently opt-in <=0.20s unobserved-line rescue.
+5. Then: independently opt-in <=0.15s unobserved-line rescue.
 6. Finally: contextual per-world online learning and optional sparse raycasts for forest/cave visibility.
 
 Relevant APIs/references: https://wiki.fabricmc.net/tutorial:event_index ; https://github.com/FabricMC/fabric-docs/blob/main/versions/26.1.2/develop/porting/fabric-api.md ; original uploaded 2.0.2+26.3 upstream JAR bytecode inspection; Sponge Mixin https://github.com/SpongePowered/Mixin . Do not commit the All Rights Reserved upstream JAR.
