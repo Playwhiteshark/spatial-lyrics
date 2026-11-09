@@ -1,6 +1,6 @@
 # Current v0.1.5 acceptance — correct LINES profile (9 November clarification)
 
-**Before testing new mechanics:** capture a screenshot of each relevant original Show the Lyrics settings page (layout LINES, distance/scale, speed lead, anchor follow, See Through Walls and any around-player modes) and the four Spatial Lyrics placement sliders. Avoid copying secrets/tokens from raw configs. Actual values have not been supplied yet.
+**User config supplied 9 November 2026:** the two actual config files are now available to the analysis and key values are documented in [DEVELOPMENT-BASELINE.md](../docs/DEVELOPMENT-BASELINE.md). Primary profile: upstream `LINES`, distance 15, side spread 50, speed lead 2, anchor follow 1, keep-on-screen ON, see-through ON, font scale 1.25; add-on sky 192, proxy 64, apparent 102, offset 0.35, per-line lock ON. **Do not ask for screenshots merely to recover these values**. Current installed add-on version and real v0.1.5 gameplay results remain unconfirmed. Never collect tokens or secrets from configs.
 
 1. **Usual LINES, normal view:** play several new lyrics while standing and moving. Record whether the *whole line's screen/world anchor* varies naturally from lyric to lyric. This is **not** a SCATTER-layout test.
 2. **Usual LINES, spyglass view:** play successive new lyrics while scoped in an open area. Observe whether each whole line consistently appears under the crosshair, despite upstream LINES layout being unchanged. Preserve snapshots for anchor diversity before implementing issue #5.
