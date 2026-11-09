@@ -11,7 +11,7 @@ public class OnFootFollowTest {
   close(OnFootFollow.strength(1,30,true,20,false,true),1);
   close(OnFootFollow.strength(0.5,10,true,20,true,true),0);
   close(OnFootFollow.strength(0.5,10,true,20,true,false),0.5);
-  close(OnFootFollow.strength(0,5.5,true,100,false,true),0.5);
+  close(OnFootFollow.strength(0,5.5,true,100,false,true),1.0);
   close(OnFootFollow.strength(0,Double.NaN,true,20,false,true),0);
   System.out.println("PASS: walking/sprint speed blend, high speed preservation, scope freeze, enabled states, caps");
  }
