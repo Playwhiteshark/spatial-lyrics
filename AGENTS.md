@@ -11,9 +11,16 @@
 - Reconstructed \`TelescopeLogic.java\` contains ONLY currently enabled v0.1.7 world-space anchor/proxy logic. \`LyricsRendererMixin.java\` contains ONLY three active \`placeAnchor\`/ \`pushAnchor\` hooks. Discarded cave-rescue, forced LINES and depth override experiments are absent from the new Mixin.
 - Keep \`main\` canonical, PRs small, and do not add compiled JARs or ZIPs to Git. GitHub Actions artifacts may be retained temporarily to test source-build candidates; publish a release only after full build and gameplay acceptance.
 
+## Confirmed baseline and current one-change candidate
+
+- The user **confirmed v0.1.8 full-source migration works in Minecraft**, including launching, normal/spyg​lass Test Lab and stopping the stream. It is the accepted runtime/build foundation. See closed issue #1. Do not repeat migration acceptance tests in future positioning versions.
+- **v0.1.9 changes only `SpyglassPlacement.DIRECTIONS[*][1]` (vertical pitch)**. The existing horizontal yaw array, layout, renderer, all other Java classes, slider semantics and Test Lab remain unchanged. The new eight-point sequence alternates above/below with 4 of each, eliminating near-vertical-centre pitches at default 70%.
+- The focused in-game acceptance is to run Test Lab at 1s/lyric while scoped and observe all eight line positions, comparing to the earlier centre bias. No requirement to recheck already-confirmed world anchoring, transition lock or unrelated elytra. Roll back to working v0.1.8 if this distribution is undesirable.
+- Independent elytra size/near-anchor correction is issue #6, only after position distribution acceptance.
+
 ## Runtime and feature constraints
 
-- **v0.1.7 user-tested gameplay is the regression reference.** v0.1.8-source-candidate is a SOURCE-BUILD MIGRATION, not an accepted gameplay release until the user launches it successfully with the original Show the Lyrics 2.0.2.
+- **v0.1.8 full-source migration is user-tested and accepted as the regression reference.** v0.1.9 is a pitch-distribution-only test candidate, not yet accepted.
 - User's actual original settings: LINES, textDistance3D 15, sideSpread3D 50, speedLead3D 2, anchorFollow3D 1, keepOnScreen3D true, seeThroughWalls3D true, fontScale 1.25. Add-on: sky 192, proxy 64, apparent 102, clearance 0.35, per-line transition lock on.
 - v0.1.6 introduced per-line bounded **Spyglass position variety** (0% = centred), and the user confirmed 70% improved positions but still clusters vertically. v0.1.7 added an in-world **Test Lab** using upstream PreviewState with synthetic 1/2/4s lines; user confirmed it works.
 - Preserve upstream lyric timing, Spotify state, glyph rendering, shader pipeline, original LINES/SCATTER layout and player settings. No second renderer, telemetry, background process or world scan.
@@ -25,5 +32,5 @@
 
 1. Clean PR GitHub runner compiles full source with Gradle 9.9.0 / Java 25 and no legacy binary.
 2. \`test\` and \`scripts/verify_source_only.py --jar\` pass; output contains no \`com/showthelyrics\`, Minecraft, JOML or Mixin library classes.
-3. User checks the source-built candidate starts in Minecraft, Test Lab works, spyglass keeps variety/world anchoring/line lock, and original settings survive. Until then retain working v0.1.7 for rollback.
+3. The source-built v0.1.8 passed user gameplay verification. For future changes, test only the new feature; keep v0.1.8 as a known-working rollback.
 4. Source and docs stay aligned with actual CI and game evidence. Do not label static success as runtime acceptance.

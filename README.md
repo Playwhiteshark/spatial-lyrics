@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test build (9 November 2026): v0.1.7** — adds a session-only **in-world Test Lab**, using the original Show the Lyrics preview-to-3D-renderer path. v0.1.6's placement, scaling, world anchoring and presentation-lock classes remain unchanged. **v0.1.7 Test Lab has now been confirmed working by the user in Minecraft.** The source-built v0.1.8 candidate is not yet gameplay verified. v0.1.7 is the current runtime reference.
+> **Current test build (9 November 2026): v0.1.9** — isolated rebalancing of the vertical spyglass-position pattern. The full-source v0.1.8 baseline has passed the user's Minecraft test, and the Test Lab is already working. **v0.1.9's new vertical distribution still needs in-game verification.**
+
+## Current candidate — v0.1.9, vertical placement balance
+
+**One gameplay change:** The existing eight-position Spyglass Mode generator now distributes *whole lyric lines* more evenly **above and below the crosshair**. The previous pitch offsets placed three of eight lines near the vertical centre at the user's usual 70% variety setting; the updated offsets alternate above/below, have four positions on each side, and stay roughly **0.77°–1.44°** away vertically at 70%. All eight **horizontal** offsets are unchanged.
+
+The same **Spyglass position variety** slider remains 0–100%, with 0% restoring precisely centred placement. The original LINES text layout, world anchoring, sky/surface raycast, proxy scaling, transition lock, upstream rendering, and v0.1.7 **Test Lab** have not been changed. Elytra scaling and flight-path prediction are excluded.
+
+The full-source v0.1.8 migration was confirmed working in Minecraft by the user (including launch, Test Lab, spyglass view, and stopping the stream). **v0.1.9 is built from that source**, but its new distribution requires a quick in-world Test Lab check before calling the change accepted. See [issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5).
 
 ## Source rebuild — v0.1.8-source-candidate (9 November 2026)
 
@@ -10,7 +18,7 @@ An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3
 
 **Clean build:** Fabric Loom **1.19.4**, Java **25**, Gradle **9.9.0**, with the separately published original Show the Lyrics **2.0.2 Fabric** downloaded as a pinned `compileOnly` dependency via CurseMaven (`1707626:9466706`). It is never bundled. A tiny isolated Java source signature bridge is used to compile against upstream's private nested `CameraView` type and excluded from packaged JARs. [GitHub Actions](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/actions/workflows/build.yml) builds on a clean Linux runner and verifies that the output contains only independent add-on classes.
 
-**Acceptance boundary:** The new source-built JAR is a **candidate**, not yet accepted in Minecraft. The user has confirmed v0.1.7 Test Lab works, and v0.1.6 world anchoring/positioning/transition behaviours. Do not replace the known working v0.1.7 or label the source migration gameplay-equivalent until that one runtime parity check is completed. No vertical distribution or elytra gameplay changes are included. Full source-build instructions: [docs/BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md), [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
+**Acceptance boundary (updated):** The user confirmed that the source-built v0.1.8 worked in Minecraft, including launch, normal/spyg​lass Test Lab, and stopping it. This migration is accepted as the baseline. The v0.1.9 *distribution change* is separate and not yet user-accepted. No vertical distribution or elytra gameplay changes are included. Full source-build instructions: [docs/BUILD-AND-SOURCE.md](docs/BUILD-AND-SOURCE.md), [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
 
 ## v0.1.7 — built-in Test Lab (single-feature candidate)
 

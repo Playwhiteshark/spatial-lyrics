@@ -6,13 +6,15 @@ package dev.lyricstelescope;
  * layout, original renderer, lyric timing, or per-line presentation lock.
  */
 public final class SpyglassPlacement {
-    // Eight alternating, deliberately off-centre camera-local directions.
-    // At 100%, max horizontal displacement is 1.9 degrees and vertical 1.05.
+    // Eight camera-local directions. Preserve the established yaw offsets.
+    // Vertical positions alternate above/below the crosshair, with no narrow
+    // centre band. At 70% variety the pitches are 0.77°–1.44° off-centre;
+    // 0% still returns exactly the legacy centred direction.
     private static final float[][] DIRECTIONS = {
-        {-1.65f, 0.30f}, {1.75f, -0.40f},
-        {-0.95f, -0.95f}, {1.90f, 0.65f},
-        {0.85f, 1.05f}, {-1.90f, 0.85f},
-        {1.40f, -1.05f}, {-0.65f, 0.20f}
+        {-1.65f, -1.85f}, {1.75f,  1.35f},
+        {-0.95f, -1.10f}, {1.90f,  1.90f},
+        { 0.85f, -2.05f}, {-1.90f, 1.65f},
+        { 1.40f, -1.50f}, {-0.65f, 1.15f}
     };
 
     public record Offset(float yawDegrees, float pitchDegrees) {

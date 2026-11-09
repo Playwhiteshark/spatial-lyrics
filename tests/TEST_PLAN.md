@@ -1,3 +1,16 @@
+# v0.1.9 — Spyglass vertical distribution only
+
+**Test once, with the already working in-world Test Lab.** Keep original Show the Lyrics settings and the Spatial Lyrics sliders unchanged. This build only redistributes the **vertical pitch** of the eight anchor positions. Existing horizontal offsets, layout, renderer, Test Lab, world anchoring and transition lock are not being retested or modified.
+
+1. Install only v0.1.9 with the original `showthelyrics-2.0.2-26.3.jar`; archive v0.1.8 under `mods/unused` for rollback.
+2. Open a world, choose **Spyglass position variety = 70%** (or keep it if already 70%), and start Test Lab at **Every 1s**. Scope with your spyglass during one full eight-line cycle. The whole lines should now alternate visibly **above/below the centre**, with noticeably fewer near-horizon placements. Nothing should feel excessively off-screen.
+3. Optionally use **100%** only if 70% is still too narrow or too subtle; the same eight positions scale within the current slider.
+4. No need to test existing 0% mode, transition lock, elytra, songs or unrelated features unless one visibly regresses.
+
+Acceptance: the vertical placement looks more spread out and natural without clipping; only the line-position distribution is under review. If any issue, restore v0.1.8 and report how the eight lines looked.
+
+---
+
 # Full-source migration v0.1.8 — minimal runtime parity acceptance
 
 This is **only a build/source migration**. No new gameplay options, positioning tuning or elytra improvements are authorized. The CI source-only build and automated tests are not a substitute for actual Minecraft startup.
