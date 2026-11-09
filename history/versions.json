@@ -40,7 +40,7 @@
     {
       "version": "0.1.4",
       "file": "showlyrics-telescope-0.1.4-26.3.jar",
-      "bytes": null,
+      "bytes": 32302,
       "sha256": "5dc8fdcef74b1c0311c8bb3e36a29328fed2e455259c7966381c805e759646cd",
       "status": "isolated tests and ZIP integrity pass; not tested in Minecraft",
       "mode": "experimental compatibility-fix binary built 9 November 2026"
