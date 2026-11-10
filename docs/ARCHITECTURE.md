@@ -1,5 +1,17 @@
 # Architecture and ownership
 
+## Scoped elytra presentation v0.1.13 — scale and translation policies
+
+Original Show the Lyrics **2.0.2** was disassembled from its pinned Gradle compile-only JAR. In normal `render` it computes `baseDistance=max(1,textDistance3D)`, `placedDistance=baseDistance+min(40,horizontalSpeed*speedLead3D)`, and sets `anchorScale=placedDistance/baseDistance` (or 1 if no placed distance). Its `pushAnchor` renders with `0.025*effectiveScale(config)*anchorScale`. This explains why the user's fast flight enlarged lyrics at *initial generation* despite the separate 102-block apparent-distance setting.
+
+Two narrow policies operate after the original renderer's distance/follow calculations, inside the existing `pushAnchor` temporary transform:
+
+1. **`ScopedFlightScale`** divides the original `anchorScale` by `anchorPlacedDistance/anchorConfiguredDistance` only when a scoped line has been marked as gliding. The Mixin shadows the two exact upstream fields rather than duplicating speed calculations. `effectiveScale(config)` (user font size), live `spyglass.apparentDistanceBlocks` (102 in user's config), proxy distance and the accepted `ElytraScaleGuard` approach safety remain unchanged. Invalid metadata fails to the original scale.
+2. **`ScopedFlightTranslation`** reads the *actual* original `worldAnchor` delta and camera delta between render passes. While actively `isFallFlying`, it translates the scoped world anchor by `upstreamDelta + .96*(cameraDelta - upstreamDelta)`. The original `anchorFollow3D` movement is therefore reused exactly, never applied twice. At lower speed or when original follow is absent, 96% of residual motion is compensated; camera rotation is intentionally not tracked. The creation-camera scale reference translates by the same offset; no abrupt step is applied at transition. Large per-frame movement (>32 blocks) or nonfinite input skips compensation to avoid teleport jumps. On-foot lines retain fixed anchors.
+
+The new code is intentionally **not a general placement rewrite**: no normal unscoped geometry, pitch interpretation, screen-constraint algorithm or camera roll changes. A future full-3D normal-gaze placement policy can hook the existing `placeAnchor` output separately; it must not be coupled to these helpers, which concern only scoped flight presentation. No original code or assets shipped.
+
+
 ## Current scoped-elytra scale safeguard (v0.1.12)
 
 `TelescopeLogic.spyglass` places the lyrics at a persistent world anchor while rendering at a limited-distance proxy. Before v0.1.12, its unmodified scale formula was `originalScale * (referenceDistance/apparentDistance) * min(1, proxyLimit/currentDistance)`. Dividing by proxy render distance shows its apparent angular size is proportional to **`originalScale * referenceDistance / (apparentDistance * currentDistance)`**. Hence flying toward a stationary point increases the word size approximately inversely with current distance, independently of the original mod's separate speed-lead effect.

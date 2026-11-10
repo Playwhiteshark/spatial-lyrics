@@ -1,5 +1,25 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.13 — scoped elytra initial-size and drift
+
+**What changed:** v0.1.12 already stopped size growth while approaching a distant lyric. v0.1.13 additionally removes the original renderer's speed-lead scale inflation at *creation* for scoped elytra lines, and translates the spyglass anchor with the player's flight movement by reusing the original anchor-follow delta. The residual translation compensation is 96% only during actual gliding; camera rotation remains world-relative (not a screen/HUD lock).
+
+**User profile / do not edit settings:** Show the Lyrics 2.0.2 + Fabric 26.3, LINES; textDistance3D=15, speedLead3D=2, anchorFollow3D=1; Spatial Lyrics sky=192, proxy=64, apparent=102, position variety=70%. The 102 value remains a configurable variable, not hardcoded.
+
+1. Archive v0.1.12 under `mods/unused`, then install **one** v0.1.13 add-on alongside the separately installed original Show the Lyrics 2.0.2 JAR.
+2. While standing and scoped, look at a lyric: confirm normal ground presentation still looks the same. No need to repeat earlier Test Lab, SCATTER or shader acceptance.
+3. Start gliding with elytra and use the **existing in-world Test Lab** at a comfortable 2–4s interval. While scoped, compare the *initial* size of a new lyric with the same lyrics while grounded. They should be comparable at your unchanged 102-block apparent distance (not ~3.67× larger).
+4. Keep looking at the same scoped lyric while travelling or descending: its position should now remain much steadier in the scope under **translation**, and its angular size should remain stable as you approach (the previously accepted v0.1.12 behaviour). Turning the camera deliberately must still move the text across the view, confirming it is not HUD-locked.
+5. End gliding: the current lyric should not snap larger; its anchor should stop following flight translation. The next normally generated line must still use ordinary placement.
+6. Optional edge case: after an abrupt teleport or dimension change, the prior line must not be dragged dozens of blocks by the stabilizer.
+
+**What is not in this build:** normal unscoped vertical-gaze placement; cave/hill placement redesign; flight-path prediction; changes to the eight-position spyglass generator; extra settings or a new text renderer. Future verticality should enter through a separate normal-mode placement policy at the existing `placeAnchor` seam, not through the scoped elytra presentation policies.
+
+CI compiles first-party Java sources, runs pure-math JUnit tests for speed-lead normalisation and translation reuse, and checks JAR ownership. **CI does not prove the in-game appearance**; keep runtime acceptance pending until the scoped-elytra gameplay check.
+
+---
+
+
 This version addresses **only** the growth of world-anchored lyrics as you fly toward them **while using a spyglass**. Keep your Show the Lyrics and Spatial Lyrics settings unchanged (especially `LINES`, sky distance 192, proxy 64, apparent distance 102). Normal lyrics, positioning, Test Lab and transition behaviour were not modified.
 
 1. Install only v0.1.12 alongside `showthelyrics-2.0.2-26.3.jar`; archive v0.1.11 in `mods/unused` for rollback.

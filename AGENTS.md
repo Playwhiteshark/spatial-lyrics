@@ -1,5 +1,12 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.13 scoped elytra corrections (10 November 2026)
+
+- Independently fix **initial size** and **camera-translation drift** for scoped gliding; preserve accepted v0.1.12 approach-size guard. The source-backed original 2.0.2 renderer computes `anchorScale=anchorPlacedDistance/anchorConfiguredDistance`, with up to 40 blocks of speed lead. Use Mixin `@Shadow` metadata to undo the ratio in `ScopedFlightScale` *only* for a flight-marked scoped line. Never replace the configurable apparent-distance value with hardcoded 102 or mutate font scale.
+- For flight translation, reuse the original renderer's **actual** per-frame anchor-follow delta, and apply 96% of any residual camera translation in `ScopedFlightTranslation`; do not follow the camera's yaw or pitch, which would turn the lyric into a HUD. Move the scale reference by the same delta. Guard teleports and stale/world resets. Ground scoped and all unscoped lines unchanged. Build JUnit mathematical regressions and demand an actual scoped-gliding Minecraft acceptance test before declaring the behaviour fully fixed.
+- The **normal unscoped vertical-gaze limitation** is separate, intentionally deferred. Future pitch-aware placement belongs in a standalone normal-mode strategy injected at the `placeAnchor` seam. Preserve `LINES`, 70% spyglass scatter and original shaders/text renderer.
+
+
 **Canonical project:** Playwhiteshark/show-the-lyrics-upgrade. The current source-controlled, independent add-on is Minecraft 26.3 / Fabric with the separately installed Show the Lyrics 2.0.2+26.3.
 
 ## Source/build contract — supersedes all historical repair-kit notes

@@ -43,7 +43,9 @@ public final class TelescopeLineGate {
     }
 
     public static TelescopeLogic.SpyglassResult spyglass(Vec3 camera, Quaternionf orientation,
-                                                        Vec3 originalAnchor, float originalScale) {
+                                                        Vec3 originalAnchor, float originalScale,
+                                                        double originalConfiguredDistance,
+                                                        double originalPlacedDistance) {
         // Only the original direction of the ray changes, at newLine(). The
         // original TelescopeLogic caches the resulting WORLD anchor and retains
         // its proxy distance, surface raycast, size, and shader rendering.
@@ -55,13 +57,15 @@ public final class TelescopeLineGate {
                     .rotateX((float) Math.toRadians(offset.pitchDegrees()));
         }
         if (!TelescopeSettings.booleanValue("spyglass.lockLinePresentation")) {
-            return TelescopeLogic.spyglass(camera, placementOrientation, originalAnchor, originalScale);
+            return TelescopeLogic.spyglass(camera, placementOrientation, originalAnchor, originalScale,
+                    originalConfiguredDistance, originalPlacedDistance);
         }
         if (!TelescopeSettings.booleanValue("spyglass.enabled")) return null;
         STATE.invalidateIfOtherLevel(level());
         final Quaternionf fixedOrientation = placementOrientation;
         return STATE.render(scoping(),
-                () -> TelescopeLogic.spyglass(camera, fixedOrientation, originalAnchor, originalScale));
+                () -> TelescopeLogic.spyglass(camera, fixedOrientation, originalAnchor, originalScale,
+                        originalConfiguredDistance, originalPlacedDistance));
     }
 
     private static Object client() {

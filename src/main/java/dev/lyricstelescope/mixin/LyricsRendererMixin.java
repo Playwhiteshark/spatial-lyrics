@@ -21,6 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LyricsRendererMixin {
     @Shadow(remap = false) private static Vec3 worldAnchor;
     @Shadow(remap = false) private static float anchorScale;
+    // Verified against upstream Show the Lyrics 2.0.2 bytecode.
+    @Shadow(remap = false) private static double anchorConfiguredDistance;
+    @Shadow(remap = false) private static double anchorPlacedDistance;
 
     private static Vec3 spatial$previousAnchor;
     private static float spatial$previousScale;
@@ -37,7 +40,8 @@ public abstract class LyricsRendererMixin {
                                            LyricsConfig config, CallbackInfo ci) {
         spatial$applied = false;
         TelescopeLogic.SpyglassResult transformed = TelescopeLineGate.spyglass(
-                view.pos(), view.orientation(), worldAnchor, anchorScale);
+                view.pos(), view.orientation(), worldAnchor, anchorScale,
+                anchorConfiguredDistance, anchorPlacedDistance);
         if (transformed == null) return;
         spatial$previousAnchor = worldAnchor;
         spatial$previousScale = anchorScale;

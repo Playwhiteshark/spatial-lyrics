@@ -2,7 +2,18 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.12** — a *single* scoped-elytra approach-size safeguard. Normal lyrics, the established spyglass anchoring and restored v0.1.11 position generator, settings, transitions and Test Lab are unchanged. In-game elytra acceptance is still pending.
+> **Current test candidate (10 November 2026): v0.1.13** — targeted scoped-elytra initial-size and translation-drift corrections, with previous approach-size safeguard preserved. Normal unscoped lyrics and spyglass angle generator remain unchanged. In-game acceptance is pending.
+
+## v0.1.13 — scoped elytra initial size and translation stability
+
+The original Show the Lyrics 2.0.2 bytecode was inspected directly in the pinned build dependency. At high movement speeds, upstream `anchorScale` is the ratio of its speed-lead-adjusted distance to the configured base distance. With the user's `textDistance3D=15` and `speedLead3D=2`, this can make lyrics **55/15 ≈ 3.67× larger at creation**, even though Spatial Lyrics reads the configured apparent distance (102) correctly. The scoped flight-only `ScopedFlightScale` policy removes this extra factor using the *live upstream configured and placed distances*, without hardcoding 102 or changing font size.
+
+The original renderer already shifts its world anchor with the player's camera movement through `anchorFollow3D`. `ScopedFlightTranslation` reuses that actual upstream anchor delta instead of inventing a second renderer. It adds 96% of any **remaining camera translation** during active gliding, so fast-moving lyrics stay considerably steadier in the narrow scope without following camera **rotation**. It shifts the world anchor and the distance reference together. No such translation is applied on foot; overlarge per-frame teleports are rejected.
+
+These are two separate helpers that affect **only scoped elytra presentation** through the existing original-renderer Mixin seam. The v0.1.12 approach-size guard remains in effect. Original unscoped LINES behaviour (including the known horizontal-only vertical-gaze issue), original SCATTER, Test Lab, 70%-variety placement, shader rendering, raycasts, menu and stored settings are unchanged. Future normal-mode 3D gaze placement belongs in an independent `placeAnchor` strategy, not these policies.
+
+**Status:** source implementation and automatic tests; Minecraft runtime acceptance required. See [targeted testing](tests/TEST_PLAN.md) and [issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6).
+
 
 ## v0.1.12 — scoped elytra lyric-size safety (focused candidate)
 

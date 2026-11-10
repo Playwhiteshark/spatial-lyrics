@@ -19,6 +19,8 @@ public final class TelescopeLogic {
 
     private static Vec3 currentLyricAnchor;
     private static Vec3 creationCamera;
+    private static Vec3 previousRenderCamera;
+    private static Vec3 previousOriginalAnchor;
     private static Object previousLevel;
     private static boolean previousScoping;
     private static long lineGeneration;
@@ -31,6 +33,8 @@ public final class TelescopeLogic {
         lineGeneration++;
         currentLyricAnchor = null;
         creationCamera = null;
+        previousRenderCamera = null;
+        previousOriginalAnchor = null;
         flightScaleLimitedLine = false;
     }
 
@@ -41,7 +45,9 @@ public final class TelescopeLogic {
     }
 
     public static SpyglassResult spyglass(Vec3 camera, Quaternionf orientation,
-                                         Vec3 originalAnchor, float originalScale) {
+                                         Vec3 originalAnchor, float originalScale,
+                                         double originalConfiguredDistance,
+                                         double originalPlacedDistance) {
         if (!TelescopeSettings.booleanValue("spyglass.enabled")
                 || camera == null || orientation == null || originalAnchor == null) return null;
 
@@ -51,6 +57,8 @@ public final class TelescopeLogic {
             previousScoping = false;
             currentLyricAnchor = null;
             creationCamera = null;
+            previousRenderCamera = null;
+            previousOriginalAnchor = null;
             flightScaleLimitedLine = false;
             return null;
         }
@@ -59,6 +67,8 @@ public final class TelescopeLogic {
             currentLyricAnchor = null;
             creationCamera = null;
             previousLevel = level;
+            previousRenderCamera = null;
+            previousOriginalAnchor = null;
             flightScaleLimitedLine = false;
         }
 
@@ -73,12 +83,37 @@ public final class TelescopeLogic {
                     ? hit.subtract(direction.scale(surfaceOffset)) : distant;
             generatedFor = lineGeneration;
             creationCamera = camera;
+            previousRenderCamera = null;
+            previousOriginalAnchor = null;
         }
         previousScoping = true;
+        boolean glidingNow = isTrue(player, "isFallFlying");
         // Scope-only flight safety. Keep the decision for the rest of this
         // lyric, including a landing, so its apparent size cannot jump back.
         flightScaleLimitedLine = ElytraScaleGuard.activeForLine(
-                flightScaleLimitedLine, isTrue(player, "isFallFlying"));
+                flightScaleLimitedLine, glidingNow);
+
+        // The upstream renderer already follows camera translation when
+        // anchorFollow3D is enabled. Reuse that delta, then compensate most
+        // of any residual motion for the spyglass's narrow FOV. We do not
+        // follow camera rotation: the lyric remains spatial rather than HUD.
+        if (previousRenderCamera != null && previousOriginalAnchor != null) {
+            Vec3 cameraStep = camera.subtract(previousRenderCamera);
+            Vec3 originalStep = originalAnchor.subtract(previousOriginalAnchor);
+            if (ScopedFlightTranslation.safeToFollow(
+                    glidingNow, cameraStep.length(), originalStep.length())) {
+                Vec3 motion = new Vec3(
+                        ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
+                        ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
+                        ScopedFlightTranslation.axisShift(cameraStep.z, originalStep.z));
+                currentLyricAnchor = currentLyricAnchor.add(motion);
+                // Translate the creation reference by the same amount so
+                // scale math continues to use the initial anchor distance.
+                creationCamera = creationCamera.add(motion);
+            }
+        }
+        previousRenderCamera = camera;
+        previousOriginalAnchor = originalAnchor;
 
         Vec3 relative = currentLyricAnchor.subtract(camera);
         double distanceNow = relative.length();
@@ -93,8 +128,15 @@ public final class TelescopeLogic {
         Vec3 proxy = camera.add(relative.scale(shrink)).add(0, -0.5, 0);
         double approachSafety = ElytraScaleGuard.approachFactor(
                 flightScaleLimitedLine, distanceNow, referenceDistance);
+        // Upstream fast travel enlarges anchorScale by its speed-lead
+        // distance ratio; that enlargement is irrelevant to our independent
+        // spyglass anchor. Preserve fontScale and the user's live apparent
+        // distance rather than replacing either with a hardcoded value.
+        float flightAwareOriginalScale = ScopedFlightScale.upstreamScaleWithoutSpeedLead(
+                originalScale, flightScaleLimitedLine,
+                originalConfiguredDistance, originalPlacedDistance);
         float adjustedScale = (float) Math.max(0.003, Math.min(40,
-                originalScale * distanceRatio * shrink * approachSafety));
+                flightAwareOriginalScale * distanceRatio * shrink * approachSafety));
         return new SpyglassResult(proxy, adjustedScale);
     }
 
