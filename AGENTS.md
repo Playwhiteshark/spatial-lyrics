@@ -1,5 +1,13 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.14 comparison build — adaptive hybrid elytra stabilization
+
+- User explicitly approved implementing **Adaptive hybrid** as a *configurable comparison* to **Strong follow (v0.1.13)**, with optional **World-fixed** mode. Expose a mode-switch button and hybrid angular-drift slider in the **original Show the Lyrics Advanced page**, not a new menu. Default new mode HYBRID; store mode and slider in `showlyrics-telescope.properties` without overwriting saved settings.
+- **Non-negotiable**: Hybrid may change a lyric's world anchor **only because the camera translated, never because yaw/pitch rotated**. Freeze the initial placement quaternion once per scoped lyric; compare current relative position in this saved orientation, not live orientation, and gate correction behind nonzero safe camera-position delta and actual elytra flight. No HUD/view-angle lock.
+- Preserve native and scoped modes, v0.1.12 approach-size guard, v0.1.13 scale normalization, original shader/text renderer, original current 70% placement generator, existing Test Lab and user-selected apparent-distance variable (102 in user config, NEVER hardcoded). New modal choice is latched at the start of each lyric, so changing it cannot teleport text mid-line. The mode must not change *normal unscoped verticality*, which remains deferred in #23.
+- Hybrid is a bounded centre-drift/angular tolerance, **not** a precise glyph-bound/scope FOV solver. Build source and test pure numerical invariants, then validate sky/close-ground gliding and camera-only rotation in Minecraft before calling runtime accepted.
+
+
 ## v0.1.13 scoped elytra corrections (10 November 2026)
 
 - Independently fix **initial size** and **camera-translation drift** for scoped gliding; preserve accepted v0.1.12 approach-size guard. The source-backed original 2.0.2 renderer computes `anchorScale=anchorPlacedDistance/anchorConfiguredDistance`, with up to 40 blocks of speed lead. Use Mixin `@Shadow` metadata to undo the ratio in `ScopedFlightScale` *only* for a flight-marked scoped line. Never replace the configurable apparent-distance value with hardcoded 102 or mutate font scale.

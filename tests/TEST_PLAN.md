@@ -1,5 +1,27 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.14 — choose scoped elytra flight stabilization
+
+This build adds an **Elytra + spyglass** setting to the original Show the Lyrics Advanced page. It does not implement the separately deferred ordinary LINES verticality change.
+
+**Settings:** In **Show the Lyrics → Advanced → SPYGLASS — ELYTRA FLIGHT**, click **Flight stabilization** to cycle between:
+- **Adaptive hybrid** (default when no saved mode exists): World-fixed until camera *translation* makes the lyric drift more than the selected **Hybrid allowed angular drift** (1.0° by default) from its initial direction. Moves the anchor only enough to limit that drift, and keeps it in front when close. It never uses a newly rotated camera frame for correction.
+- **Strong follow (v0.1.13)**: Exact previous 96% residual camera-translation compensation behaviour. Use for direct comparison.
+- **World-fixed**: No elytra anchor-translation correction. Closest to the original distant world-anchor behaviour.
+
+The mode choice is stored in `config/showlyrics-telescope.properties` as `spyglass.flightStabilizationMode` and **applies to the next generated line**. Its allowed drift slider is `spyglass.hybridAngularDriftDegrees` (0.25–3.0°, default 1.0°), used only by Hybrid. Neither touches the user's independent configurable apparent distance, presently 102 blocks.
+
+**Targeted test:** Keep your original Show the Lyrics 2.0.2 and existing `LINES`/spyglass settings. Install only Spatial Lyrics v0.1.14, start the already-working in-world Test Lab at 2s or 4s per lyric, and perform the *same* elytra glide while scoped in each mode. Compare a far sky anchor and a near downward ground raycast. The expected ranking is World-fixed (largest natural parallax, most likely to leave the view) → Hybrid (natural drift until a ~1° angular budget is exhausted, then only the necessary motion) → Strong (least drift).
+
+**Important rotation-only check:** While gliding, pause camera translation if possible (or test from still position in an eligible flight situation), then turn camera left/right/up/down. The lyric must move *on screen* in the natural opposite direction, and the world anchor must **never follow the turn** in any mode. The hybrid policy uses a creation-time quaternion frozen for the whole lyric, and its correction is only called when the camera's *position* has changed. Changing the mode mid-line should not teleport the existing lyric: it takes effect on the next lyric.
+
+**Not part of this change:** font size, 102 apparent-distance behavior, v0.1.12 approach-size guard, v0.1.13 initial-size normalization, original unscoped renderer, normal pitch/verticality issue #23, spyglass line-position generator, Test Lab, or shaders. No new 3D renderer. Ground/normal mode unaffected.
+
+The hybrid is a **bounded angular-drift policy, not a complete glyph-width or exact spyglass-aperture clipping solver**. In-game judgment is needed for the default 1° threshold and the closest terrain cases.
+
+---
+
+
 # Spatial Lyrics v0.1.13 — scoped elytra initial-size and drift
 
 **What changed:** v0.1.12 already stopped size growth while approaching a distant lyric. v0.1.13 additionally removes the original renderer's speed-lead scale inflation at *creation* for scoped elytra lines, and translates the spyglass anchor with the player's flight movement by reusing the original anchor-follow delta. The residual translation compensation is 96% only during actual gliding; camera rotation remains world-relative (not a screen/HUD lock).

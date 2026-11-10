@@ -17,17 +17,23 @@ import java.util.Properties;
 public final class TelescopeSettings {
     private static final Path CONFIG = Path.of(System.getProperty("user.dir", "."),
             "config", "showlyrics-telescope.properties");
-    private static final Map<String, String> DEFAULTS = Map.of(
-            "spyglass.enabled", "true",
-            "spyglass.lockLinePresentation", "true",
-            "spyglass.positionVarietyPercent", "70.0",
-            "spyglass.forceLineLayout", "false",
-            "caves.enabled", "false",
-            "mobs.depthOcclusionEnabled", "false",
-            "spyglass.skyAnchorDistanceBlocks", "192.0",
-            "spyglass.proxyRenderDistanceBlocks", "64.0",
-            "spyglass.apparentDistanceBlocks", "45.0",
-            "spyglass.surfaceOffsetBlocks", "0.35"
+    // HYBRID is the opt-in new-version trial default; Strong remains a
+    // selectable exact v0.1.13 comparison mode. Existing user settings are
+    // never rewritten simply because the add-on has been upgraded.
+    private static final String FLIGHT_MODE_KEY = "spyglass.flightStabilizationMode";
+    private static final Map<String, String> DEFAULTS = Map.ofEntries(
+            Map.entry("spyglass.enabled", "true"),
+            Map.entry("spyglass.lockLinePresentation", "true"),
+            Map.entry("spyglass.positionVarietyPercent", "70.0"),
+            Map.entry("spyglass.forceLineLayout", "false"),
+            Map.entry("caves.enabled", "false"),
+            Map.entry("mobs.depthOcclusionEnabled", "false"),
+            Map.entry("spyglass.skyAnchorDistanceBlocks", "192.0"),
+            Map.entry("spyglass.proxyRenderDistanceBlocks", "64.0"),
+            Map.entry("spyglass.apparentDistanceBlocks", "45.0"),
+            Map.entry("spyglass.surfaceOffsetBlocks", "0.35"),
+            Map.entry(FLIGHT_MODE_KEY, "HYBRID"),
+            Map.entry("spyglass.hybridAngularDriftDegrees", "1.0")
     );
     private static final Properties values = new Properties();
     private static boolean loaded;
@@ -69,6 +75,23 @@ public final class TelescopeSettings {
             if (Double.isFinite(number)) return number;
         } catch (NumberFormatException ignored) { }
         return Double.parseDouble(DEFAULTS.getOrDefault(key, "0"));
+    }
+
+    /** Snapshot once per scoped lyric; the menu switch applies on the next line. */
+    public static synchronized ScopedFlightMode flightStabilizationMode() {
+        load();
+        return ScopedFlightMode.fromProperty(
+                values.getProperty(FLIGHT_MODE_KEY, DEFAULTS.get(FLIGHT_MODE_KEY)));
+    }
+
+    public static synchronized void cycleFlightStabilizationMode() {
+        ScopedFlightMode next = flightStabilizationMode().next();
+        values.setProperty(FLIGHT_MODE_KEY, next.name());
+        save();
+    }
+
+    public static String flightStabilizationLabel() {
+        return flightStabilizationMode().label();
     }
 
     public static synchronized void setBoolean(String key, Boolean value) {

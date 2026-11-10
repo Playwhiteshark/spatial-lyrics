@@ -21,6 +21,9 @@ public final class TelescopeLogic {
     private static Vec3 creationCamera;
     private static Vec3 previousRenderCamera;
     private static Vec3 previousOriginalAnchor;
+    private static Vec3 creationRelative;
+    private static Quaternionf creationOrientation;
+    private static ScopedFlightMode flightModeForLine;
     private static Object previousLevel;
     private static boolean previousScoping;
     private static long lineGeneration;
@@ -35,6 +38,9 @@ public final class TelescopeLogic {
         creationCamera = null;
         previousRenderCamera = null;
         previousOriginalAnchor = null;
+        creationRelative = null;
+        creationOrientation = null;
+        flightModeForLine = null;
         flightScaleLimitedLine = false;
     }
 
@@ -59,6 +65,9 @@ public final class TelescopeLogic {
             creationCamera = null;
             previousRenderCamera = null;
             previousOriginalAnchor = null;
+            creationRelative = null;
+            creationOrientation = null;
+            flightModeForLine = null;
             flightScaleLimitedLine = false;
             return null;
         }
@@ -69,6 +78,9 @@ public final class TelescopeLogic {
             previousLevel = level;
             previousRenderCamera = null;
             previousOriginalAnchor = null;
+            creationRelative = null;
+            creationOrientation = null;
+            flightModeForLine = null;
             flightScaleLimitedLine = false;
         }
 
@@ -83,6 +95,11 @@ public final class TelescopeLogic {
                     ? hit.subtract(direction.scale(surfaceOffset)) : distant;
             generatedFor = lineGeneration;
             creationCamera = camera;
+            creationRelative = currentLyricAnchor.subtract(camera);
+            creationOrientation = new Quaternionf(orientation);
+            // A menu change should not teleport the current line. Apply on
+            // the next generated lyric, leaving its anchor stable meanwhile.
+            flightModeForLine = TelescopeSettings.flightStabilizationMode();
             previousRenderCamera = null;
             previousOriginalAnchor = null;
         }
@@ -93,23 +110,28 @@ public final class TelescopeLogic {
         flightScaleLimitedLine = ElytraScaleGuard.activeForLine(
                 flightScaleLimitedLine, glidingNow);
 
-        // The upstream renderer already follows camera translation when
-        // anchorFollow3D is enabled. Reuse that delta, then compensate most
-        // of any residual motion for the spyglass's narrow FOV. We do not
-        // follow camera rotation: the lyric remains spatial rather than HUD.
+        // Translation policies only. Strong is the exact v0.1.13 behaviour;
+        // World-fixed never moves the selected world anchor. Hybrid keeps
+        // the anchor fixed while translation-induced angular drift is safe.
+        // The Hybrid reference orientation is frozen at *line creation*.
         if (previousRenderCamera != null && previousOriginalAnchor != null) {
             Vec3 cameraStep = camera.subtract(previousRenderCamera);
             Vec3 originalStep = originalAnchor.subtract(previousOriginalAnchor);
             if (ScopedFlightTranslation.safeToFollow(
-                    glidingNow, cameraStep.length(), originalStep.length())) {
-                Vec3 motion = new Vec3(
-                        ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
-                        ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
-                        ScopedFlightTranslation.axisShift(cameraStep.z, originalStep.z));
-                currentLyricAnchor = currentLyricAnchor.add(motion);
-                // Translate the creation reference by the same amount so
-                // scale math continues to use the initial anchor distance.
-                creationCamera = creationCamera.add(motion);
+                    glidingNow, cameraStep.length(), originalStep.length())
+                    && cameraStep.lengthSqr() > 1e-12) {
+                ScopedFlightMode mode = flightModeForLine == null
+                        ? ScopedFlightMode.HYBRID : flightModeForLine;
+                if (mode == ScopedFlightMode.STRONG) {
+                    Vec3 motion = new Vec3(
+                            ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
+                            ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
+                            ScopedFlightTranslation.axisShift(cameraStep.z, originalStep.z));
+                    shiftAnchorAndReference(motion);
+                } else if (mode == ScopedFlightMode.HYBRID) {
+                    applyTranslationOnlyHybrid(camera);
+                }
+                // WORLD_FIXED deliberately does nothing.
             }
         }
         previousRenderCamera = camera;
@@ -138,6 +160,38 @@ public final class TelescopeLogic {
         float adjustedScale = (float) Math.max(0.003, Math.min(40,
                 flightAwareOriginalScale * distanceRatio * shrink * approachSafety));
         return new SpyglassResult(proxy, adjustedScale);
+    }
+
+    /**
+     * Compute projected drift using the orientation held at lyric creation,
+     * NOT the camera's current orientation. Therefore a camera rotation with
+     * zero translation cannot shift the world anchor.
+     */
+    private static void applyTranslationOnlyHybrid(Vec3 camera) {
+        if (creationRelative == null || creationOrientation == null) return;
+
+        Quaternionf inverse = new Quaternionf(creationOrientation).conjugate();
+        Vector3f initial = inverse.transform(new Vector3f(
+                (float) creationRelative.x, (float) creationRelative.y, (float) creationRelative.z));
+        Vec3 relative = currentLyricAnchor.subtract(camera);
+        Vector3f current = inverse.transform(new Vector3f(
+                (float) relative.x, (float) relative.y, (float) relative.z));
+
+        ScopedFlightHybrid.Correction correction = ScopedFlightHybrid.correction(
+                initial.x(), initial.y(), -initial.z(),
+                current.x(), current.y(), -current.z(),
+                positive(TelescopeSettings.numberValue("spyglass.hybridAngularDriftDegrees"), 1.0));
+        if (correction.unchanged()) return;
+
+        Vector3f moved = new Quaternionf(creationOrientation).transform(new Vector3f(
+                (float) correction.right(), (float) correction.up(), (float) -correction.forward()));
+        shiftAnchorAndReference(new Vec3(moved.x(), moved.y(), moved.z()));
+    }
+
+    /** Keep the size reference distance unchanged when moving the anchor. */
+    private static void shiftAnchorAndReference(Vec3 movement) {
+        currentLyricAnchor = currentLyricAnchor.add(movement);
+        if (creationCamera != null) creationCamera = creationCamera.add(movement);
     }
 
     private static double positive(double number, double fallback) {

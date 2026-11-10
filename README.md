@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.13** — targeted scoped-elytra initial-size and translation-drift corrections, with previous approach-size safeguard preserved. Normal unscoped lyrics and spyglass angle generator remain unchanged. In-game acceptance is pending.
+> **Current test candidate (10 November 2026): v0.1.14** — selectable Adaptive hybrid, Strong follow and World-fixed scoped-elytra stabilization. The previous size fixes, normal unscoped lyrics and spyglass angle generator remain unchanged. In-game acceptance is pending.
+
+## v0.1.14 — compare three elytra + spyglass stabilization modes
+
+The original Show the Lyrics **Advanced** page now provides **Flight stabilization** with three modes. **Adaptive hybrid** (new default) keeps the lyric's world position unchanged while camera translation stays inside a configurable angular drift budget; when that motion threatens readability it shifts the anchor only as much as needed to stay within the budget. Its projection frame is the fixed **creation-time quaternion**: merely turning the camera never triggers movement. It also keeps a minimum fraction of its initial forward depth when the player approaches/passes a very close anchor. **Strong follow (v0.1.13)** restores the previous 96% camera-translation compensation exactly, and **World-fixed** applies no flight stabilization, retaining natural parallax.
+
+A **Hybrid allowed angular drift** slider (0.25–3°, default 1°) makes the trade-off adjustable. Flight mode choice persists as `spyglass.flightStabilizationMode` in the existing Spatial Lyrics properties, applied when the next scoped lyric begins. No hardcoded 102: apparent distance continues to use `spyglass.apparentDistanceBlocks`. All three use the existing v0.1.13 speed-lead normalization and v0.1.12 approach-size guard. The new policy is deliberately separate from camera placement and future full-3D unscoped vertical-gaze issue [#23](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/23).
+
+The hybrid's 1° budget estimates **centre drift from the initial viewing direction**, not complete text bounds or an exact aperture. See [v0.1.14 target test](tests/TEST_PLAN.md). Source/JUnit/CI success does not replace an in-game test.
 
 ## v0.1.13 — scoped elytra initial size and translation stability
 

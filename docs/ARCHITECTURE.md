@@ -1,5 +1,16 @@
 # Architecture and ownership
 
+## v0.1.14 — scoped elytra translation policy choices
+
+One scoped lyric selects its flight presentation policy at creation via `TelescopeSettings.flightStabilizationMode()`. Stored string `spyglass.flightStabilizationMode`: `HYBRID` (default), `STRONG` (exact previous v0.1.13 compensation), `WORLD_FIXED` (no compensation). The mode is changed from the **existing original Advanced page** via a button; choice is latched per line so changing the menu cannot teleport an existing lyric. `spyglass.hybridAngularDriftDegrees` (default 1°, range 0.25–3°) is the adjustable hybrid centre-drift tolerance.
+
+`ScopedFlightHybrid` is a pure mathematical constraint solver, completely separate from font/glyphs and anchor selection. At creation, `TelescopeLogic` snapshots the **placement quaternion** and relative world-anchor vector. For each safe, nonzero gliding camera translation, Hybrid transforms the current relative world-anchor vector into the **inverse of this saved quaternion** (never into the current camera's rotation). Its forward/right/up components are converted to tangent-plane viewing angles. Inside the threshold it applies **exactly zero** correction. Outside, it clamps the displacement relative to initial angles to a circle of radius `tan(allowedDegrees)`, and maps the smallest correction back to world space using the frozen quaternion. A minimum forward depth of `min(12 blocks, 25% of creation-forward distance)` prevents immediate passing of a nearby terrain anchor; it activates only after actual translation changes depth. Anchor and `creationCamera` are translated together to preserve size reference. This is an angular drift heuristic, not glyph-width/FOV-perfect visibility prediction.
+
+**Rotation invariant:** `orientation` is captured only when a new lyric is generated. The hybrid solver never receives per-frame camera orientation and never runs unless `camera.pos` changed by more than a tiny epsilon, while actively gliding. Therefore pure yaw/pitch changes cannot move its world anchor. The existing original renderer continues to rotate the drawn text to face the camera through `facePlayer3D`; that visual billboard rotation is separate from anchor translation.
+
+Neither modes nor helper touch upstream normal (unscoped) placement, original LINES layout, font scale, configurable apparent-distance variable, sky/surface raycast or spyglass positioning offsets. The later full-3D normal placement belongs to deferred #23 at the original `placeAnchor` seam, not in these flight policy helpers.
+
+
 ## Scoped elytra presentation v0.1.13 — scale and translation policies
 
 Original Show the Lyrics **2.0.2** was disassembled from its pinned Gradle compile-only JAR. In normal `render` it computes `baseDistance=max(1,textDistance3D)`, `placedDistance=baseDistance+min(40,horizontalSpeed*speedLead3D)`, and sets `anchorScale=placedDistance/baseDistance` (or 1 if no placed distance). Its `pushAnchor` renders with `0.025*effectiveScale(config)*anchorScale`. This explains why the user's fast flight enlarged lyrics at *initial generation* despite the separate 102-block apparent-distance setting.
