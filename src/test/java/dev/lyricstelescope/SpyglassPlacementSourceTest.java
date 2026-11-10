@@ -1,60 +1,55 @@
 package dev.lyricstelescope;
 
-import org.junit.jupiter.api.Test;
 import java.util.HashSet;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class SpyglassPlacementSourceTest {
-    // 0.1.9 changes pitch only. These established 0.1.8 yaw offsets are
-    // deliberately pinned so horizontal placement cannot regress unnoticed.
-    private static final float[] EXISTING_YAW = {
-        -1.65f, 1.75f, -0.95f, 1.90f, 0.85f, -1.90f, 1.40f, -0.65f
-    };
-
-    @Test void zeroIsExactLegacyCentreAndInputsAreClamped() {
-        for (long i = 0; i < 32; i++) {
+public final class SpyglassPlacementSourceTest {
+    @Test void zeroStillReproducesOriginalCenteredPlacement() {
+        for (long i = 0; i < 130; i++) {
             assertTrue(SpyglassPlacement.choose(i, 0).centered());
-            assertTrue(SpyglassPlacement.choose(i, -10).centered());
+            assertTrue(SpyglassPlacement.choose(i, -50).centered());
             assertTrue(SpyglassPlacement.choose(i, Double.NaN).centered());
             assertTrue(SpyglassPlacement.choose(i, Double.POSITIVE_INFINITY).centered());
-            assertEquals(SpyglassPlacement.choose(i, 100),
-                         SpyglassPlacement.choose(i, 1000));
         }
+        assertEquals(SpyglassPlacement.choose(17, 100), SpyglassPlacement.choose(17, 999));
     }
 
-    @Test void oneEightLineTestLabCycleCoversBothVerticalBands() {
-        int upper = 0;
-        int lower = 0;
-        Set<Float> distinctPitches = new HashSet<>();
-        for (int i = 0; i < 8; i++) {
-            var position = SpyglassPlacement.choose(i, 70);
-            assertEquals(EXISTING_YAW[i] * 0.70, position.yawDegrees(), 0.0001,
-                         "Horizontal positions must stay identical to v0.1.8");
-            assertTrue(Math.abs(position.pitchDegrees()) >= 0.76f,
-                       "No lyric should start in the previous near-centre vertical band");
-            assertTrue(Math.abs(position.pitchDegrees()) <= 1.44f,
-                       "Variety at the usual 70% remains inside a conservative spyglass offset");
-            assertFalse(position.centered());
-            if (position.pitchDegrees() < 0) lower++; else upper++;
-            if (i > 0) {
-                assertTrue(position.pitchDegrees() * SpyglassPlacement.choose(i - 1, 70).pitchDegrees() < 0,
-                           "The fast eight-line test stream should alternate upper/lower");
+    @Test void eachEightLineTestLabCycleCoversAllEightSectors() {
+        for (int cycle = 0; cycle < 8; cycle++) {
+            int above = 0;
+            int below = 0;
+            Set<Integer> sectors = new HashSet<>();
+            for (int i = 0; i < 8; i++) {
+                var p = SpyglassPlacement.choose(cycle * 8L + i, 70);
+                double radians = Math.atan2(p.pitchDegrees(), p.yawDegrees());
+                int sector = (int) Math.floor((radians + Math.PI * 2) % (Math.PI * 2)
+                        / (Math.PI / 4));
+                sectors.add(sector);
+                if (p.pitchDegrees() > 0) above++;
+                if (p.pitchDegrees() < 0) below++;
+                double distance = Math.hypot(p.yawDegrees(), p.pitchDegrees());
+                assertTrue(distance >= 1.0, "No centres stuck next to the crosshair");
+                assertTrue(distance <= 3.0, "Keep within bounded default 70% angular zone");
             }
-            distinctPitches.add(position.pitchDegrees());
+            assertEquals(8, sectors.size(), "Every Test Lab cycle should cover all octants");
+            assertEquals(4, above);
+            assertEquals(4, below);
         }
-        assertEquals(4, upper);
-        assertEquals(4, lower);
-        assertEquals(8, distinctPitches.size(), "Each sample lyric gets a distinct vertical offset");
     }
 
-    @Test void choiceRemainsOneStableBoundedOffsetPerLyric() {
-        for (long i = 0; i < 32; i++) {
-            var position = SpyglassPlacement.choose(i, 70);
-            assertEquals(position, SpyglassPlacement.choose(i, 70));
-            assertEquals(position, SpyglassPlacement.choose(i + 8, 70));
-            assertTrue(Math.abs(position.yawDegrees()) <= 1.90f);
-            assertTrue(Math.abs(SpyglassPlacement.choose(i, 100).pitchDegrees()) <= 2.05f);
+    @Test void previewUsesSameLongRunningGeneratorWithoutRectangularRepeats() {
+        Set<SpyglassPlacement.Offset> unique = new HashSet<>();
+        for (int i = 0; i < SpyglassPlacement.PREVIEW_SAMPLES; i++) {
+            var p = SpyglassPlacement.choose(i, 70);
+            unique.add(p);
+            assertEquals(p, SpyglassPlacement.choose(i, 70));
+            assertTrue(Math.hypot(p.yawDegrees(), p.pitchDegrees()) <= 4 * 0.7);
         }
+        assertEquals(64, unique.size());
+        assertEquals(SpyglassPlacement.choose(0, 70), SpyglassPlacement.choose(64, 70));
+        assertNotEquals(SpyglassPlacement.choose(0, 70), SpyglassPlacement.choose(8, 70),
+                "The second eight-line cycle must not repeat the first eight fixed positions");
     }
 }

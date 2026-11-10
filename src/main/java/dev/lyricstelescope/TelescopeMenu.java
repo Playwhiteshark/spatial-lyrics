@@ -76,6 +76,15 @@ public final class TelescopeMenu {
                         (Supplier<String>) TestLab::toggleLabel,
                         (BooleanSupplier) () -> true,
                         (Runnable) TestLab::toggle));
+                // Diagnostic only: draws generated ANGLES in one GUI view.
+                // The real in-world lyric stream remains the projection test.
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.testlab.distribution",
+                        (Supplier<String>) () -> "View all generated positions (no music)",
+                        (Supplier<String>) () -> "Preview",
+                        (BooleanSupplier) () -> true,
+                        (Runnable) DistributionPreviewScreen::open));
                 Object updated = pageType.getConstructor(String.class, String[].class, List.class)
                         .newInstance("advanced", pageType.getMethod("icon").invoke(existing), combined);
                 pages.set(index, updated);

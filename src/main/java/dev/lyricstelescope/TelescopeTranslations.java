@@ -25,7 +25,8 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.reset.desc", "Restores only this extension's spyglass options; leaves Show the Lyrics untouched."),
       Map.entry("showlyrics_telescope.testlab.header", "SPATIAL LYRICS — TEST LAB"),
       Map.entry("showlyrics_telescope.testlab.interval", "Sample interval"),
-      Map.entry("showlyrics_telescope.testlab.startstop", "Placement stream")
+      Map.entry("showlyrics_telescope.testlab.startstop", "Placement stream"),
+      Map.entry("showlyrics_telescope.testlab.distribution", "Distribution preview")
     );
     public static String translate(String key) { return ENGLISH.get(key); }
 }

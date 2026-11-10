@@ -1,3 +1,17 @@
+# Spatial Lyrics v0.1.10 — diagnose generator vs actual rendering
+
+**Only the two user-requested changes are under test:** a read-only generator distribution screen and a wider nonrectangular real placement pattern. v0.1.9's 8 fixed positions were insufficient. Use existing user settings (`LINES`, variety currently 70%, sky 192/proxy 64/apparent 102, Typewriter).
+
+1. Install v0.1.10 as the **only** Spatial Lyrics add-on alongside original `showthelyrics-2.0.2-26.3.jar`. Keep v0.1.9 available in `mods/unused` for rollback.
+2. Open **Show the Lyrics → Advanced → Test Lab → Distribution preview**. The page should show **64 plotted generator positions** with the **next eight scoped positions highlighted** and optional sample-text labels (toggle for dots-only), scattered around a circle instead of only eight repeats. This is **angular-space preview**, not the actual rendered text/projection. Use **Back** to return to original menu.
+3. Start the **existing in-world Test Lab at 1s per line**, aim the actual spyglass and watch one or two eight-line cycles. Are the *real* lyric centres now visibly distributed around the zoomed view or still mostly in a rectangle? Report whether text is clipped at edges.
+4. Compare with the map. If map is round but lyrics are clustered/rectangular, preserve this evidence and investigate actual camera FOV, position transformation, renderer scale, glyph width and spyglass masking next; do not automatically tweak another arbitrary angle table.
+5. 0% remains an exact no-offset fallback by code test. No requirement to repeat earlier accepted transition/world-anchor, Spotify or unrelated elytra tests.
+
+Do not label this accepted before the user observes the new in-game preview and actual Test Lab. This version includes **no elytra or predictive-placement features**.
+
+---
+
 # v0.1.9 — Spyglass vertical distribution only
 
 **Test once, with the already working in-world Test Lab.** Keep original Show the Lyrics settings and the Spatial Lyrics sliders unchanged. This build only redistributes the **vertical pitch** of the eight anchor positions. Existing horizontal offsets, layout, renderer, Test Lab, world anchoring and transition lock are not being retested or modified.

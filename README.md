@@ -2,7 +2,20 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test build (9 November 2026): v0.1.9** — isolated rebalancing of the vertical spyglass-position pattern. The full-source v0.1.8 baseline has passed the user's Minecraft test, and the Test Lab is already working. **v0.1.9's new vertical distribution still needs in-game verification.**
+> **Current test candidate (10 November 2026): v0.1.10** — replaces the repeated 8-position rectangular angular pattern with a 64-point disk and adds a read-only in-game distribution preview. The v0.1.9 pitch-only attempt remained visibly clustered. **v0.1.10 still requires Minecraft testing.**
+
+## Current candidate — v0.1.10, actual generator distribution plus diagnostic
+
+The user's **in-game v0.1.9 test still looks confined to a rectangle near the crosshair**. That version still repeated eight fixed yaw/pitch points; the previous pitch adjustments were not enough.
+
+**v0.1.10 implements exactly the two requested related changes:**
+
+1. **Circular camera-angle placement:** `SpyglassPlacement.choose` now uses 64 deterministic positions filling a **disk** instead of eight repeating points in a rectangular envelope. Each eight-line Test Lab cycle visits all eight angular sectors, and later cycles rotate through new radii. The chosen offset is still recorded ONCE per lyric; the existing 3D world anchor, proxy, perspective, shader rendering, LINES text layout, transition latch, saved variety slider (0–100%) and 0% legacy centred fallback are unchanged. At 70% the candidate angular centres span approximately **4.78° horizontally and 4.57° vertically**; this is angular data, **not guaranteed pixel position on your screen**.
+2. **Distribution Preview** within original **Show the Lyrics → Advanced → Test Lab**. Click **Preview** to open a lightweight screen plotting the very same generator's 64 camera-angle positions at your current variety setting. The **next eight actual scoped positions** are highlighted, with optional short sample-text labels (toggle to dots-only); the remaining 56 are points. The circle represents the generator's 100% angular envelope, **not** the measured Minecraft lens boundary. Click **Back to Show the Lyrics** to return. It does not simulate world text rendering or change user settings, playback or the Test Lab stream.
+
+**Why both:** Compare the new preview's circular angular map with the **real** in-world Test Lab at 1s/line. If real lyrics still appear rectangular, the next diagnosis should measure FOV, spyglass crop, line width and the world-to-proxy projection rather than keep changing offsets. No elytra scale fix or predictor was included.
+
+**Current status:** source and isolated test implementation; **in-game acceptance pending**. See [issue #5](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/5) and [tests/TEST_PLAN.md](tests/TEST_PLAN.md).
 
 ## Current candidate — v0.1.9, vertical placement balance
 
