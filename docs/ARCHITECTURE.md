@@ -1,5 +1,16 @@
 # Architecture and ownership
 
+## v0.1.15 — true-world geometry for World-fixed only
+
+Previous World-fixed prevented translation in `TelescopeLogic.currentLyricAnchor`, but still drew through the camera-relative rendering proxy (`min(distanceNow,proxyLimit)`) and retained `ElytraScaleGuard.approachFactor`. Consequently its size was artificially flat when approaching, even though anchor XYZ was stationary.
+
+New World-fixed, only for a scoped lyric marked as elytra-gliding, now branches after speed-lead-normalized `originalScale` and constant creation-distance ratio have been computed. It returns a `SpyglassResult` with `proxy=currentLyricAnchor + (0,-0.5,0)` and `scale=WorldFixedPerspective.worldScale(flightNormalizedOriginalScale,referenceDistance,apparent)` **with no camera-relative proxy shrink and no approach-size suppression**. The `-0.5` exactly balances the original upstream `pushAnchor` Y translation. For one lyric, creation reference distance and its true world anchor remain constant, so actual glyph XYZ and physical size remain constant. Projected angular size grows as `1/distanceNow` and can become large near the camera. The separate configurable `spyglass.apparentDistanceBlocks` sets initial visual scale; the v0.1.13 upstream speed-lead factor is still cancelled.
+
+**Hybrid and Strong take the exact pre-existing proxy-and-approach path.** The hybrid has two distinct *position* safeguards within its one solver: maintaining minimum forward depth when near/past an anchor, and clamping angular drift in the frozen creation frame. These may both move XYZ during translational flight; do not alter before user reports observed anomalies. The 0.1.12 size guard is not a separate position-follow algorithm. Upstream original `anchorFollow3D` updates the *upstream* anchor; the independent scoped `currentLyricAnchor` does not inherit that movement in Hybrid or World-fixed. Only Strong explicitly reads and reuses upstream per-frame delta.
+
+True-world rendering may have different depth/occlusion/culling than the former 64-block proxy. `facePlayer3D` still selects upstream original text-facing policy; only location and world-space scale are fixed. The normal-mode verticality issue #23 is separate.
+
+
 ## v0.1.14 — scoped elytra translation policy choices
 
 One scoped lyric selects its flight presentation policy at creation via `TelescopeSettings.flightStabilizationMode()`. Stored string `spyglass.flightStabilizationMode`: `HYBRID` (default), `STRONG` (exact previous v0.1.13 compensation), `WORLD_FIXED` (no compensation). The mode is changed from the **existing original Advanced page** via a button; choice is latched per line so changing the menu cannot teleport an existing lyric. `spyglass.hybridAngularDriftDegrees` (default 1°, range 0.25–3°) is the adjustable hybrid centre-drift tolerance.

@@ -1,5 +1,12 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.15 — genuine World-fixed comparison (10 November 2026)
+
+- User confirmed existing v0.1.14 World-fixed is not a fair physical comparison because it still uses the 64-block camera-relative proxy and flight approach-size guard. **WORLD_FIXED alone, during scoped elytra flight**, now renders at the true XYZ anchor (compensating the original renderer's +0.5 Y), with a constant physical glyph scale computed from creation distance and configurable apparent-distance setting. Disable the v0.1.12 approach guard and proxy shrink only in World-fixed, so approaching makes it grow and receding makes it shrink naturally. Keep speed-lead font-size normalization to avoid unrelated initial inflation. The existing user `facePlayer3D` setting remains untouched.
+- **Strong and Hybrid must remain precisely as in 0.1.14.** Do not change their size guard, anchor-follow policy or hybrid's depth/angle clamps until the user describes the strange observed Hybrid behaviour. Source audit found Hybrid can apply BOTH a depth-floor and an angular clamp; this is separate from the v0.1.12 size correction. The upstream renderer's original follow does not secretly move the independent scoped Hybrid anchor.
+- Test physical constant world scale/inverse-distance perspective; compare all three modes, ensure no additional renderer/mixin and no 102 literal in production source. Build with Gradle Java25 and preserve normal-mode verticality deferral #23.
+
+
 ## v0.1.14 comparison build — adaptive hybrid elytra stabilization
 
 - User explicitly approved implementing **Adaptive hybrid** as a *configurable comparison* to **Strong follow (v0.1.13)**, with optional **World-fixed** mode. Expose a mode-switch button and hybrid angular-drift slider in the **original Show the Lyrics Advanced page**, not a new menu. Default new mode HYBRID; store mode and slider in `showlyrics-telescope.properties` without overwriting saved settings.

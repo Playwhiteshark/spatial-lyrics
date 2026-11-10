@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.14** — selectable Adaptive hybrid, Strong follow and World-fixed scoped-elytra stabilization. The previous size fixes, normal unscoped lyrics and spyglass angle generator remain unchanged. In-game acceptance is pending.
+> **Current test candidate (10 November 2026): v0.1.15** — physically world-fixed comparison: original anchor XYZ and physical glyph scale stay constant as the player moves, without the 64-block camera-relative render proxy or approach-size guard. Hybrid and Strong retain v0.1.14 behaviour. In-game acceptance is pending.
+
+## v0.1.15 — genuine physical World-fixed comparison
+
+**During scoped elytra flight, World-fixed now renders text geometry at its actual selected world anchor with a constant world-space glyph size.** The ordinary on-foot spyglass renderer is unchanged. It bypasses the dynamic camera-relative 64-block rendering proxy *and* the v0.1.12 approach-size suppression. As the player moves, the lyric now grows naturally as the camera approaches, shrinks as it recedes, and moves across the view through natural parallax. The existing `spyglass.apparentDistanceBlocks` (102 in the user's configuration) still determines the **initial** glyph scale, and the v0.1.13 speed-lead normalization still removes unintended flight-size inflation. The original `facePlayer3D` text-facing setting remains user-controlled: a billboard can rotate towards the camera even when its world position and size are fixed.
+
+**Hybrid and Strong are unchanged**, including the existing proxy, stable-approach-size behaviour and translation policies. The previously observed strange Hybrid motion remains intentionally unmodified pending the user's explanation. Source audit identifies two possible Hybrid position corrections within `ScopedFlightHybrid`: a minimum-forward-depth adjustment for near ground, followed by a lateral/vertical angular drift clamp. These are distinct from the Hybrid size guard and upstream scale normalization; there is no extra World-fixed positional follow applied underneath Hybrid.
+
+**Comparison caveat:** physically rendering at 192 blocks (or other actual anchor distances) rather than bringing geometry to the 64-block proxy could change clipping, occlusion and effective rendering visibility. This is a deliberate diagnostic mode, not a blanket replacement for the proxy. See [v0.1.15 targeted test](tests/TEST_PLAN.md).
 
 ## v0.1.14 — compare three elytra + spyglass stabilization modes
 

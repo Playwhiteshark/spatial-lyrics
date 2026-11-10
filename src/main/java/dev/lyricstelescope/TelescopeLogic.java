@@ -144,19 +144,35 @@ public final class TelescopeLogic {
                 currentLyricAnchor.subtract(creationCamera == null ? camera : creationCamera).length()));
         double apparent = positive(TelescopeSettings.numberValue("spyglass.apparentDistanceBlocks"), 45);
         double distanceRatio = referenceDistance / apparent;
+        // Upstream fast travel inflates anchorScale as its placement distance
+        // increases. Removing that factor preserves the same real-world font
+        // size and the live configurable apparent-distance reference.
+        float flightAwareOriginalScale = ScopedFlightScale.upstreamScaleWithoutSpeedLead(
+                originalScale, flightScaleLimitedLine,
+                originalConfiguredDistance, originalPlacedDistance);
+        ScopedFlightMode mode = flightModeForLine == null
+                ? ScopedFlightMode.HYBRID : flightModeForLine;
+
+        if (flightScaleLimitedLine && mode.rendersAtRealWorldAnchor()) {
+            // Actual world geometry, no camera-relative proxy and no approach
+            // guard. The upstream pushAnchor() adds +0.5 to Y, so offset by
+            // -0.5 to leave the glyph at the selected true-world anchor.
+            // This is the physical comparison: as camera distance changes,
+            // angular size changes naturally while world size and XYZ do not.
+            return new SpyglassResult(currentLyricAnchor.add(0, -0.5, 0),
+                    WorldFixedPerspective.worldScale(
+                            flightAwareOriginalScale, referenceDistance, apparent));
+        }
+
+        // Strong and Hybrid keep the established 64-block rendering proxy
+        // and v0.1.12 size safeguard, unaffected by the comparison change.
         double proxyLimit = positive(TelescopeSettings.numberValue("spyglass.proxyRenderDistanceBlocks"), 64);
         double visibleDistance = Math.min(distanceNow, proxyLimit);
         double shrink = visibleDistance / distanceNow;
         Vec3 proxy = camera.add(relative.scale(shrink)).add(0, -0.5, 0);
         double approachSafety = ElytraScaleGuard.approachFactor(
-                flightScaleLimitedLine, distanceNow, referenceDistance);
-        // Upstream fast travel enlarges anchorScale by its speed-lead
-        // distance ratio; that enlargement is irrelevant to our independent
-        // spyglass anchor. Preserve fontScale and the user's live apparent
-        // distance rather than replacing either with a hardcoded value.
-        float flightAwareOriginalScale = ScopedFlightScale.upstreamScaleWithoutSpeedLead(
-                originalScale, flightScaleLimitedLine,
-                originalConfiguredDistance, originalPlacedDistance);
+                flightScaleLimitedLine && mode.stabilizesApproachSize(),
+                distanceNow, referenceDistance);
         float adjustedScale = (float) Math.max(0.003, Math.min(40,
                 flightAwareOriginalScale * distanceRatio * shrink * approachSafety));
         return new SpyglassResult(proxy, adjustedScale);

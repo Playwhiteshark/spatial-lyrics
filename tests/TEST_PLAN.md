@@ -1,5 +1,19 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.15 — physical World-fixed comparison (10 November 2026)
+
+**Only one mode is changed.** Select **World-fixed** in Show the Lyrics → Advanced → SPYGLASS — ELYTRA FLIGHT, and generate a *new* lyric (mode selection is latched per line). Unlike v0.1.14, this mode now renders at the true world anchor and fixed world-space scale **once a scoped lyric has been marked as elytra-gliding**; on-foot scoped behaviour remains unchanged. The camera-relative proxy is bypassed; the v0.1.12 size guard is intentionally disabled **only** for World-fixed.
+
+1. Keep your original Show the Lyrics 2.0.2 and original settings, including sky=192, proxy=64, apparent=102 and LINES; remove v0.1.14 from mods before installing 0.1.15.
+2. Fly with elytra and use the spyglass Test Lab. Choose **World-fixed**. Fly towards a newly created lyric: it should **get bigger**, not stay the same size or shrink. Fly away: it should shrink. Sideways motion should create ordinary natural parallax. Turning the camera alone must not translate the world anchor.
+3. Compare with **Strong follow** and **Adaptive hybrid** from the same menu: their approach size guard and camera-relative render proxy remain identical to 0.1.14. Their initial apparent size should still reflect 102 blocks. Don't judge Hybrid's strange behaviour yet; it has deliberately not been modified.
+4. Check for a new effect of physically rendering at the far anchor: distant lyrics may be clipped, occluded or culled differently from their 64-block proxy versions. Report this separately if it occurs. You can restore 0.1.14 to compare.
+
+**Implementation boundary:** original external renderer, layout, position scattering, saved settings, 102 apparent distance, font scale, shader pipeline, normal-mode verticality #23, and test lab untouched. No new mode setting needed. Java25/Gradle build, JUnit and JAR-ownership checks are structural evidence; the World-fixed real-world rendering comparison still requires an in-game observation.
+
+---
+
+
 # Spatial Lyrics v0.1.14 — choose scoped elytra flight stabilization
 
 This build adds an **Elytra + spyglass** setting to the original Show the Lyrics Advanced page. It does not implement the separately deferred ordinary LINES verticality change.

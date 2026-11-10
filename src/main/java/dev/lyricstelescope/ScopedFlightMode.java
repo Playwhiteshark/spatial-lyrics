@@ -2,7 +2,8 @@ package dev.lyricstelescope;
 
 /**
  * Per-line scoped elytra translation policy.
- * Size normalization and approach-size guards are independent of this choice.
+ * World-fixed uses physical world geometry and natural perspective while
+ * actively scoped/gliding; Strong and Hybrid retain proxy size stabilization.
  */
 public enum ScopedFlightMode {
     HYBRID("Adaptive hybrid"),
@@ -17,6 +18,20 @@ public enum ScopedFlightMode {
 
     public String label() {
         return label;
+    }
+
+    /**
+     * Only the truly world-fixed comparison uses natural perspective:
+     * physical text size stays fixed, so angular size varies as 1/distance.
+     * Keep the established approach-size safeguard for Strong and Hybrid.
+     */
+    public boolean stabilizesApproachSize() {
+        return this != WORLD_FIXED;
+    }
+
+    /** Only this mode bypasses the camera-relative 64-block rendering proxy. */
+    public boolean rendersAtRealWorldAnchor() {
+        return this == WORLD_FIXED;
     }
 
     public ScopedFlightMode next() {
