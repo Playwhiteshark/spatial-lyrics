@@ -1,3 +1,16 @@
+# Spatial Lyrics v0.1.12 — scoped elytra approach-size only
+
+This version addresses **only** the growth of world-anchored lyrics as you fly toward them **while using a spyglass**. Keep your Show the Lyrics and Spatial Lyrics settings unchanged (especially `LINES`, sky distance 192, proxy 64, apparent distance 102). Normal lyrics, positioning, Test Lab and transition behaviour were not modified.
+
+1. Install only v0.1.12 alongside `showthelyrics-2.0.2-26.3.jar`; archive v0.1.11 in `mods/unused` for rollback.
+2. In a world, start the **existing** Test Lab at a comfortable line interval (e.g. 4s if 1s is too fast). Begin **elytra gliding**, look through the spyglass, and fly toward the position of an anchored line. Its apparent size should **stop growing** as you close in, instead of filling the view.
+3. If a line appears too large **immediately at creation**, separately report that observation; the minimal approach guard prevents growth after creation but does not claim to undo all upstream speed-lead scale effects.
+4. No other test required. We have **not** fixed unscoped flight HUD-like lyrics or introduced flight-path prediction. A normal on-foot spyglass lyric should be unchanged by construction.
+
+CI checks a pure-math scale invariant and original ground calculation. Real in-game elytra-size behaviour is the only user acceptance gate. Do not mark solved from compilation alone.
+
+---
+
 # v0.1.11 — revert v0.1.10 preview/scatter experiment
 
 **No new feature acceptance required.** User explicitly withdrew the request for full-disk scattering and a separate generator-only preview; retain the old experiment in Git history. The active code restores the existing v0.1.9 Spyglass Mode positioning, menu, line gate and tests verbatim. The original Show the Lyrics normal placement system, existing in-world Test Lab, source build, renderer and transition lock are unchanged.

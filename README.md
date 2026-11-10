@@ -2,7 +2,17 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current source/release candidate (10 November 2026): v0.1.11 rollback** — restores the exact v0.1.9 spyglass placement policy and menu after the user asked to discontinue v0.1.10's distribution experiment. Original normal lyrics and the established Test Lab are unchanged. Future predictive placement is separate.
+> **Current test candidate (10 November 2026): v0.1.12** — a *single* scoped-elytra approach-size safeguard. Normal lyrics, the established spyglass anchoring and restored v0.1.11 position generator, settings, transitions and Test Lab are unchanged. In-game elytra acceptance is still pending.
+
+## v0.1.12 — scoped elytra lyric-size safety (focused candidate)
+
+**One correction:** When a spyglass lyric is rendered during actual elytra gliding (`isFallFlying`), its scale will no longer balloon merely because the player is approaching its stationary world anchor. In v0.1.11, apparent angular size grew roughly as **creation distance / current distance**. v0.1.12 uses a bounded multiplier **`min(1, currentDistance / creationDistance)`** for that lyric only, before the existing scale safety clamp. This keeps its projected apparent size from increasing beyond its original-distance size during the approach; flying away still shrinks naturally.
+
+The flight decision stays latched until the **next lyric**, so landing does not instantly return the current text to its previous oversized state. **When not gliding, the multiplier is exactly 1** and the existing normal scoped rendering behaves as before. The original **unscoped** Show the Lyrics renderer never uses this helper.
+
+No change to where lyrics appear, world anchoring, surface raycast, proxy position, LINES/SCATTER format, saved slider values (including apparent distance **102**), original upstream music logic, Test Lab, shader handling, transition lock, or the v0.1.11 rollback of v0.1.10. No flight-path prediction, new menu option or broad Minecraft changes.
+
+**Evidence boundary:** The approach-growth mechanism follows directly from the current Java source and is covered by isolated JUnit calculations. The original mod's speed-lead effect on its input font scale is not conclusively measured, so **do not claim all elytra-size issues are fixed** until a scoped flight test confirms the improvement. See [issue #6](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/6) and [targeted test](tests/TEST_PLAN.md).
 
 ## Current policy — v0.1.11 rollback (10 November 2026)
 

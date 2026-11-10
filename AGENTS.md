@@ -11,6 +11,14 @@
 - Reconstructed \`TelescopeLogic.java\` contains ONLY currently enabled v0.1.7 world-space anchor/proxy logic. \`LyricsRendererMixin.java\` contains ONLY three active \`placeAnchor\`/ \`pushAnchor\` hooks. Discarded cave-rescue, forced LINES and depth override experiments are absent from the new Mixin.
 - Keep \`main\` canonical, PRs small, and do not add compiled JARs or ZIPs to Git. GitHub Actions artifacts may be retained temporarily to test source-build candidates; publish a release only after full build and gameplay acceptance.
 
+## Current v0.1.12 focused elytra fix (10 November 2026)
+
+- **Only change scoped-lyric apparent SCALE when actually gliding with an elytra.** In `TelescopeLogic`, preserve current sky/surface world anchors and proxy position; guard `originalScale * (referenceDistance / apparentDistance) * shrink` with `ElytraScaleGuard.approachFactor(flightLine, currentDistance, referenceDistance)`, which is `min(1, currentDistance/referenceDistance)` for flying lines and exactly **1** otherwise. Apply before existing float clamps.
+- Detect `isFallFlying` only when a scoped line is actively rendered, and latch the condition until a new line/world reset so landing during the same lyric doesn't re-enable its near-anchor ballooning. No general follow/elytra AI or new settings.
+- **Leave exactly unchanged:** original unscoped Show the Lyrics behaviour, `SpyglassPlacement` (the user explicitly deferred further scatter tweaks), `TelescopeLineGate`, existing Test Lab, original renderer Mixin, normal on-foot spyglass position/scale, all persisted settings, animations, shaders and per-lyric transition lock.
+- Test pure helper against user's `sky=192`, `proxy=64`, `apparent=102` and distances 192→64→24→5; expect no increase in projected angular glyph size for a gliding lyric. Grounded policy stays the identity. Build from clean GitHub Java25/Gradle/Fabric Loom; **do not depend on the obsolete legacy add-on JAR**.
+- Runtime acceptance is one gliding+scoped approach test (using existing Test Lab). Do not ask to retest unrelated features or claim all upstream speed-lead scaling is fixed. The user might still see an initially oversized line if original `anchorScale` is high: isolate any remaining cause after this test.
+
 ## Current v0.1.11 rollback (user-requested, 10 November 2026)
 
 - User asked to **stop the centre/rectangular scatter investigation**, undo the v0.1.10 circular generator and diagnostic preview, and retain that experiment in **Git history** for future reference.

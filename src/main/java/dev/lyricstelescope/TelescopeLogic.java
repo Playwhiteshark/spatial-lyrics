@@ -23,6 +23,7 @@ public final class TelescopeLogic {
     private static boolean previousScoping;
     private static long lineGeneration;
     private static long generatedFor = -1;
+    private static boolean flightScaleLimitedLine;
 
     private TelescopeLogic() {}
 
@@ -30,6 +31,7 @@ public final class TelescopeLogic {
         lineGeneration++;
         currentLyricAnchor = null;
         creationCamera = null;
+        flightScaleLimitedLine = false;
     }
 
     public static boolean forceScopedLine() { return false; }
@@ -49,6 +51,7 @@ public final class TelescopeLogic {
             previousScoping = false;
             currentLyricAnchor = null;
             creationCamera = null;
+            flightScaleLimitedLine = false;
             return null;
         }
         Object level = member(client(), "level");
@@ -56,6 +59,7 @@ public final class TelescopeLogic {
             currentLyricAnchor = null;
             creationCamera = null;
             previousLevel = level;
+            flightScaleLimitedLine = false;
         }
 
         if (!previousScoping || currentLyricAnchor == null || generatedFor != lineGeneration) {
@@ -71,6 +75,10 @@ public final class TelescopeLogic {
             creationCamera = camera;
         }
         previousScoping = true;
+        // Scope-only flight safety. Keep the decision for the rest of this
+        // lyric, including a landing, so its apparent size cannot jump back.
+        flightScaleLimitedLine = ElytraScaleGuard.activeForLine(
+                flightScaleLimitedLine, isTrue(player, "isFallFlying"));
 
         Vec3 relative = currentLyricAnchor.subtract(camera);
         double distanceNow = relative.length();
@@ -83,8 +91,10 @@ public final class TelescopeLogic {
         double visibleDistance = Math.min(distanceNow, proxyLimit);
         double shrink = visibleDistance / distanceNow;
         Vec3 proxy = camera.add(relative.scale(shrink)).add(0, -0.5, 0);
+        double approachSafety = ElytraScaleGuard.approachFactor(
+                flightScaleLimitedLine, distanceNow, referenceDistance);
         float adjustedScale = (float) Math.max(0.003, Math.min(40,
-                originalScale * distanceRatio * shrink));
+                originalScale * distanceRatio * shrink * approachSafety));
         return new SpyglassResult(proxy, adjustedScale);
     }
 

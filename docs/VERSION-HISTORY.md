@@ -1,3 +1,13 @@
+## v0.1.12 — scoped elytra approach-size guard (candidate, 10 November 2026)
+
+Only scoped **gliding** lines gain a factor `min(1, currentDistance / creationDistance)` in their existing apparent scale. The previous `referenceDistance/currentDistance` term made an approaching anchored word grow ever larger even though the sky/surface anchor itself was stationary. For a glide-marked line the guard stabilizes projected angular size as the player approaches and remains active for that line if the glide ends mid-lyric. Grounded scoped rendering and upstream normal lyrics use the original exact calculation.
+
+Source change is limited to `TelescopeLogic`, the small pure-Java `ElytraScaleGuard`, focused JUnit math/latch tests and version/documentation. All `SpyglassPlacement`, `TelescopeLineGate`, Test Lab, menu, rendered text, original mod, user settings and v0.1.11's restored layout are unchanged. This does **not** implement flight-path positioning, upstream elytra follow or a different shader pipeline.
+
+The mechanism is proven algebraically by our own renderer code; **full gameplay improvement awaits the user's scoped-elytra approach test**. No new JAR binary or hash should be claimed until the clean GitHub Actions build passes.
+
+---
+
 ## v0.1.11 — rollback of v0.1.10 experiment (10 November 2026)
 
 **At user request, revert the circular 64-position generator and read-only generator preview.** The user decided to leave the remaining centre/frame-space concern for later predictive positioning rather than keep iterating fixed offsets. Restore all affected runtime Java files and JUnit generator tests **exactly to the v0.1.9 commit** `eb6b575689e5cb11906d5a2b2ac34e2cd275ef53`; remove the v0.1.10-only `DistributionPreviewScreen` and its menu button. The **normal Show the Lyrics placement was never changed** by v0.1.10, and the world-space Test Lab stays in place.

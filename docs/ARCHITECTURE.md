@@ -1,5 +1,13 @@
 # Architecture and ownership
 
+## Current scoped-elytra scale safeguard (v0.1.12)
+
+`TelescopeLogic.spyglass` places the lyrics at a persistent world anchor while rendering at a limited-distance proxy. Before v0.1.12, its unmodified scale formula was `originalScale * (referenceDistance/apparentDistance) * min(1, proxyLimit/currentDistance)`. Dividing by proxy render distance shows its apparent angular size is proportional to **`originalScale * referenceDistance / (apparentDistance * currentDistance)`**. Hence flying toward a stationary point increases the word size approximately inversely with current distance, independently of the original mod's separate speed-lead effect.
+
+v0.1.12 adds `ElytraScaleGuard`: when the local player is `isFallFlying()` during scoped rendering, latch a single-line flag and multiply **unclamped** scale by `min(1, currentDistance/referenceDistance)`. For approaching flight this simplifies angular size to approximately `originalScale/apparentDistance`; moving away keeps normal perspective shrinking. Normal grounded scoped lines get multiplier **1**. The flight latch survives landing until the next new line, preventing a large instant size return; no world anchor, proxy, raycast, original LINES/SCATTER renderer, real music state, saved config or Test Lab changes.
+
+The exact upstream `anchorScale` speed-lead amplification is not isolated in this patch. In-game acceptance is required before claiming the experienced large-text symptom is completely resolved. Elytra HUD-attached unscoped lyrics and future flight-path prediction remain independent tasks. The original Show the Lyrics mod is external and unchanged.
+
 ## Upstream contract
 
 Original Show the Lyrics 2.0.2+26.3 is distributed by its author under **All Rights Reserved**, required separately. Its compiled renderer exposes `Lyrics3DRenderer`, `worldAnchor`, `placeAnchor()`, `pushAnchor()`, `anchorFollow3D`, `seeThroughWalls3D`, `followStrength()` and `horizontalSpeed()`. The add-on uses SpongePowered Mixin and the original GUI's controls in the existing Advanced page. No copies of original class files or renderer assets should appear here.
