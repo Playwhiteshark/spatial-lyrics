@@ -1,5 +1,21 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.17 — widened original follow threshold, on foot only
+
+**What changed:** Only the original renderer's follow-strength numeric return while on foot, not scoping, not gliding, and not a passenger. No new text-placement system or per-frame extra anchor shift. **Elytra remains untouched.**
+
+1. With v0.1.17 alongside original Show the Lyrics 2.0.2, leave your **original Anchor Follow at 80%**. In Show the Lyrics → Advanced → Normal movement, enable **Earlier follow while running**, and set **Original follow starts at 4.0 blocks/s**.
+2. Walk slowly, below about 4 blocks/s, past a new ordinary LINES lyric. It should stay at its original world position, with no extra following or snapping.
+3. Sprint and sprint-jump without scoping while a line remains visible, e.g. Test Lab at 4-second lines. Lyrics should gently follow camera **translation**, not rotation, with the ORIGINAL renderer's smooth camera-delta movement. It should not respawn, teleport or replace a lyric when you change movement direction. At sprint ~5.6 blocks/s and 80% original slider, expect about 15.2% following.
+4. Turn your view without moving: no anchor translation at all. At higher speeds the original strength reaches the original level by 20 blocks/s and is not modified above it.
+5. Toggle **Earlier follow while running** off and repeat. This restores the exact upstream follow curve (zero under 7 blocks/s). You may adjust the new threshold between 2.0 and 7.0 to find a comfortable start without changing your original 80% slider.
+6. **Regression: test elytra both scoped and unscoped**, at different flight speeds, and compare with v0.1.16. The hook checks `isFallFlying` and skips all corrections; prior flight following, size and anchor behaviour must be visually identical. Also briefly test passenger and spyglass modes.
+
+**Not covered:** compact physical size/distance of normal flight text, future predictive layout #2 or unscoped pitch/verticality #23. CI compile and numerical tests alone do not verify runtime appearance.
+
+---
+
+
 # Spatial Lyrics v0.1.16 — one-time Automatic mode + 384-block sky anchor
 
 **Installation:** Minecraft 26.3, original Show the Lyrics 2.0.2 + exactly one Spatial Lyrics v0.1.16 JAR. Back up v0.1.15 in `mods/unused`. In Show the Lyrics → Advanced → SPYGLASS — ELYTRA FLIGHT select **Flight stabilization: Automatic (choose once)**. The old **Hybrid allowed angular drift** slider has been removed. **Strong follow** and **World-fixed** are still selectable for direct comparison. The chosen menu mode applies to the next new lyric.

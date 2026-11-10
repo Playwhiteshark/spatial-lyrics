@@ -5,12 +5,17 @@ import com.showthelyrics.config.LyricsConfig;
 import com.showthelyrics.render.Lyrics3DRenderer.CameraView;
 import dev.lyricstelescope.TelescopeLineGate;
 import dev.lyricstelescope.TelescopeLogic;
+import dev.lyricstelescope.TelescopeSettings;
+import dev.lyricstelescope.NormalMovementFollow;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Source-owned v0.1.7 renderer integration. Previously these hooks survived
@@ -24,10 +29,33 @@ public abstract class LyricsRendererMixin {
     // Verified against upstream Show the Lyrics 2.0.2 bytecode.
     @Shadow(remap = false) private static double anchorConfiguredDistance;
     @Shadow(remap = false) private static double anchorPlacedDistance;
+    // Verified original Show the Lyrics 2.0.2 private static method.
+    @Shadow(remap = false) private static double horizontalSpeed() {
+        throw new AssertionError("Mixin shadow not transformed");
+    }
 
     private static Vec3 spatial$previousAnchor;
     private static float spatial$previousScale;
     private static boolean spatial$applied;
+
+    /**
+     * Lower only the original followStrength() activation threshold while
+     * on foot, without ever touching placeAnchor() or moving text ourselves.
+     * Its existing 80%-configurable anchor-follow motion remains the sole
+     * owner of camera translation, with no change at elytra speeds.
+     */
+    @Inject(method = "followStrength", at = @At("RETURN"), cancellable = true, remap = false)
+    private static void spatial$widenNormalFollow(CallbackInfoReturnable<Double> result) {
+        if (!TelescopeSettings.booleanValue("normal.earlyFollowEnabled")) return;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.isScoping() || player.isFallFlying()
+                || player.isPassenger()) return;
+        double originalStrength = result.getReturnValueD();
+        double extended = NormalMovementFollow.widenActivation(
+                horizontalSpeed(), originalStrength,
+                TelescopeSettings.numberValue("normal.followStartSpeed"));
+        if (extended > originalStrength) result.setReturnValue(extended);
+    }
 
     @Inject(method = "placeAnchor", at = @At("TAIL"), remap = false)
     private static void spatial$newLyric(CameraView view, LyricsConfig config,

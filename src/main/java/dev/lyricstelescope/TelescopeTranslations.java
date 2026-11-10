@@ -6,6 +6,11 @@ import java.util.Map;
 public final class TelescopeTranslations {
     private TelescopeTranslations() {}
     private static final Map<String,String> ENGLISH = Map.ofEntries(
+      Map.entry("showlyrics_telescope.normal.header", "SPATIAL LYRICS — NORMAL MOVEMENT"),
+      Map.entry("showlyrics_telescope.option.earlyFollow", "Earlier follow while running"),
+      Map.entry("showlyrics_telescope.option.earlyFollow.desc", "Widen the original mod's Anchor Follow activation at normal on-foot speeds. Does not replace, teleport or re-anchor lyrics. Disabled = original 7–20 blocks/s calculation."),
+      Map.entry("showlyrics_telescope.option.followStart", "Original follow starts at"),
+      Map.entry("showlyrics_telescope.option.followStart.desc", "Horizontal movement speed where the original follow activation begins. Default 4 blocks/s. Follow increases smoothly up to full original strength at 20 blocks/s. Your original Anchor Follow slider still determines the maximum."),
       Map.entry("showlyrics_telescope.header", "SPATIAL LYRICS — SPYGLASS"),
       Map.entry("showlyrics_telescope.option.spyglass", "Spyglass world lyrics"),
       Map.entry("showlyrics_telescope.option.spyglass.desc", "Place lyrics at a distant sky position or near raycast-hit terrain while scoping. Flight stabilization is configurable below."),

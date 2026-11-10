@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.16** — Automatic chooses true World-fixed or Strong follow once per scoped elytra lyric, with a 384-block default sky distance and the old mid-line Hybrid removed. In-game acceptance is pending.
+> **Current test candidate (10 November 2026): v0.1.17** — earlier original on-foot follow with a configurable activation speed, preserving all elytra and spyglass behaviour. In-game acceptance is pending.
+
+## v0.1.17 — original renderer follow threshold for on-foot sprinting
+
+This deliberately **does not restore the failed v0.1.3–v0.1.4 running-follow controller**, which looked like it was repositioning already placed text. Instead a very narrow Mixin hooks the **return value** of the original Show the Lyrics 2.0.2 `Lyrics3DRenderer.followStrength()`. Its camera-translation world-anchor movement remains the **only** motion engine for normal lyrics. The original formula `clamp((horizontalSpeed-7)/13,0,1)` remains intact when the new setting is disabled. When enabled and walking/running unscoped on foot, an earlier monotonic ease-out activation begins at **4.0 blocks/s** (configurable from 2 to 7), reaches full original strength at 20, and never falls below the upstream result.
+
+Importantly, **elytra following is completely excluded**: `isFallFlying()` skips the Mixin, and at horizontal speeds 20+ blocks/s the underlying numeric curve also returns the original value. Passenger mode and spyglass scoping are similarly excluded. The existing **original Anchor Follow slider** (80% in the user's setup) still multiplies the resulting strength; our code never overwrites it. At ordinary sprint speed ~5.6 blocks/s, a 4.0 threshold yields a gentle ~15.2% actual follow when the original Anchor Follow is 80%. It doesn't move, respawn or re-anchor text independently; it merely lets the original renderer translate its existing anchor by the ordinary camera-motion delta.
+
+Two controls in the *original* Show the Lyrics Advanced page under **Normal movement**: **Earlier follow while running** (on/off, default on) and **Original follow starts at** (2–7 blocks/s, default 4). Turn the first off to compare with pristine upstream follow. Does not affect normal elytra size/distance, spyglass Automatic/Strong/World-fixed, predictive placement, cave/pitch issue #23, Test Lab, shaders or original lyric timing. In-game on-foot acceptance is still required after a successful build.
 
 ## v0.1.16 — automatic per-lyric flight presentation + longer sky anchors
 

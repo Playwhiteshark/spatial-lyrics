@@ -1,5 +1,16 @@
 # Architecture and ownership
 
+## v0.1.17 — extend only the upstream follow-strength activation for on-foot movement
+
+Original pinned Show the Lyrics **2.0.2** bytecode has a single private static `followStrength():double` function on `Lyrics3DRenderer`. It returns 1 for passengers; otherwise it computes `0` for horizontal speeds <=7 blocks/s and `min(1, (horizontalSpeed()-7)/13)` above. Its return is multiplied by `Math.min(1, config.anchorFollow3D)` within the **upstream worldAnchor camera-delta movement** code.
+
+A targeted `@Inject(method="followStrength",at=@At("RETURN"),cancellable=true,remap=false)` in our existing `LyricsRendererMixin` replaces that **numeric return only when** the original client player is **on foot, unscoped, not `isFallFlying()`, not `isPassenger()`**, with `normal.earlyFollowEnabled=true`. It calls the original upstream `horizontalSpeed()` via Mixin `@Shadow` and computes `max(original, t*(2-t))` for `t=(speed-start)/(20-start)` when `start<speed<20` and finite. Default start 4 blocks/s, slider 2–7. It leaves original return unchanged at speeds below start or >=20, invalid inputs and any disabled/excluded player state. It never changes the user's original `anchorFollow3D` slider, original placement/distance/scale, the original camera delta, or lyrics' animation state.
+
+**Elytra preservation is a hard requirement:** the new hook **returns immediately when `player.isFallFlying()`**, so scoped and unscoped gliding retain the exact previous original follow result regardless of speed, and the existing sky/Automatic/Strong/World-fixed subsystem is untouched. No separate follow/re-anchor/render algorithm, no player velocity smoothing or asynchronous state.
+
+The earlier v0.1.3–0.1.4 experimental running-follow controller is *not restored*. Its undesirable re-anchoring/jumping user experience motivates this minimal upstream formula-only extension. CI numerical regressions cover 5.6 blocks/s sprinting, sprint-jumping, unchanged 20+ speeds, monotonicity, toggle and invalid metadata; scoped/flight isolation requires an actual Minecraft acceptance check.
+
+
 ## v0.1.16 — simple one-time automatic flight presentation
 
 The previous **mid-line `ScopedFlightHybrid` world-anchor clamp** was rejected because lyrics visibly slid until they hit an angular viewport boundary. That helper, its tests, its setting slider and the per-frame correction path are removed from active source. No old Hybrid code is called in any mode.

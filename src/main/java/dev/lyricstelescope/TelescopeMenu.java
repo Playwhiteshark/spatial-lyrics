@@ -39,6 +39,16 @@ public final class TelescopeMenu {
                 Class<?> pageType = existing.getClass();
                 if (!"advanced".equals(pageType.getMethod("id").invoke(existing))) continue;
                 List<Object> combined = new ArrayList<>((List<?>) pageType.getMethod("rows").invoke(existing));
+                // This is the ORIGINAL normal-mode anchor-follow engine.
+                // Only its activation speed threshold is widened on foot;
+                // no alternate anchor placement or camera-relative renderer.
+                combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.normal.header"));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) () -> "Earlier original follow while running and sprint-jumping; keeps the original Anchor Follow strength."));
+                addToggle(combined, fieldFactory, toggleConstructor,
+                        "normal.earlyFollowEnabled", "earlyFollow");
+                addSlider(combined, fieldFactory, sliderConstructor,
+                        "normal.followStartSpeed", "followStart", 2.0, 7.0, 0.5);
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
                         (Supplier<String>) () -> "Spyglass only: other rendering experiments are intentionally disabled."));
@@ -115,6 +125,8 @@ public final class TelescopeMenu {
                 ? String.format(Locale.ROOT, "%.2f blocks", val)
                 : label.equals("variety")
                 ? String.format(Locale.ROOT, "%.0f%%", val)
+                : label.equals("followStart")
+                ? String.format(Locale.ROOT, "%.1f blocks/s", val)
                 : String.format(Locale.ROOT, "%.0f blocks", val);
         rows.add(constructor.newInstance("showlyrics_telescope.option." + label, field, min, max, step, formatter));
     }

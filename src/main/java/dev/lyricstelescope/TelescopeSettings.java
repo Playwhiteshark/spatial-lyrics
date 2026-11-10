@@ -22,6 +22,8 @@ public final class TelescopeSettings {
     // Exact v0.1.15 legacy defaults receive a one-time, narrow migration.
     private static final String FLIGHT_MODE_KEY = "spyglass.flightStabilizationMode";
     private static final Map<String, String> DEFAULTS = Map.ofEntries(
+            Map.entry("normal.earlyFollowEnabled", "true"),
+            Map.entry("normal.followStartSpeed", "4.0"),
             Map.entry("spyglass.enabled", "true"),
             Map.entry("spyglass.lockLinePresentation", "true"),
             Map.entry("spyglass.positionVarietyPercent", "70.0"),

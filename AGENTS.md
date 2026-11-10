@@ -1,5 +1,13 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.17 — earlier follow by changing the ORIGINAL calculation only
+
+- The user **rejected the old v0.1.3/0.1.4 running-follow controller** because the lyrics looked as though they were being replaced as the player walked. Do not restore that controller, independent anchor offsets, secondary renderer or movement-based lyric relocation. Only widen the ORIGINAL `Lyrics3DRenderer.followStrength()` return curve through the existing renderer Mixin; let upstream perform 100% of anchor movement.
+- **Absolutely do not affect elytra follow.** The hook must skip `player.isFallFlying()` for *both scoped and unscoped* flight; it also skips passenger and spyglass use, preserves the upstream function at speed >=20 blocks/s, and leaves the separate scoped flight `Automatic`, `Strong`, `World-fixed`, scale safeguards and 384-block sky settings unmodified.
+- For unscoped on-foot walking/running, start following at 4 blocks/s by default (adjustable 2–7), smoothly reach full original follow factor by 20; retain the existing original `anchorFollow3D` master multiplier (user uses 80%) without overriding or storing it. Keep a settings toggle enabled by default so disabling returns exactly to the original 7–20 formula.
+- Verify no re-anchors, screen-locked lyrics, animation resets or camera-rotation-triggered translation; test gentle sprint-jump follow plus elytra regression. All source builds and unit tests must pass before asking for Minecraft acceptance. Predictive placement and normal-mode verticality remain distinct future work.
+
+
 ## v0.1.16 — Automatic selection and longer sky anchors (10 November 2026)
 
 - The user rejected Adaptive Hybrid's *mid-line* angular drift wall: never apply a dynamic viewport clamp to an already created lyric. Replace its active source, unit tests and slider with **AUTO**; choose exactly one already-established concrete rendering mode, **STRONG** or **WORLD_FIXED**, once at the new lyric anchor event. Do not mix policies or switch during the line.
