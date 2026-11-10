@@ -39,22 +39,33 @@ public abstract class LyricsRendererMixin {
     private static boolean spatial$applied;
 
     /**
-     * Lower only the original followStrength() activation threshold while
-     * on foot, without ever touching placeAnchor() or moving text ourselves.
-     * Its existing 80%-configurable anchor-follow motion remains the sole
-     * owner of camera translation, with no change at elytra speeds.
+     * Only for normal unscoped on-foot movement. In particular, never alter
+     * either scoped or unscoped elytra, riding or the original other modes.
      */
-    @Inject(method = "followStrength", at = @At("RETURN"), cancellable = true, remap = false)
-    private static void spatial$widenNormalFollow(CallbackInfoReturnable<Double> result) {
-        if (!TelescopeSettings.booleanValue("normal.earlyFollowEnabled")) return;
+    private static boolean spatial$onFootFollowActive() {
+        if (!TelescopeSettings.booleanValue("normal.earlyFollowEnabled")) return false;
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isScoping() || player.isFallFlying()
-                || player.isPassenger()) return;
-        double originalStrength = result.getReturnValueD();
-        double extended = NormalMovementFollow.widenActivation(
-                horizontalSpeed(), originalStrength,
-                TelescopeSettings.numberValue("normal.followStartSpeed"));
-        if (extended > originalStrength) result.setReturnValue(extended);
+        return player != null && !player.isScoping()
+                && !player.isFallFlying() && !player.isPassenger();
+    }
+
+    /**
+     * Original renderer moves worldAnchor once by the real camera delta:
+     *   min(1, anchorFollow3D) * followStrength().
+     * On foot only, the intensity slider controls 0–100% OF THE ORIGINAL
+     * anchorFollow3D maximum, not an override. Thus a master setting of
+     * 80% caps all on-foot follow at 80% even with intensity set to 100%.
+     * It is NOT a second anchor controller or a text placement replacement.
+     */
+    @Inject(method = "followStrength", at = @At("RETURN"),
+            cancellable = true, remap = false)
+    private static void spatial$onFootFollowStrength(CallbackInfoReturnable<Double> result) {
+        if (!spatial$onFootFollowActive()) return;
+        double strength = NormalMovementFollow.effectiveFollow(
+                horizontalSpeed(),
+                TelescopeSettings.numberValue("normal.followStartSpeed"),
+                TelescopeSettings.numberValue("normal.followIntensityPercent"));
+        result.setReturnValue(strength);
     }
 
     @Inject(method = "placeAnchor", at = @At("TAIL"), remap = false)

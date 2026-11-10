@@ -1,66 +1,82 @@
 package dev.lyricstelescope;
 
 import org.junit.jupiter.api.Test;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Pure numerical acceptance for the original mod's widened follow activation. */
+/** On-foot intensity is a fraction OF original Anchor Follow, not an override. */
 public final class NormalMovementFollowTest {
-    private static double original(double speed) {
-        return Math.max(0.0, Math.min(1.0, (speed - 7.0) / 13.0));
+    private static double strength(double speed, double start, double intensityPercent) {
+        return NormalMovementFollow.effectiveFollow(speed, start, intensityPercent);
     }
 
-    @Test void walkingBelowFourBlocksPerSecondDoesNotShiftLyrics() {
-        for (double speed : new double[]{0, 1, 3.2, 3.99, 4.0}) {
-            assertEquals(original(speed),
-                    NormalMovementFollow.widenActivation(speed, original(speed), 4.0), 0);
+    private static double effective(double speed, double start, double intensityPercent,
+                                    double originalAnchorFollow) {
+        return Math.min(1.0, originalAnchorFollow) * strength(speed, start, intensityPercent);
+    }
+
+    @Test void hundredPercentIntensityMeansHundredPercentOfMasterCeiling() {
+        assertEquals(1.0, strength(5.6, 4, 100), 0.0);
+        assertEquals(0.8, effective(5.6, 4, 100, 0.8), 1e-12);
+        assertEquals(0.4, effective(5.6, 4, 50, 0.8), 1e-12);
+        assertEquals(0.24, effective(5.6, 4, 30, 0.8), 1e-12);
+        assertEquals(0.0, effective(5.6, 4, 0, 0.8), 1e-12);
+        assertEquals(0.35, effective(5.6, 4, 100, 0.35), 1e-12);
+        assertEquals(0.0, effective(5.6, 4, 100, 0.0), 1e-12);
+        assertTrue(effective(5.6, 4, 100, 0.8) <= 0.8);
+    }
+
+    @Test void walkingAlsoReachesTheSameMasterCapWithLowerThreshold() {
+        assertEquals(0.8, effective(4.3, 3.0, 100, 0.8), 0);
+        assertEquals(0.4, effective(4.3, 3.0, 50, 0.8), 0);
+        assertTrue(effective(4.3, 4.0, 100, 0.8) > 0);
+        assertTrue(effective(4.3, 4.0, 100, 0.8) < 0.8);
+    }
+
+    @Test void stationaryAndBelowThresholdRemainWorldAnchored() {
+        for (double speed : new double[]{0, 1, 2.5, 3.99, 4.0}) {
+            assertEquals(0, effective(speed, 4, 100, 0.8), 0);
+            assertEquals(0, effective(speed, 4, 30, 0.8), 0);
         }
     }
 
-    @Test void sprintingAndSprintJumpingGainSomeOfOriginalCameraFollow() {
-        double sprint = NormalMovementFollow.widenActivation(5.6, original(5.6), 4.0);
-        double sprintJump = NormalMovementFollow.widenActivation(7.0, original(7.0), 4.0);
-        assertEquals(0.19, sprint, 1e-12);
-        assertTrue(sprintJump > sprint);
-        assertTrue(sprintJump < 1);
-        // Original 80% Anchor Follow remains a separate multiplier.
-        assertEquals(0.152, sprint * 0.8, 1e-12);
-        assertEquals(0.271875, sprintJump * 0.8, 1e-12);
+    @Test void rampIsSmoothMonotonicAndCannotExceedMaster() {
+        double prev = 0;
+        for (int step = 0; step <= 100; step++) {
+            double speed = 4 + step * 0.01;
+            double value = effective(speed, 4, 100, 0.8);
+            assertTrue(value >= prev - 1e-12, "No sudden drop while accelerating");
+            assertTrue(value >= 0 && value <= 0.8 + 1e-12);
+            prev = value;
+        }
+        assertEquals(0, effective(4, 4, 100, 0.8), 0);
+        assertEquals(0.8, effective(5, 4, 100, 0.8), 0);
+        assertEquals(0.8, effective(20, 4, 100, 0.8), 0);
     }
 
-    @Test void curveIsMonotonicAndMatchesOriginalAtFastFlightSpeed() {
-        double previous = 0;
-        for (int i=0; i<=200; i++) {
-            double speed = i / 10.0;
-            double widened = NormalMovementFollow.widenActivation(speed, original(speed), 4.0);
-            assertTrue(widened + 1e-12 >= original(speed));
-            assertTrue(widened + 1e-12 >= previous, "Should not drop while accelerating");
-            assertTrue(widened >= 0 && widened <= 1);
-            previous = widened;
-        }
-        for (double speed : new double[]{20, 30, 55, 100}) {
-            assertEquals(original(speed),
-                    NormalMovementFollow.widenActivation(speed, original(speed), 4.0), 0,
-                    "Original high-speed elytra strength is untouched");
-        }
+    @Test void intensityBoundsAndInvalidSpeedsFailSafe() {
+        assertEquals(1, strength(5.6, 4, 200), 0);
+        assertEquals(0, strength(5.6, 4, -300), 0);
+        assertEquals(0, strength(Double.NaN, 4, 100), 0);
+        assertEquals(0, strength(5.6, Double.NaN, 100), 0);
+        assertEquals(0, strength(5.6, 4, Double.POSITIVE_INFINITY), 0);
     }
 
-    @Test void activationThresholdCanBeAdjustedWithoutChangingFullStrength() {
-        double fasterStart = NormalMovementFollow.widenActivation(5.6, 0, 5.5);
-        double earlierStart = NormalMovementFollow.widenActivation(5.6, 0, 3.0);
-        assertTrue(earlierStart > fasterStart);
-        for (double threshold : new double[]{2.0, 3.5, 4.0, 5.0, 7.0}) {
-            assertEquals(0,
-                    NormalMovementFollow.widenActivation(threshold, 0, threshold), 0);
-            assertEquals(1,
-                    NormalMovementFollow.widenActivation(20, 1, threshold), 0);
-        }
-    }
-
-    @Test void unusualInputsFailToOriginalUnmodified() {
-        assertEquals(0.3, NormalMovementFollow.widenActivation(Double.NaN, 0.3, 4), 0);
-        assertEquals(0.3, NormalMovementFollow.widenActivation(6, 0.3, Double.NaN), 0);
-        assertEquals(0.3, NormalMovementFollow.widenActivation(6, 0.3, -5), 0);
-        assertEquals(0.3, NormalMovementFollow.widenActivation(6, 0.3, 21), 0);
-        assertEquals(0.3, NormalMovementFollow.widenActivation(6, 0.3, 4 + Double.POSITIVE_INFINITY), 0);
+    @Test void elytraAndOriginalFollowConfigAreNotPatchedByNewIntensity() throws Exception {
+        String source = Files.readString(Path.of(
+                "src/main/java/dev/lyricstelescope/mixin/LyricsRendererMixin.java"));
+        assertTrue(source.contains("player.isFallFlying()"));
+        assertTrue(source.contains("player.isScoping()"));
+        assertTrue(source.contains("player.isPassenger()"));
+        assertTrue(source.contains("normal.earlyFollowEnabled"));
+        assertTrue(source.contains("normal.followIntensityPercent"));
+        assertFalse(source.contains("@Redirect"), "Independent cap override is deferred");
+        assertFalse(source.contains("spatial$effectiveOnFootFollowCap"),
+                "Must not intercept upstream Anchor Follow for this release");
+        assertFalse(source.contains("config.anchorFollow3D ="),
+                "Do not mutate upstream config");
+        assertFalse(source.contains("worldAnchor = worldAnchor.add("),
+                "Do not move world anchor in a second follow system");
     }
 }

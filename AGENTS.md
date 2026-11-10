@@ -1,5 +1,14 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.18 — on-foot follow intensity is a percentage of original master
+
+- User wanted a 0–100% running-follow *intensity* option and subsequently clarified that **100% intensity must mean 100% of the ORIGINAL Anchor Follow maximum**. E.g. if upstream Anchor Follow is 80%, normal on-foot 100% => 80% actual follow; 50% => 40%. Never silently override or edit the upstream original slider. Existing walking/sprinting start-speed control remains, new normal.followIntensityPercent slider defaults 30%.
+- Implement exclusively via the original renderer's `followStrength()` return injection. Its existing `worldAnchor += cameraDelta * min(1,config.anchorFollow3D)*strength` does all movement. No additional anchor controller, lyric respawn, fake world anchor or camera-rotation-follow.
+- **Hard gate:** on-foot only, excluding `isFallFlying()` (BOTH scoped and unscoped elytra), scoping and passenger states. Do not change original high-speed/elytra follow settings, physical lyric size or scoped Automatic/Strong/World-fixed behavior.
+- A temporarily explored `@Redirect` for the two `LyricsConfig.anchorFollow3D` reads in upstream `render` would create an independent on-foot cap (can reach 100% while original master is 80%). The user clarified they do **not** want this as the current default. This option is **DOCUMENTED ONLY** at `docs/DEFERRED-INDEPENDENT-ON-FOOT-FOLLOW.md`; no redirect is active in v0.1.18. Only implement separately and opt-in if explicitly requested later.
+- Source/JUnit regression must cover 0/30/50/100% intensity at 80% master, walking/sprinting activation, toggle-off exact upstream return, exclusion of elytra/scoping/passengers, and no intercepted master setting. Gameplay acceptance is still required after a clean build.
+
+
 ## v0.1.17 — earlier follow by changing the ORIGINAL calculation only
 
 - The user **rejected the old v0.1.3/0.1.4 running-follow controller** because the lyrics looked as though they were being replaced as the player walked. Do not restore that controller, independent anchor offsets, secondary renderer or movement-based lyric relocation. Only widen the ORIGINAL `Lyrics3DRenderer.followStrength()` return curve through the existing renderer Mixin; let upstream perform 100% of anchor movement.

@@ -24,6 +24,7 @@ public final class TelescopeSettings {
     private static final Map<String, String> DEFAULTS = Map.ofEntries(
             Map.entry("normal.earlyFollowEnabled", "true"),
             Map.entry("normal.followStartSpeed", "4.0"),
+            Map.entry("normal.followIntensityPercent", "30.0"),
             Map.entry("spyglass.enabled", "true"),
             Map.entry("spyglass.lockLinePresentation", "true"),
             Map.entry("spyglass.positionVarietyPercent", "70.0"),

@@ -44,11 +44,13 @@ public final class TelescopeMenu {
                 // no alternate anchor placement or camera-relative renderer.
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.normal.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
-                        (Supplier<String>) () -> "Earlier original follow while running and sprint-jumping; keeps the original Anchor Follow strength."));
+                        (Supplier<String>) () -> "0–100% of the original Anchor Follow strength while on foot. Elytra unchanged."));
                 addToggle(combined, fieldFactory, toggleConstructor,
                         "normal.earlyFollowEnabled", "earlyFollow");
                 addSlider(combined, fieldFactory, sliderConstructor,
                         "normal.followStartSpeed", "followStart", 2.0, 7.0, 0.5);
+                addSlider(combined, fieldFactory, sliderConstructor,
+                        "normal.followIntensityPercent", "followIntensity", 0.0, 100.0, 5.0);
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
                         (Supplier<String>) () -> "Spyglass only: other rendering experiments are intentionally disabled."));
@@ -123,7 +125,7 @@ public final class TelescopeMenu {
         Object field = factory.invoke(null, getter, setter);
         DoubleFunction<String> formatter = val -> label.equals("offset")
                 ? String.format(Locale.ROOT, "%.2f blocks", val)
-                : label.equals("variety")
+                : label.equals("variety") || label.equals("followIntensity")
                 ? String.format(Locale.ROOT, "%.0f%%", val)
                 : label.equals("followStart")
                 ? String.format(Locale.ROOT, "%.1f blocks/s", val)

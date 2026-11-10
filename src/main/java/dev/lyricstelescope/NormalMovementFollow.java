@@ -1,32 +1,39 @@
 package dev.lyricstelescope;
 
 /**
- * Only adjusts the activation curve used by the ORIGINAL lyric renderer's
- * followStrength() method. The renderer itself remains responsible for
- * translating its existing worldAnchor by the real camera displacement.
+ * Normal on-foot follow uses the ORIGINAL renderer's worldAnchor camera-delta
+ * translation. This class only decides its effective numeric coefficient.
  *
- * Normal on-foot movement only: scoped, gliding, riding and high-speed
- * following retain upstream behaviour and settings.
+ * On-foot intensity sets 0–100% of the existing original Anchor Follow
+ * master setting. Example: 80% master × 100% running intensity = 80% follow.
+ * The original master setting also remains in full control of elytra.
  */
 public final class NormalMovementFollow {
-    // Original upstream: clamp((horizontalSpeed - 7) / 13, 0, 1).
-    // It reaches full effectiveness at the same 20 blocks/second.
-    private static final double ORIGINAL_FULL_SPEED = 20.0;
+    private static final double ACTIVATION_WIDTH_BLOCKS_PER_SECOND = 1.0;
 
     private NormalMovementFollow() {}
 
-    public static double widenActivation(double speed, double originalStrength,
-                                         double startSpeed) {
-        if (!Double.isFinite(speed) || !Double.isFinite(originalStrength)
-                || !Double.isFinite(startSpeed) || startSpeed < 0
-                || startSpeed >= ORIGINAL_FULL_SPEED || speed <= startSpeed
-                || speed >= ORIGINAL_FULL_SPEED) {
-            return originalStrength;
-        }
-        double fraction = (speed - startSpeed) / (ORIGINAL_FULL_SPEED - startSpeed);
-        // A smooth, monotonic early activation with no jump at the threshold.
-        // At 20 blocks/sec upstream 100% is restored exactly.
-        double earlyStrength = fraction * (2.0 - fraction);
-        return Math.max(originalStrength, earlyStrength);
+    /**
+     * Return the effective share of camera translation for an unscoped on-foot
+     * player. Full requested intensity is reached within 1 block/s above the
+     * configured activation threshold, including ordinary sprinting.
+     *
+     * 100% => activation factor 1 at speed >= start+1; upstream STILL
+     * multiplies by the original master Anchor Follow value. No independent
+     * positioning algorithm is introduced.
+     */
+    public static double effectiveFollow(double speed, double startSpeed,
+                                         double intensityPercent) {
+        if (!Double.isFinite(speed) || !Double.isFinite(startSpeed)
+                || !Double.isFinite(intensityPercent) || startSpeed < 0
+                || speed <= startSpeed) return 0.0;
+
+        double intensity = Math.max(0.0, Math.min(1.0, intensityPercent / 100.0));
+        double t = Math.min(1.0,
+                (speed - startSpeed) / ACTIVATION_WIDTH_BLOCKS_PER_SECOND);
+        // Smoothstep: continuous from 0 to the requested strength and no jump
+        // at either edge. This is a speed activation, NOT an anchor controller.
+        double activation = t * t * (3.0 - 2.0 * t);
+        return activation * intensity;
     }
 }

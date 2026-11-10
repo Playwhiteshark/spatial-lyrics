@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.17** — earlier original on-foot follow with a configurable activation speed, preserving all elytra and spyglass behaviour. In-game acceptance is pending.
+> **Current test candidate (10 November 2026): v0.1.18** — adjustable on-foot follow intensity (0–100% of the original Anchor Follow maximum); elytra and spyglass remain unchanged. In-game acceptance is pending.
+
+## v0.1.18 — adjustable running-follow intensity, respecting the original master
+
+The existing **Earlier follow while running** feature now has a separate **On-foot follow intensity** slider (0–100%, default 30%) on the original Show the Lyrics Advanced page. This controls **the fraction of the ORIGINAL Anchor Follow maximum**, not an independent replacement. With original Anchor Follow at 80%, intensity 100% gives 80% camera-translation following while sprinting, intensity 50% gives 40%, and intensity 0% gives none. The speed activation threshold remains adjustable 2–7 blocks/s (saved default 4) with a gentle, 1-block/s activation ramp; full selected intensity is reached at start+1. At a start of 3, even ordinary walking can attain full configured following. Disable the existing on-foot toggle to return exactly to upstream follow behaviour.
+
+Technically, only the original private `Lyrics3DRenderer.followStrength()` return value is adjusted on foot; the original renderer continues to multiply by `Math.min(1, config.anchorFollow3D)` and update its own `worldAnchor`. No extra anchor repositioning or text replacement occurs. The Mixin **does not intercept or mutate** the original Anchor Follow setting. The new intensity feature explicitly excludes gliding with elytra, scoping and riding, leaving **all elytra follow and spyglass flight presentation identical to v0.1.17**.
+
+The briefly explored alternative of **independent on-foot maximum following** (e.g., 100% on foot while retaining 80% elytra/global master) was **withdrawn at the user's request** and is **documented only** for future optional development: [Deferred independent follow cap](docs/DEFERRED-INDEPENDENT-ON-FOOT-FOLLOW.md). It is not active in this JAR. Normal physical-size/compact-flight and predictive-placement experiments remain separate.
 
 ## v0.1.17 — original renderer follow threshold for on-foot sprinting
 

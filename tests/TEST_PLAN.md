@@ -1,5 +1,21 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.18 — configurable running-follow intensity
+
+**Strict scope:** normal, unscoped, on-foot movement only. The original `Anchor Follow` master remains authoritative; gliding with elytra (scoped or not), riding, and scoping always retain the original v0.1.17 behaviour.
+
+1. In Show the Lyrics → Advanced → Normal movement, enable **Earlier follow while running**, set **On-foot follow intensity = 100%**, and leave **On-foot follow starts at = 4 blocks/s**. Keep the original Anchor Follow at your actual **80%**.
+2. Sprint or sprint-jump with an ordinary LINES lyric visible. The original renderer should translate the existing world anchor by **up to 80%** of your camera movement: that is 100% of your *original master*, not an override. Rotation without camera translation should not move the anchor.
+3. Change intensity to 50%, 30%, and 0%. At steady sprint speeds, expect up to 40%, 24%, and 0% actual follow with your 80% master. No respawn, reanchoring or instantaneous jumps.
+4. Set start speed to 3 blocks/s to reach full selected intensity at normal ~4.3-block/s walking. The original start=4 setting makes full selected intensity available by 5 blocks/s. The 1-block/s activation ramp should be smooth.
+5. Turn the running-follow toggle OFF: the original 7-to-20 blocks/s activation calculation and your 80% master apply unchanged. Restore your preferred settings afterward.
+6. **Mandatory flight regression:** do both ordinary elytra flight and scoped elytra flight, including slow glides, turns and fast descents. Compare with v0.1.17. The new hooks must skip `isFallFlying()`, so the original normal-flight follow and the existing scoped Automatic / Strong / World-fixed behaviours must be identical.
+
+**Deferred independent-cap experiment:** Documented at `docs/DEFERRED-INDEPENDENT-ON-FOOT-FOLLOW.md` only, **not included**. Gameplay acceptance is pending even if Java25 Gradle/JUnit/JAR checks pass.
+
+---
+
+
 # Spatial Lyrics v0.1.17 — widened original follow threshold, on foot only
 
 **What changed:** Only the original renderer's follow-strength numeric return while on foot, not scoping, not gliding, and not a passenger. No new text-placement system or per-frame extra anchor shift. **Elytra remains untouched.**

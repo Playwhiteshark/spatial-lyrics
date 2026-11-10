@@ -1,5 +1,16 @@
 # Architecture and ownership
 
+## v0.1.18 — proportional on-foot intensity with upstream cap retained
+
+Original Show the Lyrics 2.0.2 `Lyrics3DRenderer.render` translates the existing `worldAnchor` by `cameraDelta * min(1, config.anchorFollow3D) * followStrength()`. In v0.1.18, only the existing `@Inject(method="followStrength", at=@At("RETURN"), cancellable=true)` Mixin changes the numeric `followStrength()` return in normal, unscoped, on-foot state.
+
+`NormalMovementFollow.effectiveFollow(speed, startSpeed, intensityPercent)` returns a speed activation `smoothstep(clamp((speed-start)/1blockPerSecond,0,1)) * clamp(intensityPercent/100,0,1)`. The original code then applies its **unchanged** `config.anchorFollow3D` multiplier. Thus with original master 80% and on-foot intensity 100% the actual follow is at most 80%, not 100%. The 1-block/s smooth activation allows 100% of the selected maximum at sprint speeds; adjusting start to 3 allows full selected maximum at ordinary walking speeds. A saved disabled toggle falls through to the untouched original return. No alternate controller, original-config mutation, rendering or anchor placement change is present.
+
+**Elytra isolation:** the predicate rejects `player.isFallFlying()` before any change, independent of its movement speed, and also rejects scoped and passenger states. The only live Mixin is the follow-return injection; **no `@Redirect` on `LyricsConfig.anchorFollow3D` is included**.
+
+The briefly prototyped but **not shipped** independent on-foot-cap override would intercept both original field reads in `render` to allow an optional separate master. That exact technique, the temporary branch commit, and safety conditions are preserved only in [deferred implementation notes](DEFERRED-INDEPENDENT-ON-FOOT-FOLLOW.md). It requires new explicit user approval and must never affect elytra or spyglass.
+
+
 ## v0.1.17 — extend only the upstream follow-strength activation for on-foot movement
 
 Original pinned Show the Lyrics **2.0.2** bytecode has a single private static `followStrength():double` function on `Lyrics3DRenderer`. It returns 1 for passengers; otherwise it computes `0` for horizontal speeds <=7 blocks/s and `min(1, (horizontalSpeed()-7)/13)` above. Its return is multiplied by `Math.min(1, config.anchorFollow3D)` within the **upstream worldAnchor camera-delta movement** code.
