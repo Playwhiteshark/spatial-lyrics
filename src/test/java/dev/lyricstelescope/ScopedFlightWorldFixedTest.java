@@ -29,10 +29,12 @@ public final class ScopedFlightWorldFixedTest {
         assertTrue(ScopedFlightMode.WORLD_FIXED.rendersAtRealWorldAnchor(),
                 "Physical baseline must bypass the camera-relative proxy entirely");
         assertFalse(ScopedFlightMode.STRONG.rendersAtRealWorldAnchor());
-        assertFalse(ScopedFlightMode.HYBRID.rendersAtRealWorldAnchor());
+        assertFalse(ScopedFlightMode.AUTO.rendersAtRealWorldAnchor(),
+                "AUTO is a preference; its concrete mode is chosen at creation");
         assertFalse(ScopedFlightMode.WORLD_FIXED.stabilizesApproachSize());
         assertTrue(ScopedFlightMode.STRONG.stabilizesApproachSize());
-        assertTrue(ScopedFlightMode.HYBRID.stabilizesApproachSize());
+        assertTrue(ScopedFlightMode.AUTO.stabilizesApproachSize(),
+                "AUTO is resolved once, before using a concrete render policy");
         for (double d : new double[]{384, 256, 192, 96, 64, 24, 6}) {
             assertEquals(1, ElytraScaleGuard.approachFactor(
                     ScopedFlightMode.WORLD_FIXED.stabilizesApproachSize(), d, REFERENCE),
@@ -53,9 +55,8 @@ public final class ScopedFlightWorldFixedTest {
         }
     }
 
-    @Test void strongAndHybridKeepTheirAcceptedApproachSizeSafety() {
-        for (ScopedFlightMode mode : new ScopedFlightMode[]{
-                ScopedFlightMode.STRONG, ScopedFlightMode.HYBRID}) {
+    @Test void strongKeepsAcceptedApproachSizeSafety() {
+        for (ScopedFlightMode mode : new ScopedFlightMode[]{ScopedFlightMode.STRONG}) {
             for (double d : new double[]{192, 96, 64, 24, 6}) {
                 assertEquals(projectedAngularSize(mode, REFERENCE, 102),
                         projectedAngularSize(mode, d, 102), 1e-12,

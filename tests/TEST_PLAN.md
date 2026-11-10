@@ -1,5 +1,22 @@
 # Spatial Lyrics v0.1.12 — scoped elytra approach-size only
 
+# Spatial Lyrics v0.1.16 — one-time Automatic mode + 384-block sky anchor
+
+**Installation:** Minecraft 26.3, original Show the Lyrics 2.0.2 + exactly one Spatial Lyrics v0.1.16 JAR. Back up v0.1.15 in `mods/unused`. In Show the Lyrics → Advanced → SPYGLASS — ELYTRA FLIGHT select **Flight stabilization: Automatic (choose once)**. The old **Hybrid allowed angular drift** slider has been removed. **Strong follow** and **World-fixed** are still selectable for direct comparison. The chosen menu mode applies to the next new lyric.
+
+**Sky distance:** Existing **Sky anchor distance** now defaults to 384 blocks, remains adjustable 32–512. On first run, the old saved default 192 upgrades to 384 automatically; custom values other than 192 remain as saved. The **Apparent text size/distance** remains separate; don't change your existing 102 setting.
+
+1. Start the existing in-world Test Lab at a comfortable 2–4 seconds per line. With elytra + spyglass, aim across open sky or at distant terrain and glide. A line sufficiently far away with modest sideways motion should be World-fixed: **natural parallax and natural approach/recede size** throughout that line, with no sudden stopping at the edge.
+2. Glide over close ground, aim downward with the spyglass, and generate another line. A close raycast anchor plus fast motion should choose **Strong follow**: much less parallax and no mid-lyric change of style.
+3. Compare **manually** with World-fixed and Strong follow in otherwise similar positions. The Automatic line should behave consistently like one of them for its entire lifetime; it should never transition at a viewport border, gradually turn into another policy, or chase camera rotation.
+4. At a stationary camera position, rotate the view: the lyrics must move naturally relative to your view in *both* chosen modes. Translation is the only input to Strong's follow motion. Switching settings mid-line must not teleport an existing lyric.
+5. Look at completely open sky with World-fixed selected at 384, then 512 blocks. If a distant lyric disappears or becomes clipped by far-plane/render-distance limits or shaders, report that separately; adjust the existing sky slider down without changing text size. The distant anchor setting won't override closer raycast hits.
+
+**Decision inputs** are deliberately simple and instantaneous: anchor distance and 3D player velocity; no predictive history, terrain scan or lyric-delay mechanism. The selector resolves `AUTO` to one concrete mode once at creation. No change to original unscoped horizontal-only vertical gaze (deferred #23), original SCATTER/LINES engine, original shader pipeline or lyrics/test lab. Build tests verify selection, migration and existing size math, but in-game acceptance remains required.
+
+---
+
+
 # Spatial Lyrics v0.1.15 — physical World-fixed comparison (10 November 2026)
 
 **Only one mode is changed.** Select **World-fixed** in Show the Lyrics → Advanced → SPYGLASS — ELYTRA FLIGHT, and generate a *new* lyric (mode selection is latched per line). Unlike v0.1.14, this mode now renders at the true world anchor and fixed world-space scale **once a scoped lyric has been marked as elytra-gliding**; on-foot scoped behaviour remains unchanged. The camera-relative proxy is bypassed; the v0.1.12 size guard is intentionally disabled **only** for World-fixed.

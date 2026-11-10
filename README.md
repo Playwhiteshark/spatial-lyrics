@@ -2,7 +2,22 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.15** — physically world-fixed comparison: original anchor XYZ and physical glyph scale stay constant as the player moves, without the 64-block camera-relative render proxy or approach-size guard. Hybrid and Strong retain v0.1.14 behaviour. In-game acceptance is pending.
+> **Current test candidate (10 November 2026): v0.1.16** — Automatic chooses true World-fixed or Strong follow once per scoped elytra lyric, with a 384-block default sky distance and the old mid-line Hybrid removed. In-game acceptance is pending.
+
+## v0.1.16 — automatic per-lyric flight presentation + longer sky anchors
+
+**Adaptive Hybrid has been removed.** The prior controller waited for a placed lyric to drift toward a 1° boundary and then slid its anchor along an invisible viewport wall. The new **Automatic (choose once)** setting instead selects exactly one of the two existing *complete* modes **when a new scoped lyric is created**, never altering that decision during the line:
+
+- **World-fixed:** Real XYZ world anchor and constant world-space text size, with natural parallax and natural size growth/shrink as the player approaches/recedes (v0.1.15).
+- **Strong follow:** Existing v0.1.13 translation-only compensation and stable-size proxy; no camera-rotation following.
+
+The new `ScopedFlightAutoSelector` examines only the new lyric's *actual* sky/surface-raycast anchor and the player's instantaneous **3D velocity** (including flying vertically). This is a deliberately small current-motion heuristic, **not** a gaze predictor or a line-duration look-ahead: near anchors (under 24 blocks), high transverse angular speed (over 4°/s) or rapid approach (over 35% of distance per second) choose Strong; otherwise choose World-fixed. If motion data is unavailable, Automatic conservatively chooses Strong. The result is latched with the lyric. `ScopedFlightAutoSelector` is a self-contained policy seam for the future predictive-placement system, which can replace the decision logic without changing either rendering mode.
+
+**Sky anchor distance** is now **384 blocks** by default (previously 192), adjustable using the *existing* Show the Lyrics Advanced slider over 32–512 blocks. A one-time migration upgrades a saved old-default value of exactly 192 to 384; values already customized to other distances are preserved, as are all appearance settings (including the user's independently configurable `spyglass.apparentDistanceBlocks=102`). If a raycast hits closer terrain, the anchor remains at that real hit; this is not a force-placement-through-walls rule. An explicit later selection of 192 remains respected. The old Hybrid drift slider is removed from the menu; any obsolete saved property is ignored.
+
+**Runtime caveat:** Actual world-fixed text at 384+ blocks may be affected by the game's rendering distance, depth clipping or shader pipeline. Compare a sky/no-hit direction with a downward near-surface direction, and compare Automatic against the two manual modes. The renderer, upstream `LINES`, position variety, Test Lab, font, animations, music and deferred unscoped verticality issue [#23](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/23) are unchanged.
+
+See [targeted v0.1.16 gameplay plan](tests/TEST_PLAN.md). Source tests and CI are not a substitute for Minecraft acceptance.
 
 ## v0.1.15 — genuine physical World-fixed comparison
 

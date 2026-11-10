@@ -17,9 +17,9 @@ import java.util.Properties;
 public final class TelescopeSettings {
     private static final Path CONFIG = Path.of(System.getProperty("user.dir", "."),
             "config", "showlyrics-telescope.properties");
-    // HYBRID is the opt-in new-version trial default; Strong remains a
-    // selectable exact v0.1.13 comparison mode. Existing user settings are
-    // never rewritten simply because the add-on has been upgraded.
+    // AUTO makes a one-time selection when each scoped flying lyric begins.
+    // Manual Strong and World-fixed retain the two tested presentation modes.
+    // Exact v0.1.15 legacy defaults receive a one-time, narrow migration.
     private static final String FLIGHT_MODE_KEY = "spyglass.flightStabilizationMode";
     private static final Map<String, String> DEFAULTS = Map.ofEntries(
             Map.entry("spyglass.enabled", "true"),
@@ -28,12 +28,11 @@ public final class TelescopeSettings {
             Map.entry("spyglass.forceLineLayout", "false"),
             Map.entry("caves.enabled", "false"),
             Map.entry("mobs.depthOcclusionEnabled", "false"),
-            Map.entry("spyglass.skyAnchorDistanceBlocks", "192.0"),
+            Map.entry("spyglass.skyAnchorDistanceBlocks", "384.0"),
             Map.entry("spyglass.proxyRenderDistanceBlocks", "64.0"),
             Map.entry("spyglass.apparentDistanceBlocks", "45.0"),
             Map.entry("spyglass.surfaceOffsetBlocks", "0.35"),
-            Map.entry(FLIGHT_MODE_KEY, "HYBRID"),
-            Map.entry("spyglass.hybridAngularDriftDegrees", "1.0")
+            Map.entry(FLIGHT_MODE_KEY, "AUTO")
     );
     private static final Properties values = new Properties();
     private static boolean loaded;
@@ -53,10 +52,12 @@ public final class TelescopeSettings {
             if (stamp != -1) {
                 try (InputStream input = Files.newInputStream(CONFIG)) { fresh.load(input); }
             }
+            boolean upgraded = FlightSettingsMigration.upgrade(fresh);
             values.clear();
             values.putAll(fresh);
             loaded = true;
             lastStamp = stamp;
+            if (upgraded) save();
         } catch (IOException | RuntimeException failure) {
             System.err.println("[Show Lyrics Telescope] Cannot load settings: " + failure);
         }
@@ -105,12 +106,15 @@ public final class TelescopeSettings {
         if (!DEFAULTS.containsKey(key) || value == null || !Double.isFinite(value)) return;
         load();
         values.setProperty(key, Double.toString(value));
+        if (FlightSettingsMigration.SKY_KEY.equals(key))
+            values.setProperty(FlightSettingsMigration.SKY_UPGRADE_MARKER, "true");
         save();
     }
 
     public static synchronized void reset() {
         load();
         DEFAULTS.forEach(values::setProperty);
+        values.setProperty(FlightSettingsMigration.SKY_UPGRADE_MARKER, "true");
         save();
     }
 

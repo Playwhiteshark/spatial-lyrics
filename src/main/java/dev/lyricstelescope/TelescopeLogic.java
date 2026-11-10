@@ -21,8 +21,6 @@ public final class TelescopeLogic {
     private static Vec3 creationCamera;
     private static Vec3 previousRenderCamera;
     private static Vec3 previousOriginalAnchor;
-    private static Vec3 creationRelative;
-    private static Quaternionf creationOrientation;
     private static ScopedFlightMode flightModeForLine;
     private static Object previousLevel;
     private static boolean previousScoping;
@@ -38,8 +36,6 @@ public final class TelescopeLogic {
         creationCamera = null;
         previousRenderCamera = null;
         previousOriginalAnchor = null;
-        creationRelative = null;
-        creationOrientation = null;
         flightModeForLine = null;
         flightScaleLimitedLine = false;
     }
@@ -65,8 +61,6 @@ public final class TelescopeLogic {
             creationCamera = null;
             previousRenderCamera = null;
             previousOriginalAnchor = null;
-            creationRelative = null;
-            creationOrientation = null;
             flightModeForLine = null;
             flightScaleLimitedLine = false;
             return null;
@@ -78,15 +72,13 @@ public final class TelescopeLogic {
             previousLevel = level;
             previousRenderCamera = null;
             previousOriginalAnchor = null;
-            creationRelative = null;
-            creationOrientation = null;
             flightModeForLine = null;
             flightScaleLimitedLine = false;
         }
 
         if (!previousScoping || currentLyricAnchor == null || generatedFor != lineGeneration) {
             Vec3 direction = look(orientation);
-            double skyDistance = positive(TelescopeSettings.numberValue("spyglass.skyAnchorDistanceBlocks"), 192);
+            double skyDistance = positive(TelescopeSettings.numberValue("spyglass.skyAnchorDistanceBlocks"), 384);
             Vec3 distant = camera.add(direction.scale(skyDistance));
             Vec3 hit = raycast(camera, distant, player, level);
             double hitDistance = hit == null ? Double.POSITIVE_INFINITY : hit.subtract(camera).length();
@@ -95,11 +87,16 @@ public final class TelescopeLogic {
                     ? hit.subtract(direction.scale(surfaceOffset)) : distant;
             generatedFor = lineGeneration;
             creationCamera = camera;
-            creationRelative = currentLyricAnchor.subtract(camera);
-            creationOrientation = new Quaternionf(orientation);
-            // A menu change should not teleport the current line. Apply on
-            // the next generated lyric, leaving its anchor stable meanwhile.
-            flightModeForLine = TelescopeSettings.flightStabilizationMode();
+            // Resolve Automatic exactly ONCE while creating this world
+            // anchor. This uses the current three-axis velocity and the
+            // just-raycast anchor distance, with no future frame prediction.
+            // Future predictive placement may replace the selector alone.
+            Vec3 velocity = currentPlayerVelocity(player);
+            Vec3 relativeAtCreation = currentLyricAnchor.subtract(camera);
+            flightModeForLine = ScopedFlightAutoSelector.choose(
+                    TelescopeSettings.flightStabilizationMode(),
+                    relativeAtCreation.x, relativeAtCreation.y, relativeAtCreation.z,
+                    velocity.x, velocity.y, velocity.z);
             previousRenderCamera = null;
             previousOriginalAnchor = null;
         }
@@ -110,28 +107,21 @@ public final class TelescopeLogic {
         flightScaleLimitedLine = ElytraScaleGuard.activeForLine(
                 flightScaleLimitedLine, glidingNow);
 
-        // Translation policies only. Strong is the exact v0.1.13 behaviour;
-        // World-fixed never moves the selected world anchor. Hybrid keeps
-        // the anchor fixed while translation-induced angular drift is safe.
-        // The Hybrid reference orientation is frozen at *line creation*.
-        if (previousRenderCamera != null && previousOriginalAnchor != null) {
+        // Once selected, this lyric follows ONE complete policy for life.
+        // Strong uses exactly the v0.1.13 translation correction. World-fixed
+        // never changes the anchor. No mid-line drift clamp or policy switch.
+        if (flightModeForLine == ScopedFlightMode.STRONG
+                && previousRenderCamera != null && previousOriginalAnchor != null) {
             Vec3 cameraStep = camera.subtract(previousRenderCamera);
             Vec3 originalStep = originalAnchor.subtract(previousOriginalAnchor);
             if (ScopedFlightTranslation.safeToFollow(
                     glidingNow, cameraStep.length(), originalStep.length())
                     && cameraStep.lengthSqr() > 1e-12) {
-                ScopedFlightMode mode = flightModeForLine == null
-                        ? ScopedFlightMode.HYBRID : flightModeForLine;
-                if (mode == ScopedFlightMode.STRONG) {
-                    Vec3 motion = new Vec3(
-                            ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
-                            ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
-                            ScopedFlightTranslation.axisShift(cameraStep.z, originalStep.z));
-                    shiftAnchorAndReference(motion);
-                } else if (mode == ScopedFlightMode.HYBRID) {
-                    applyTranslationOnlyHybrid(camera);
-                }
-                // WORLD_FIXED deliberately does nothing.
+                Vec3 motion = new Vec3(
+                        ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
+                        ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
+                        ScopedFlightTranslation.axisShift(cameraStep.z, originalStep.z));
+                shiftAnchorAndReference(motion);
             }
         }
         previousRenderCamera = camera;
@@ -151,7 +141,7 @@ public final class TelescopeLogic {
                 originalScale, flightScaleLimitedLine,
                 originalConfiguredDistance, originalPlacedDistance);
         ScopedFlightMode mode = flightModeForLine == null
-                ? ScopedFlightMode.HYBRID : flightModeForLine;
+                ? ScopedFlightMode.STRONG : flightModeForLine;
 
         if (flightScaleLimitedLine && mode.rendersAtRealWorldAnchor()) {
             // Actual world geometry, no camera-relative proxy and no approach
@@ -164,7 +154,7 @@ public final class TelescopeLogic {
                             flightAwareOriginalScale, referenceDistance, apparent));
         }
 
-        // Strong and Hybrid keep the established 64-block rendering proxy
+        // Strong keeps the established configurable rendering proxy
         // and v0.1.12 size safeguard, unaffected by the comparison change.
         double proxyLimit = positive(TelescopeSettings.numberValue("spyglass.proxyRenderDistanceBlocks"), 64);
         double visibleDistance = Math.min(distanceNow, proxyLimit);
@@ -178,36 +168,43 @@ public final class TelescopeLogic {
         return new SpyglassResult(proxy, adjustedScale);
     }
 
-    /**
-     * Compute projected drift using the orientation held at lyric creation,
-     * NOT the camera's current orientation. Therefore a camera rotation with
-     * zero translation cannot shift the world anchor.
-     */
-    private static void applyTranslationOnlyHybrid(Vec3 camera) {
-        if (creationRelative == null || creationOrientation == null) return;
-
-        Quaternionf inverse = new Quaternionf(creationOrientation).conjugate();
-        Vector3f initial = inverse.transform(new Vector3f(
-                (float) creationRelative.x, (float) creationRelative.y, (float) creationRelative.z));
-        Vec3 relative = currentLyricAnchor.subtract(camera);
-        Vector3f current = inverse.transform(new Vector3f(
-                (float) relative.x, (float) relative.y, (float) relative.z));
-
-        ScopedFlightHybrid.Correction correction = ScopedFlightHybrid.correction(
-                initial.x(), initial.y(), -initial.z(),
-                current.x(), current.y(), -current.z(),
-                positive(TelescopeSettings.numberValue("spyglass.hybridAngularDriftDegrees"), 1.0));
-        if (correction.unchanged()) return;
-
-        Vector3f moved = new Quaternionf(creationOrientation).transform(new Vector3f(
-                (float) correction.right(), (float) correction.up(), (float) -correction.forward()));
-        shiftAnchorAndReference(new Vec3(moved.x(), moved.y(), moved.z()));
-    }
-
     /** Keep the size reference distance unchanged when moving the anchor. */
     private static void shiftAnchorAndReference(Vec3 movement) {
         currentLyricAnchor = currentLyricAnchor.add(movement);
         if (creationCamera != null) creationCamera = creationCamera.add(movement);
+    }
+
+    /**
+     * One-shot client velocity in blocks/second. Minecraft's velocity is
+     * blocks/tick; prefer the existing public Entity API. Fall back to the
+     * original renderer's measured tick displacement when necessary.
+     * Unknown velocity fails toward Strong, never a misleading fixed choice.
+     */
+    private static Vec3 currentPlayerVelocity(Object player) {
+        Vec3 unknown = new Vec3(Double.NaN, Double.NaN, Double.NaN);
+        if (player == null) return unknown;
+        try {
+            Object result = player.getClass().getMethod("getDeltaMovement").invoke(player);
+            if (result instanceof Vec3 motion
+                    && Double.isFinite(motion.x)
+                    && Double.isFinite(motion.y)
+                    && Double.isFinite(motion.z)) {
+                return motion.scale(20.0);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // Try the same tick-displacement data as the original renderer.
+        }
+        try {
+            double x = ((Number) player.getClass().getMethod("getX").invoke(player)).doubleValue();
+            double y = ((Number) player.getClass().getMethod("getY").invoke(player)).doubleValue();
+            double z = ((Number) player.getClass().getMethod("getZ").invoke(player)).doubleValue();
+            double xo = ((Number) player.getClass().getField("xo").get(player)).doubleValue();
+            double yo = ((Number) player.getClass().getField("yo").get(player)).doubleValue();
+            double zo = ((Number) player.getClass().getField("zo").get(player)).doubleValue();
+            return new Vec3(20.0 * (x - xo), 20.0 * (y - yo), 20.0 * (z - zo));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return unknown;
+        }
     }
 
     private static double positive(double number, double fallback) {

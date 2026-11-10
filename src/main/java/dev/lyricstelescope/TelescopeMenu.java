@@ -51,7 +51,7 @@ public final class TelescopeMenu {
                 addSlider(combined, fieldFactory, sliderConstructor, "spyglass.surfaceOffsetBlocks", "offset", 0.08, 1.2, 0.04);
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.flight.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
-                        (Supplier<String>) () -> "Only while elytra-gliding with a spyglass. Mode changes apply to the next lyric."));
+                        (Supplier<String>) () -> "Automatic chooses World-fixed or Strong follow once per flying lyric."));
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.option.flightMode",
@@ -59,8 +59,6 @@ public final class TelescopeMenu {
                         (Supplier<String>) TelescopeSettings::flightStabilizationLabel,
                         (BooleanSupplier) () -> true,
                         (Runnable) TelescopeSettings::cycleFlightStabilizationMode));
-                addSlider(combined, fieldFactory, sliderConstructor,
-                        "spyglass.hybridAngularDriftDegrees", "drift", 0.25, 3.0, 0.25);
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.reset",
@@ -117,8 +115,6 @@ public final class TelescopeMenu {
                 ? String.format(Locale.ROOT, "%.2f blocks", val)
                 : label.equals("variety")
                 ? String.format(Locale.ROOT, "%.0f%%", val)
-                : label.equals("drift")
-                ? String.format(Locale.ROOT, "%.2f°", val)
                 : String.format(Locale.ROOT, "%.0f blocks", val);
         rows.add(constructor.newInstance("showlyrics_telescope.option." + label, field, min, max, step, formatter));
     }

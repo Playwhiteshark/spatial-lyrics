@@ -1,12 +1,12 @@
 package dev.lyricstelescope;
 
 /**
- * Per-line scoped elytra translation policy.
- * World-fixed uses physical world geometry and natural perspective while
- * actively scoped/gliding; Strong and Hybrid retain proxy size stabilization.
+ * A per-lyric scoped elytra presentation choice. AUTO resolves once, at
+ * anchor creation, to one of the two EXISTING complete presentation modes;
+ * it never blends them or applies a correction when a lyric drifts.
  */
 public enum ScopedFlightMode {
-    HYBRID("Adaptive hybrid"),
+    AUTO("Automatic (choose once)"),
     STRONG("Strong follow (v0.1.13)"),
     WORLD_FIXED("World-fixed");
 
@@ -20,34 +20,34 @@ public enum ScopedFlightMode {
         return label;
     }
 
-    /**
-     * Only the truly world-fixed comparison uses natural perspective:
-     * physical text size stays fixed, so angular size varies as 1/distance.
-     * Keep the established approach-size safeguard for Strong and Hybrid.
-     */
+    /** World-fixed retains real-world distance perspective. */
     public boolean stabilizesApproachSize() {
         return this != WORLD_FIXED;
     }
 
-    /** Only this mode bypasses the camera-relative 64-block rendering proxy. */
+    /** World-fixed draws at the real XYZ position, not the 64-block proxy. */
     public boolean rendersAtRealWorldAnchor() {
         return this == WORLD_FIXED;
     }
 
     public ScopedFlightMode next() {
         return switch (this) {
-            case HYBRID -> STRONG;
+            case AUTO -> STRONG;
             case STRONG -> WORLD_FIXED;
-            case WORLD_FIXED -> HYBRID;
+            case WORLD_FIXED -> AUTO;
         };
     }
 
     public static ScopedFlightMode fromProperty(String value) {
         if (value != null) {
+            String name = value.trim();
+            // Read existing v0.1.14-v0.1.15 settings without failing or
+            // continuing the discarded mid-lyric Hybrid controller.
+            if ("HYBRID".equalsIgnoreCase(name)) return AUTO;
             for (ScopedFlightMode mode : values()) {
-                if (mode.name().equalsIgnoreCase(value.trim())) return mode;
+                if (mode.name().equalsIgnoreCase(name)) return mode;
             }
         }
-        return HYBRID;
+        return AUTO;
     }
 }

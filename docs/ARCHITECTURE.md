@@ -1,5 +1,16 @@
 # Architecture and ownership
 
+## v0.1.16 — simple one-time automatic flight presentation
+
+The previous **mid-line `ScopedFlightHybrid` world-anchor clamp** was rejected because lyrics visibly slid until they hit an angular viewport boundary. That helper, its tests, its setting slider and the per-frame correction path are removed from active source. No old Hybrid code is called in any mode.
+
+At the existing `TelescopeLogic.spyglass()` **new-anchor event**, perform the original sky/surface raycast just once, then call the new pure `ScopedFlightAutoSelector.choose(preference, anchorRelativeXYZ, velocityXYZ)`. Its velocity is current Minecraft client entity displacement in blocks/tick multiplied by 20 (three axes), with a fallback to the original renderer's position-minus-previous-tick fields. No time-series sampling or future lyric timing is involved. When the menu preference is AUTO, choose exactly one **STRONG** or **WORLD_FIXED** result; manual preferences return unchanged. Fail safely to Strong when velocity is unavailable. Store the concrete result in the pre-existing `flightModeForLine` field, and **never recompute** for that lyric. Strong retains v0.1.13 camera-translation-only follow and the proxy/approach guard; World-fixed retains v0.1.15 actual world geometry, constant world-size natural perspective and no follow. Changing gaze yaw/pitch is not an input to either translation controller. No mixed mode, drift clamp, viewport edge or interpolation between policies.
+
+The selector is an independent **replaceable policy seam**: a future predictive placement service may supply a richer choice once at creation, without modifying the two established renderers or the upstream original LINES/SCATTER renderer. At present its lightweight rules are near anchors (<24 blocks), transverse angular motion (>4°/second), and closing movement (>0.35 of current distance per second) -> Strong, otherwise World-fixed; low/no velocity -> World-fixed, invalid geometry -> Strong.
+
+Sky fallback world-anchor distance changed from 192 to **384 blocks** as the new default, using the existing `spyglass.skyAnchorDistanceBlocks` slider (32–512), not another setting. Existing persisted old-default exactly 192 is migrated once to 384; other non-default user values remain untouched. A migration marker makes later manual choices of 192 stable; obsolete `HYBRID` preference migrates to AUTO, obsolete drift slider property is ignored. User's independently configured 102-block apparent distance and 64-block rendering proxy remain intact. Surface raycast hits still win over the sky fallback. Physically far World-fixed geometry may be culled/clipped differently from proxy-rendered Strong; runtime acceptance required.
+
+
 ## v0.1.15 — true-world geometry for World-fixed only
 
 Previous World-fixed prevented translation in `TelescopeLogic.currentLyricAnchor`, but still drew through the camera-relative rendering proxy (`min(distanceNow,proxyLimit)`) and retained `ElytraScaleGuard.approachFactor`. Consequently its size was artificially flat when approaching, even though anchor XYZ was stationary.

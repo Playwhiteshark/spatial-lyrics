@@ -1,5 +1,13 @@
 # Spatial Lyrics — repository development rules
 
+## v0.1.16 — Automatic selection and longer sky anchors (10 November 2026)
+
+- The user rejected Adaptive Hybrid's *mid-line* angular drift wall: never apply a dynamic viewport clamp to an already created lyric. Replace its active source, unit tests and slider with **AUTO**; choose exactly one already-established concrete rendering mode, **STRONG** or **WORLD_FIXED**, once at the new lyric anchor event. Do not mix policies or switch during the line.
+- Use instantaneous 3D player velocity (including vertical gliding) and the actual new sky/surface raycast distance as cheap one-time inputs. New `ScopedFlightAutoSelector` is the isolated seam for future predictive placement (#2); do **not** build a full gaze predictor, sampling buffer, trajectory engine or new renderer now. Preserve complete manual Strong (v0.1.13) and truly physical World-fixed (v0.1.15) behaviour. Camera rotation alone must not move world anchor.
+- New sky anchor default = 384 blocks, existing Advanced slider still 32–512. On first load migrate an exact saved old default 192 to 384, but preserve every other custom distance and later explicit choices of 192. Migrate legacy `HYBRID` selection to `AUTO` without changing unrelated saved settings; obsolete Hybrid drift property is ignored. Keep `spyglass.apparentDistanceBlocks` completely independent and configurable (user value 102).
+- Keep original Show the Lyrics renderer, LINES/SCATTER, variety, shaders, current Test Lab and all normal/unscoped behaviour unchanged. Normal viewing verticality (#23) remains deferred. Add focused JUnit for mode selector and migration, full Java25/Fabric source and JAR checks, then focused in-game elytra scope tests for close ground versus far sky. Next major feature on the backlog is separately scoped **predictive lyric placement** (#2).
+
+
 ## v0.1.15 — genuine World-fixed comparison (10 November 2026)
 
 - User confirmed existing v0.1.14 World-fixed is not a fair physical comparison because it still uses the 64-block camera-relative proxy and flight approach-size guard. **WORLD_FIXED alone, during scoped elytra flight**, now renders at the true XYZ anchor (compensating the original renderer's +0.5 Y), with a constant physical glyph scale computed from creation distance and configurable apparent-distance setting. Disable the v0.1.12 approach guard and proxy shrink only in World-fixed, so approaching makes it grow and receding makes it shrink naturally. Keep speed-lead font-size normalization to avoid unrelated initial inflation. The existing user `facePlayer3D` setting remains untouched.
