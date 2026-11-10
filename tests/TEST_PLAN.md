@@ -1,3 +1,14 @@
+# v0.1.11 — revert v0.1.10 preview/scatter experiment
+
+**No new feature acceptance required.** User explicitly withdrew the request for full-disk scattering and a separate generator-only preview; retain the old experiment in Git history. The active code restores the existing v0.1.9 Spyglass Mode positioning, menu, line gate and tests verbatim. The original Show the Lyrics normal placement system, existing in-world Test Lab, source build, renderer and transition lock are unchanged.
+
+- Source verification: compare restored files with commit `eb6b575689e5cb11906d5a2b2ac34e2cd275ef53`; the distribution preview class should not be in the build.
+- Build with clean Gradle/Fabric/Java25 CI and verify mod ID/version `0.1.11`.
+- If the user installs the candidate, no lengthy lyric testing: simply check that the **Distribution preview button is absent** and the original in-world Test Lab remains accessible.
+- Do not retest unrelated world anchoring, songs, transitions, normal lyric placement, elytra or shader details. Leave positioning as-is pending later prediction development.
+
+---
+
 # Spatial Lyrics v0.1.10 — diagnose generator vs actual rendering
 
 **Only the two user-requested changes are under test:** a read-only generator distribution screen and a wider nonrectangular real placement pattern. v0.1.9's 8 fixed positions were insufficient. Use existing user settings (`LINES`, variety currently 70%, sky 192/proxy 64/apparent 102, Typewriter).

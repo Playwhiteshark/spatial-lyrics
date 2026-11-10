@@ -11,24 +11,25 @@
 - Reconstructed \`TelescopeLogic.java\` contains ONLY currently enabled v0.1.7 world-space anchor/proxy logic. \`LyricsRendererMixin.java\` contains ONLY three active \`placeAnchor\`/ \`pushAnchor\` hooks. Discarded cave-rescue, forced LINES and depth override experiments are absent from the new Mixin.
 - Keep \`main\` canonical, PRs small, and do not add compiled JARs or ZIPs to Git. GitHub Actions artifacts may be retained temporarily to test source-build candidates; publish a release only after full build and gameplay acceptance.
 
-## v0.1.10 user-requested diagnostic and generator correction
+## Current v0.1.11 rollback (user-requested, 10 November 2026)
 
-The user reports v0.1.9 still generates a wider-than-tall, centre-concentrated rectangle in real Minecraft. The root algorithm remained only eight repeating yaw/pitch pairs. v0.1.10 jointly adds the two requested related changes:
-- `SpyglassPlacement`: 64 deterministic camera-local angular positions arranged in a disk (every eight new lines cover all angular sectors). No changes to `TelescopeLineGate`, `TelescopeLogic`, original renderer, proxy/world anchoring, settings slider, transition lock, or Test Lab's music-independent synthetic lyrics. 0% = exact centred.
-- `DistributionPreviewScreen`: standalone read-only **Minecraft 26.3 GUI Screen** opened from a Test Lab button in the original Advanced page. It calls the SAME generator used by real lyrics to display 64 point positions simultaneously; highlights the next eight scoped positions using the read-only `TelescopeLineGate.nextScopedLyricIndex()` counter; short sample labels can be toggled for a dots-only anchor map; returns to the original menu. Its circle represents the configured ANGULAR envelope; do not claim this is a measured pixel projection or change screen FOV behavior to force agreement. Compare with existing in-world Test Lab.
-- If the raw angular map is round but in-world lyric *centres* still form a rectangle, diagnose pixel projection, actual zoom FOV, existing glyph dimensions, crop and proxy behaviour separately. Do not bundle such speculation into this release.
-- Use the **clean full-source Fabric Loom / Java25 build**; no historical JAR. Add representative targeted JUnit generator tests and Minecraft GUI source compile. No unrelated elytra or predictor modifications. Track gameplay results in issue #5; user tests only those new behaviours.
+- User asked to **stop the centre/rectangular scatter investigation**, undo the v0.1.10 circular generator and diagnostic preview, and retain that experiment in **Git history** for future reference.
+- **Restore the EXACT v0.1.9 authored files** for `SpyglassPlacement`, `TelescopeLineGate`, `TelescopeMenu`, `TelescopeTranslations` and `SpyglassPlacementSourceTest`; remove `DistributionPreviewScreen` from the active source tree. No need to implement another scatter policy or retest unrelated established behaviours. This is a rollback, not a new feature.
+- The v0.1.10 distribution code remains in [merged PR #18](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/pull/18) and commit `6c46a09e9c55e9b036a0744947c02f7d0b136816`. Do not reset or force-push Git history.
+- **Do not touch the original Show the Lyrics normal-world lyric generator.** Our position offset is applied to new **scoped** lyrics only. The v0.1.10 preview was a non-projected camera-angle GUI plot, and its similarity in normal/spyglass views was by design, not evidence of changing original unscoped placement.
+- Defer further screen/frame-space distribution work until the **predictive placement** milestone (#2), or explicit new user request. Preserve existing v0.1.9 Spyglass Mode positions and 0% fallback.
+- Build with full-source Gradle/Java25 and publish a verified candidate from CI. Do not bring back an untracked legacy compiled JAR.
 
 ## Confirmed baseline and current one-change candidate
 
 - The user **confirmed v0.1.8 full-source migration works in Minecraft**, including launching, normal/spyg​lass Test Lab and stopping the stream. It is the accepted runtime/build foundation. See closed issue #1. Do not repeat migration acceptance tests in future positioning versions.
-- **v0.1.9 changes only `SpyglassPlacement.DIRECTIONS[*][1]` (vertical pitch)**. The existing horizontal yaw array, layout, renderer, all other Java classes, slider semantics and Test Lab remain unchanged. The new eight-point sequence alternates above/below with 4 of each, eliminating near-vertical-centre pitches at default 70%.
-- The focused in-game acceptance is to run Test Lab at 1s/lyric while scoped and observe all eight line positions, comparing to the earlier centre bias. No requirement to recheck already-confirmed world anchoring, transition lock or unrelated elytra. Roll back to working v0.1.8 if this distribution is undesirable.
+- **v0.1.11 intentionally restores the v0.1.9 eight-position placement policy** after the user rejected further scattering changes. No new distribution tuning is authorized; work resumes on other priorities such as separately scoped predictive placement.
+- The rollback's code-level acceptance is exact source restoration plus clean Gradle build. The user need not repeat any lyric positioning or Test Lab tests; no new gameplay behaviour is intended.
 - Independent elytra size/near-anchor correction is issue #6, only after position distribution acceptance.
 
 ## Runtime and feature constraints
 
-- **v0.1.8 full-source migration is user-tested and accepted as the regression reference.** v0.1.9 is a pitch-distribution-only test candidate, not yet accepted.
+- **v0.1.8 full-source migration is user-tested. v0.1.11 is a deliberate rollback to v0.1.9 mechanics, not an attempt to solve centre clustering.**
 - User's actual original settings: LINES, textDistance3D 15, sideSpread3D 50, speedLead3D 2, anchorFollow3D 1, keepOnScreen3D true, seeThroughWalls3D true, fontScale 1.25. Add-on: sky 192, proxy 64, apparent 102, clearance 0.35, per-line transition lock on.
 - v0.1.6 introduced per-line bounded **Spyglass position variety** (0% = centred), and the user confirmed 70% improved positions but still clusters vertically. v0.1.7 added an in-world **Test Lab** using upstream PreviewState with synthetic 1/2/4s lines; user confirmed it works.
 - Preserve upstream lyric timing, Spotify state, glyph rendering, shader pipeline, original LINES/SCATTER layout and player settings. No second renderer, telemetry, background process or world scan.

@@ -19,9 +19,6 @@ public final class TelescopeLineGate {
 
     private TelescopeLineGate() {}
 
-    /** Read-only diagnostic for the next scoped lyric; no placement changes. */
-    public static long nextScopedLyricIndex() { return scopedLyricCount; }
-
     public static void newLine() {
         TelescopeLogic.newLine();
         boolean scoped = scoping() && TelescopeSettings.booleanValue("spyglass.enabled");

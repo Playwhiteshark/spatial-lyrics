@@ -2,7 +2,15 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.10** — replaces the repeated 8-position rectangular angular pattern with a 64-point disk and adds a read-only in-game distribution preview. The v0.1.9 pitch-only attempt remained visibly clustered. **v0.1.10 still requires Minecraft testing.**
+> **Current source/release candidate (10 November 2026): v0.1.11 rollback** — restores the exact v0.1.9 spyglass placement policy and menu after the user asked to discontinue v0.1.10's distribution experiment. Original normal lyrics and the established Test Lab are unchanged. Future predictive placement is separate.
+
+## Current policy — v0.1.11 rollback (10 November 2026)
+
+**At the user's request, the v0.1.10 circular scattering experiment and its generator-only preview have been removed from the active build.** The placement chooser, line gate, original Advanced menu, translation map and generator tests are restored **byte-for-byte from v0.1.9**. The original upstream **normal lyric position generator was never modified**; Spatial Lyrics only chooses new angles when it sees a scoped lyric. The working in-world Test Lab, original world anchoring, original Show the Lyrics rendering, zoom perspective, transition lock and existing settings remain intact.
+
+The user observed that the v0.1.10 menu diagram looked similar with and without spyglass, because it was an **angular-position drawing in the GUI**, not an observation of projected text in the actual world. Its circular appearance did not establish that screen-spaced text would fill the scope. **No further manual scattering or frame-fitting work is planned now.** Revisit world-space presentation as part of separately developed predictive placement, not another tweak to an arbitrary offset table.
+
+The complete v0.1.10 implementation is preserved in [PR #18](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/pull/18) and commit `6c46a09e9c55e9b036a0744947c02f7d0b136816`; this is a new forward revert commit, **not a history rewrite**. No elytra logic has changed. The 0.1.11 number avoids reusing the older 0.1.9 build identifier.
 
 ## Current candidate — v0.1.10, actual generator distribution plus diagnostic
 
