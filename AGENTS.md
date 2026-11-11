@@ -1,5 +1,12 @@
 # Spatial Lyrics — repository development rules
 
+## Next milestone after v0.1.18 — shader lighting first (11 Nov 2026)
+
+- User is very happy with the current normal unscoped/running/spyglass world-space placement. Preserve v0.1.18 as baseline: **no placement, follow, speed-lead or shaderpack source changes** while developing the next fix.
+- Next issue: [#30](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/30) — attempt a shader-agnostic, default-off **Lyric lighting** mode to reduce sun-angle/terrain-shadow shading on 2D world text, while preserving underwater lyric waviness in Complementary **Unbound** and retaining existing world depth/occlusion. Inspect actual original 2.0.2 glyph packed-light argument and 26.3 text render pass before writing a mixin. Merely forcing fullbright lightmap may not remove shaderpack directional shadow maps; do not label it a guaranteed fix. No HUD overlay or separate custom renderer merely for convenience. Complementary `final.glsl` applies underwater distortion as a screen-space final effect, separate from its `DoLighting` geometry path. Do not edit or distribute Complementary shader code.
+- Future [predictive placement #2](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/2) is a **mode** that jointly governs physical compact-flight distance, likely gaze/travel, and candidate placement. It may reinterpret the original `speedLead3D=2` ("lyrics ahead" 2 seconds) **only while predictive mode is opted in**. In original mode `speedLead3D` means capped speed-dependent **spatial distance** `min(40, horizontalSpeed*2)`, NOT changing lyric timestamp. Don't double-count original speed lead and new future travel prediction; preserve original LINES layout and rendering/timing. v1 should use small local angular alpha-beta/EMA and bounded constant velocity/acceleration models with confidence and fallback, not LLM/neural inference; more advanced cave/forest path awareness deferred. Details in `docs/PREDICTIVE-PLACEMENT-DESIGN.md`.
+
+
 ## v0.1.18 — on-foot follow intensity is a percentage of original master
 
 - User wanted a 0–100% running-follow *intensity* option and subsequently clarified that **100% intensity must mean 100% of the ORIGINAL Anchor Follow maximum**. E.g. if upstream Anchor Follow is 80%, normal on-foot 100% => 80% actual follow; 50% => 40%. Never silently override or edit the upstream original slider. Existing walking/sprinting start-speed control remains, new normal.followIntensityPercent slider defaults 30%.
