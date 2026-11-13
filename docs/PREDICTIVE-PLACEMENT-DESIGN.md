@@ -1,5 +1,21 @@
 # Predictive Lyric Placement — design (7 November 2026)
 
+## Latest refinement — 13 November 2026: selectively predict; rescue generally
+
+**Prediction is not a default treatment for every activity.** Most ordinary play involves little sustained movement, and the user's current v0.1.18 Classic world-space placement is already satisfactory. Keep Classic unchanged for stationary play, building, farming, mining in one area and ordinary walking. Do not run a camera/trajectory prediction pipeline simply because a lyric appears.
+
+**Use prediction only where it is expected to add measurable value:**
+- **Fast/manoeuvring elytra travel:** camera + velocity/path predictor with bounded confidence and physical anchor scoring.
+- **Running through dense forests:** local gaze/motion prediction plus visibility/occlusion scoring; prioritize plausible sightlines between trees. Do not mistake this for a need for an expensive general-purpose activity classifier.
+- **Moving through caves/tunnels:** constrained nearby geometry and raycast visibility may be more useful than kinematic extrapolation; introduce predictive motion only where appropriate.
+- **Ordinary/mostly stationary gameplay:** current Classic positioning, without activity inference or new movement prediction.
+
+**Separate universal feature, scheduled before broad prediction:** [#31 — Second-chance lyric rescue](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/31). A lightly tracked lyric that was never meaningfully viewed may be repositioned **once** in Classic mode when it is missed/offscreen or functionally unreadable. A new line appearing *as the player enters or exits spyglass zoom* is an explicit symmetric rescue case: within a short onset grace window, if its initial presentation was not meaningfully seen and is wrong for the new view/FOV, allow a one-time re-presentation using the **current** zoom mode. This is the only narrow exception to the existing per-lyric mode lock; ordinary mid-lyric zoom changes after viewing must remain locked. A miss and a zoom-transition rescue share **one rescue allowance**. Preserve original line identity, timestamps, elapsed typewriter/animation phase, renderer and world-space text, with no duplicate glyphs or extra render pass.
+
+The older speculative *predictive offscreen-to-offscreen relocation* sketches below are historical and **do not constrain this simpler Classic reactive rescue**: its new location should be naturally readable in the current view, not artificially forced to remain offscreen. The 0.15-second meaningful-exposure estimate remains provisional and is not a guarantee of actual reading. Default-off until in-game acceptance. Do not implement #31 as a prerequisite for a neural/IMM model, per-world learning, SLAM or a generalized activity-detection system.
+
+**Revised practical sequence:** preserve v0.1.18; finish isolated lighting research/test (#30); develop and gameplay-test Classic second chance (#31); then read-only flight sampling and opt-in fast-elytra prediction (#2); only afterward explore terrain-aware running/forest/cave variants. These are separable milestones, not a single mandatory pipeline.
+
 ## Direction agreed 11 November 2026 — coherent prediction mode, not isolated sliders
 
 The user is **very satisfied with v0.1.18 world-space lyric appearance**, including original normal elytra, updated on-foot/running and scoped spyglass. Keep that as the default until an optional end-to-end mode passes comparative in-game tests.
