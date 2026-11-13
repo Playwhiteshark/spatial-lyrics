@@ -6,7 +6,12 @@
     "LyricsRendererMixin",
     "TelescopeMenuMixin",
     "TelescopeLangMixin",
-    "TestLabPreviewMixin"
+    "TestLabPreviewMixin",
+    "MotionTickMixin",
+    "MotionFrameMixin",
+    "MotionMouseMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

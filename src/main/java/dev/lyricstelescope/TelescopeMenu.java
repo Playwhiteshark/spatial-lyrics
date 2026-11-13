@@ -79,6 +79,23 @@ public final class TelescopeMenu {
                         (BooleanSupplier) () -> true,
                         (Runnable) TelescopeSettings::reset));
 
+                combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.motion.header"));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) () -> "Opt-in LOCAL recording; positions relative to session start. 20 Hz physics, frame and 2 Hz environment samples."));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.motion.rate",
+                        (Supplier<String>) () -> "Frame sample target",
+                        (Supplier<String>) MotionTelemetry::rateLabel,
+                        (BooleanSupplier) () -> !MotionTelemetry.isRecording(),
+                        (Runnable) MotionTelemetry::cycleRate));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.motion.toggle",
+                        (Supplier<String>) MotionTelemetry::toggleLabel,
+                        (Supplier<String>) MotionTelemetry::statusText,
+                        (BooleanSupplier) () -> true,
+                        (Runnable) MotionTelemetry::toggle));
                 // Test-only fixture uses PreviewState and the real world 3D renderer.
                 // The interval selection and active test never modify saved config.
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.testlab.header"));

@@ -1,3 +1,18 @@
+## v0.1.19 — opt-in telemetry merged after clean CI (14 November 2026)
+
+- Recorder is **OFF by default**, never auto-started or persisted as running. Start/Stop in the original Advanced tab; world changes and detected I/O failure stop it. When OFF, all telemetry callbacks bail before scanning terrain, projecting anchors, allocating queues or touching disk. Mouse handler has no mandatory @Shadow lookup and checks recording state before querying grab status.
+- Recording is read-only and **must not mutate** renderer transforms, lyric timing, world state, placement policies or user settings. User requested that the experimental recorder be accessible on `main` while disabled by default; preserve this invariant. Mixin hooks are still applied at startup, so real game regression validation is outstanding and must not be described as completed.
+- Schema 3 local sessions: metadata.json and 7 CSV files; opt-in movement, input, camera, terrain and lyric anchor-center geometric exposure/obstruction/counterfactual observations. It cannot prove visibility of full glyphs or player attention. No copyrighted text / track name / account or server identity, no uploading. Separate default-off v0.1.19 code from the *not yet implemented* shader light fix issue #30 and the selective prediction issue #2.
+- See [docs/MOTION-RECORDING.md](docs/MOTION-RECORDING.md), [docs/PLACEMENT-MEASUREMENTS.md](docs/PLACEMENT-MEASUREMENTS.md) and [analysis/README.md](analysis/README.md) for usage, caveats and test gates.
+- Retain the build.py `release/showlyrics-telescope-0.1.8-source-candidate-26.3.jar` compatibility alias for the external Windows Desktop Tools installer unless changing that install workflow together.
+
+## v0.1.19 candidate — opt-in local motion recorder (13 Nov 2026)
+
+- Authorized new feature: record a small, bounded set of read-only motion samples for later offline mathematical modeling, including input states, frame camera data, tick physics, sparse context raycasts and lyric/scope transition events. **Not a predictor**, not a HUD/renderer change, not live training, not AI/NPU integration.
+- Off by default, explicit manual Start/Stop in original Advanced menu; save locally to per-session CSV, relative spatial coordinates; never retain whole recordings in RAM or export data to network. Dedicated disk thread with bounded queue and periodic durability flush; use fast no-op hooks when off.
+- Actual Minecraft game and shade/spyglass behavior must remain unchanged even if recorder fails. New hooks should fail harmlessly, disk failure stops recording, and runtime acceptance with an explicit session is mandatory before release.
+- See [schema and acceptance](docs/MOTION-RECORDING.md). Earlier restrictions against adding telemetry applied to prior unrelated placement experiments; this is a separately requested opt-in measurement feature.
+
 # Spatial Lyrics — repository development rules
 
 ## Next milestone after v0.1.18 — shader lighting first (11 Nov 2026)

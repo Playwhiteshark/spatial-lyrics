@@ -72,6 +72,9 @@ public abstract class LyricsRendererMixin {
     private static void spatial$newLyric(CameraView view, LyricsConfig config,
                                          double distance, CallbackInfo ci) {
         TelescopeLineGate.newLine();
+        dev.lyricstelescope.MotionTelemetry.onLyricAnchor(worldAnchor);
+        dev.lyricstelescope.PlacementTelemetry.newLine(
+                view.pos(), view.orientation(), worldAnchor);
     }
 
     @Inject(method = "pushAnchor", at = @At("HEAD"), remap = false)
@@ -81,12 +84,20 @@ public abstract class LyricsRendererMixin {
         TelescopeLogic.SpyglassResult transformed = TelescopeLineGate.spyglass(
                 view.pos(), view.orientation(), worldAnchor, anchorScale,
                 anchorConfiguredDistance, anchorPlacedDistance);
-        if (transformed == null) return;
+        if (transformed == null) {
+            dev.lyricstelescope.PlacementTelemetry.observe(
+                    view.pos(), view.orientation(), worldAnchor, worldAnchor.add(0, 0.5, 0),
+                    null, anchorScale, false, config);
+            return;
+        }
         spatial$previousAnchor = worldAnchor;
         spatial$previousScale = anchorScale;
         spatial$applied = true;
         worldAnchor = transformed.proxy();
         anchorScale = transformed.scale();
+        dev.lyricstelescope.PlacementTelemetry.observe(
+                view.pos(), view.orientation(), spatial$previousAnchor, worldAnchor.add(0, 0.5, 0),
+                TelescopeLogic.physicalAnchorForTelemetry(), anchorScale, true, config);
     }
 
     @Inject(method = "pushAnchor", at = @At("RETURN"), remap = false)

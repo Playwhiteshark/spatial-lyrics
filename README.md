@@ -2,7 +2,18 @@
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
-> **Current test candidate (10 November 2026): v0.1.18** — adjustable on-foot follow intensity (0–100% of the original Anchor Follow maximum); elytra and spyglass remain unchanged. In-game acceptance is pending.
+> **v0.1.19 (14 November 2026): local motion and lyric-visibility recorder, OFF by default** — this adds opt-in dataset collection only. It does not implement the shader lighting fix, second-chance rescue or predictive placement. The recorder passes automated builds/tests but needs a real Minecraft acceptance test. v0.1.18 lyric placement, rendering and follow remain the unchanged behaviour while recording is off.
+
+## v0.1.19 — optional local dataset recorder (default OFF)
+
+On the original **Show the Lyrics → Advanced → Motion data recorder** section, choose 30/60/120 Hz frame sample target and click **Start recording** only when you want to collect data. Click **Stop recording** to stop. **Recording never starts automatically on game launch, and the setting is not persisted as "on".** Recording also stops on world change/disconnect and is designed to stop after a write error.
+
+When OFF, recorder callbacks return immediately without sampling, raycasting, writing files or allocating a recording buffer; the existing Fabric Mixin hooks are still registered with Minecraft, so an untested runtime compatibility regression cannot be ruled out until gameplay validation. The mouse event callbacks explicitly check the recorder state before querying Minecraft mouse state. No network export, original lyrics, track names, world identity or account details are captured.
+
+When enabled, seven CSV streams plus `metadata.json` are written under `config/spatial-lyrics-motion/<session>/`: movement/input/camera/physics, relative mouse input, environmental context, lyric placements, approximate in-frustum time, bounded block-collision rays and **unrendered** alternative anchor comparisons. `analysis/load_motion.py` and `analysis/placement_report.py` provide pandas analysis helpers. Geometric exposure is **not** confirmation that lyrics were readable or noticed. See [recorder documentation](docs/MOTION-RECORDING.md) and [visibility and terrain details](docs/PLACEMENT-MEASUREMENTS.md). **Do not assume the recorder has been gameplay-tested solely because Java CI passed.**
+
+The existing `build.py` release destination intentionally retains the legacy `0.1.8-source-candidate` filename for local Desktop Tools compatibility; the Gradle `mod_version` / Fabric mod metadata is the source of truth. Do not treat the old filename as the installed version.
+
 
 ## v0.1.18 — adjustable running-follow intensity, respecting the original master
 

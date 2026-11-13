@@ -30,6 +30,9 @@ public final class TelescopeLogic {
 
     private TelescopeLogic() {}
 
+    /** Read-only observation: selected world anchor (not the render proxy). */
+    public static Vec3 physicalAnchorForTelemetry() { return currentLyricAnchor; }
+
     public static void newLine() {
         lineGeneration++;
         currentLyricAnchor = null;

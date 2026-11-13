@@ -22,6 +22,12 @@ jobs:
         run: python3 scripts/verify_source_only.py
       - name: Build without locally supplied JARs
         run: gradle --no-daemon clean build
+      - name: Python analysis syntax
+        run: python3 -m py_compile analysis/load_motion.py analysis/placement_report.py
+      - name: Verify analysis loaders against synthetic session
+        run: |
+          python3 -m pip install --quiet 'pandas>=2.2,<4'
+          python3 -m unittest analysis.test_placement_report -v
       - name: Verify artifact
         run: python3 scripts/verify_source_only.py --jar
       - uses: actions/upload-artifact@v4
