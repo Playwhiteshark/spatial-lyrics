@@ -1,3 +1,9 @@
+## v0.1.20 (experimental, 15 November 2026)
+
+- Added a default-off **Enhanced lyric glow** toggle in the original Advanced page. This reuses the pinned original world-space glow pass and adjusts only its input gain when enabled. Off = byte-identical original argument; no second renderer or text copy. Preserves 0.1.19 recorder.
+- Important finding: original Show the Lyrics 2.0.2 already submits text at packed fullbright (15728880). This cannot solve shaderpack directional sunlight/shadows; no fake fullbright override implemented. A *true* unlit material fix remains issue #30, awaiting in-game and shader pipeline validation.
+- Test using Complementary Unbound day/night/caves/shader-off/underwater/walls; inspect whether the original glow path is active under shaders.
+
 ## v0.1.12 — scoped elytra approach-size guard (candidate, 10 November 2026)
 
 Only scoped **gliding** lines gain a factor `min(1, currentDistance / creationDistance)` in their existing apparent scale. The previous `referenceDistance/currentDistance` term made an approaching anchored word grow ever larger even though the sky/surface anchor itself was stationary. For a glide-marked line the guard stabilizes projected angular size as the player approaches and remains active for that line if the glide ends mid-lyric. Grounded scoped rendering and upstream normal lyrics use the original exact calculation.

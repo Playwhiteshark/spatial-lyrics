@@ -1,5 +1,14 @@
 # Spatial Lyrics — add-on for Show the Lyrics
 
+## v0.1.20 — opt-in original-renderer glow assist (15 November 2026)
+
+**Lighting fix status: experimental workaround, not a fully unlit shader solution.** The pinned original Show the Lyrics 2.0.2 glyph sink is already passed 15728880 (fullbright). This was confirmed by decompiling the actual JAR's Java method signatures and constant, so adding a separate "fullbright" switch would be ineffective. In Complementary, shadows and orientation-dependent material lighting may still apply.
+
+Under **Show the Lyrics → Advanced → Lighting**, a new **Enhanced lyric glow (experimental)** switch defaults to **OFF**. When ON, it only increases the argument to the ORIGINAL `GlowLetters.gain(int)` method to a minimum of 65 (the original source's sigma, glow mesh and fullbright text submission remain unchanged). It produces no new renderer, never moves lyrics, leaves shader files untouched and is intended to retain underwater distortion from the shader pack's final scene pass. If the original glow is disabled or the pack discards the glow pass, it may not have any visible benefit. Test in-game before trusting it.
+
+See [lighting diagnosis, limits and test matrix](docs/LIGHTING-EXPERIMENT.md) and [issue #30](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/30). v0.1.19 recorder settings and outputs are unchanged.
+
+
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 
 > **v0.1.19 (14 November 2026): local motion and lyric-visibility recorder, OFF by default** — this adds opt-in dataset collection only. It does not implement the shader lighting fix, second-chance rescue or predictive placement. The recorder passes automated builds/tests but needs a real Minecraft acceptance test. v0.1.18 lyric placement, rendering and follow remain the unchanged behaviour while recording is off.

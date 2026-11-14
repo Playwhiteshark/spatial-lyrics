@@ -33,6 +33,9 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.option.flightMode.desc", "Automatic chooses ONCE for each new scoped flight lyric between true World-fixed and Strong follow, using current 3D speed and actual anchor distance. No switching or drift clamping after placement. Or manually choose either mode for comparison."),
       Map.entry("showlyrics_telescope.reset", "Reset Spatial Lyrics settings"),
       Map.entry("showlyrics_telescope.reset.desc", "Restores only this extension's spyglass options; leaves Show the Lyrics untouched."),
+      Map.entry("showlyrics_telescope.lighting.header", "SPATIAL LYRICS — LIGHTING"),
+      Map.entry("showlyrics_telescope.option.glowAssist", "Enhanced lyric glow (experimental)"),
+      Map.entry("showlyrics_telescope.option.glowAssist.desc", "Default OFF means original rendering. ON raises only the original glow-gain input. May improve legibility with shaders but does not remove shader-calculated shadows or change world depth. Test underwater distortion."),
       Map.entry("showlyrics_telescope.testlab.header", "SPATIAL LYRICS — TEST LAB"),
       Map.entry("showlyrics_telescope.testlab.interval", "Sample interval"),
       Map.entry("showlyrics_telescope.testlab.startstop", "Placement stream")

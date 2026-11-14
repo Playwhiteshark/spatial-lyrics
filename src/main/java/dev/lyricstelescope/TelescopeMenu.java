@@ -79,6 +79,11 @@ public final class TelescopeMenu {
                         (BooleanSupplier) () -> true,
                         (Runnable) TelescopeSettings::reset));
 
+                combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.lighting.header"));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) () -> "Optional glow/contrast assist. Glyphs are already FULLBRIGHT; shader shadows may persist."));
+                addToggle(combined, fieldFactory, toggleConstructor,
+                        "lighting.glowAssistEnabled", "glowAssist");
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.motion.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
                         (Supplier<String>) () -> "Opt-in LOCAL recording; positions relative to session start. 20 Hz physics, frame and 2 Hz environment samples."));

@@ -1,3 +1,10 @@
+## v0.1.20 — existing fullbright + safe experimental lighting assist
+
+- Exact original 2.0.2 (Minecraft 26.3) bytecode already sends `15728880` to `submitText`. Never add a placebo fullbright override. Verify this against the pinned compileOnly JAR using `scripts/validate_original_lighting.py`.
+- Default OFF `lighting.glowAssistEnabled` uses only the existing original `drawGlow -> GlowLetters.gain(int)` invocation; the Mixin changes the input to at least 65 only when opted in. No new renderer, extra text submission, glyph geometry, world anchor, depth flag, font, shaderpack modification or animation. It may make glow more readable, but cannot eliminate shader-calculated shadows. If the shader pack disables the glow path it may do nothing.
+- Preserve Complementary Unbound underwater distortion by remaining inside the original world-space rendering path. Real in-game validation (daylight shadow, angle changes, underwater, glow amount zero, and See Through Walls both ways) is required. Do not claim issue #30 solved or merge as a confirmed shader lighting fix before accepting screenshots.
+- See `docs/LIGHTING-EXPERIMENT.md` and draft PR #34.
+
 ## v0.1.19 — opt-in telemetry merged after clean CI (14 November 2026)
 
 - Recorder is **OFF by default**, never auto-started or persisted as running. Start/Stop in the original Advanced tab; world changes and detected I/O failure stop it. When OFF, all telemetry callbacks bail before scanning terrain, projecting anchors, allocating queues or touching disk. Mouse handler has no mandatory @Shadow lookup and checks recording state before querying grab status.
