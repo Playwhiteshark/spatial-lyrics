@@ -1,12 +1,18 @@
 # Spatial Lyrics — add-on for Show the Lyrics
 
-## v0.1.20 — opt-in original-renderer glow assist (15 November 2026)
+## v0.1.21 — targeted Complementary shadow bypass experiment (15 November 2026)
 
-**Lighting fix status: experimental workaround, not a fully unlit shader solution.** The pinned original Show the Lyrics 2.0.2 glyph sink is already passed 15728880 (fullbright). This was confirmed by decompiling the actual JAR's Java method signatures and constant, so adding a separate "fullbright" switch would be ineffective. In Complementary, shadows and orientation-dependent material lighting may still apply.
+**Correct goal:** Prevent Complementary Unbound from applying **sun angle, directional lighting and block shadows to the actual glyph pixels**, not merely make a glow halo brighter. The v0.1.20 glow-assist option was a misunderstanding and has been **removed**.
 
-Under **Show the Lyrics → Advanced → Lighting**, a new **Enhanced lyric glow (experimental)** switch defaults to **OFF**. When ON, it only increases the argument to the ORIGINAL `GlowLetters.gain(int)` method to a minimum of 65 (the original source's sigma, glow mesh and fullbright text submission remain unchanged). It produces no new renderer, never moves lyrics, leaves shader files untouched and is intended to retain underwater distortion from the shader pack's final scene pass. If the original glow is disabled or the pack discards the glow pass, it may not have any visible benefit. Test in-game before trusting it.
+The original Show the Lyrics 2.0.2 glyphs already use packed fullbright (0x00F000F0), which does not bypass shader-pack DoLighting. This version adds a **disabled-by-default** compatibility setting under **Show the Lyrics → Advanced → Lighting → Complementary: ignore shadows on lyrics (experimental)**.
 
-See [lighting diagnosis, limits and test matrix](docs/LIGHTING-EXPERIMENT.md) and [issue #30](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/30). v0.1.19 recorder settings and outputs are unchanged.
+To use it, you must FIRST generate a **separate copy** of your own Complementary Unbound shaderpack with `python scripts/make_complementary_lyrics_unlit.py "<original Complementary Unbound.zip>"`; select the generated `-SpatialLyricsUnlit.zip` in Iris and THEN enable the mod's compatibility toggle.
+
+While the toggle is ON, only the original Show the Lyrics glyph packed-light argument is changed from 240/240 to a reserved 248/248 tag. The locally generated Complementary copy detects that tag **before its normal lightmap clamp** and skips its `DoLighting` calculation only for those glyph fragments. It retains the original world-space text submission, position, size, color/alpha, normal depth test, fog processing and Complementary's final underwater distortion. No second renderer, HUD overlay, modification of other scene objects, modification of the ORIGINAL zip, or redistribution of shaderpack assets.
+
+**Important:** This is a source-tested experimental compatibility patch, not in-game verified. It assumes the original glyphs are drawn by one of the patched `gbuffers_{textured,entities,block}` programs and that Iris preserves UV2=248. If either assumption fails, the shadows may persist or text may appear wrong. When using the unmodified Complementary, a different shaderpack, or shaderpack OFF, switch the toggle back **OFF**. If it fails, revert to original zip+OFF; see `docs/LIGHTING-EXPERIMENT.md`. The shaderpack's licence/terms remain the user's responsibility for local derivative copies.
+
+Issue #30 is **not closed** until Complementary Unbound runtime and screenshot testing confirms the targeted shadows are actually gone.
 
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.

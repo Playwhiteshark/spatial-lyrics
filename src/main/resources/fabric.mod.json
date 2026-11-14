@@ -3,7 +3,7 @@
   "id": "showlyrics_telescope",
   "version": "${version}",
   "name": "Spatial Lyrics (Show the Lyrics add-on)",
-  "description": "Client-only world-space spyglass lyrics, placement options, Test Lab and opt-in local motion recording and optional original-glow lighting assist.",
+  "description": "Client-only world-space spyglass lyrics, placement options, Test Lab and opt-in local motion recording and optional Complementary-specific shadow-free lyric compatibility mode.",
   "authors": ["Community add-on"],
   "license": "MIT",
   "environment": "client",

@@ -1,18 +1,22 @@
 package dev.lyricstelescope;
 
 /**
- * Uses ONLY the existing original lyric glow path. This is an opt-in visual
- * contrast experiment, NOT an unlit text renderer or a shader shadow cure.
- * Upstream 2.0.2 already supplies max packed light 0x00F000F0 to submitText.
+ * Opt-in compatibility tag for specially patched Complementary shaderpack.
+ *
+ * The original text is ALREADY FULLBRIGHT. There is no lighting shortcut in
+ * the unpatched shader. When explicitly enabled, a sentinel in the packed
+ * UV2 lightmap coordinates (248/248 vs vanilla maximum 240/240) is recognised
+ * by a **separate user-generated shaderpack copy** before clamp. That pack
+ * then bypasses its material/solar shadow lighting ONLY for this text.
+ *
+ * Do not enable with normal shaderpacks or vanilla. No packet, network, world
+ * or renderer state is modified; this affects a single original glyph argument.
  */
 public final class LyricLighting {
-    public static final int UPSTREAM_FULL_BRIGHT = 0x00F000F0;
-    public static final int GLOW_ASSIST_MIN_INPUT = 65;
-
+    public static final int ORIGINAL_FULLBRIGHT = 0x00F000F0;
+    public static final int UNLIT_SENTINEL_LIGHT = 0x00F800F8;
     private LyricLighting() {}
-
-    public static int gainInput(int original, boolean enabled) {
-        if (!enabled) return original;
-        return Math.max(original, GLOW_ASSIST_MIN_INPUT);
+    public static int mark(int original, boolean enabled) {
+        return enabled ? UNLIT_SENTINEL_LIGHT : original;
     }
 }

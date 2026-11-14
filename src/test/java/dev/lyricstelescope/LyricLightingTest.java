@@ -1,20 +1,17 @@
 package dev.lyricstelescope;
-
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LyricLightingTest {
-    @Test void disabledIsStrictIdentity() {
-        for (int value : new int[]{-10, 0, 5, 30, 65, 100, 400})
-            assertEquals(value, LyricLighting.gainInput(value, false));
+    @Test void offPreservesActualUpstreamArgument() {
+        for (int value : new int[]{0,1,200,15728880,Integer.MAX_VALUE})
+            assertEquals(value, LyricLighting.mark(value,false));
     }
-    @Test void enabledBoostsExistingGlowGainInputOnly() {
-        assertEquals(65, LyricLighting.gainInput(0, true));
-        assertEquals(65, LyricLighting.gainInput(30, true));
-        assertEquals(65, LyricLighting.gainInput(65, true));
-        assertEquals(80, LyricLighting.gainInput(80, true));
-    }
-    @Test void upstreamAlreadyPassesFullbright() {
-        assertEquals(15728880, LyricLighting.UPSTREAM_FULL_BRIGHT);
+    @Test void onUsesDistinguishableOutOfRangeUv2() {
+        assertEquals(0x00F800F8, LyricLighting.mark(0x00F000F0,true));
+        int value=LyricLighting.UNLIT_SENTINEL_LIGHT;
+        assertTrue((value & 0xffff) > 240);
+        assertTrue(((value >> 16) & 0xffff) > 240);
+        assertEquals(15728880,LyricLighting.ORIGINAL_FULLBRIGHT);
     }
 }

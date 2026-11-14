@@ -71,19 +71,27 @@ public abstract class LyricsRendererMixin {
     }
 
     /**
-     * Preserve the original upstream glyph submission (already fullbright),
-     * original GlowMesh and shader scene composite. Only alter an input to
-     * existing GlowLetters.gain when the user explicitly enables assist.
-     * require=0 avoids breaking startup if an upstream method changes.
+     * The original renderer already sends fullbright (15728880) for all
+     * text. Only after the user selects a *separate compatible Complementary
+     * pack* do we tag the original text's lightmap UV2 with an otherwise
+     * out-of-range value. The patched pack detects this raw vertex attribute
+     * BEFORE its lightmap normalization clamps it to 1, and skips DoLighting
+     * for those glyph fragments only. Other blocks, particles, entities and
+     * other mods' text remain in the original lighting path.
+     *
+     * No extra glyph render, depth mode change, alpha change, camera movement,
+     * timeline change, shaderpack modifications or HUD overlay.
+     *
+     * If another shaderpack or vanilla is selected, the user MUST leave the
+     * toggle OFF, or unusual UV2 may cause a rendering artifact.
      */
-    @ModifyArg(method = "drawGlow",
+    @ModifyArg(method = "lambda$render$0",
             at = @At(value = "INVOKE",
-                    target = "Lcom/showthelyrics/render/effects/GlowLetters;gain(I)F",
+                    target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitText(Lcom/mojang/blaze3d/vertex/PoseStack;FFLnet/minecraft/util/FormattedCharSequence;ZLnet/minecraft/client/gui/Font$DisplayMode;IIII)V",
                     remap = false),
-            index = 0, require = 0, remap = false)
-    private static int spatial$boostExistingGlowGain(int input) {
-        if (!TelescopeSettings.booleanValue("lighting.glowAssistEnabled")) return input;
-        return LyricLighting.gainInput(input, true);
+            index = 6, require = 0, remap = false)
+    private static int spatial$markLyricVertices(int packedLight) {
+        return LyricLighting.mark(packedLight, TelescopeSettings.booleanValue("lighting.complementaryUnlitEnabled"));
     }
 
     @Inject(method = "placeAnchor", at = @At("TAIL"), remap = false)

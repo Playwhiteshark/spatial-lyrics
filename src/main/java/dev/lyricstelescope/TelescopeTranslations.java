@@ -34,8 +34,8 @@ public final class TelescopeTranslations {
       Map.entry("showlyrics_telescope.reset", "Reset Spatial Lyrics settings"),
       Map.entry("showlyrics_telescope.reset.desc", "Restores only this extension's spyglass options; leaves Show the Lyrics untouched."),
       Map.entry("showlyrics_telescope.lighting.header", "SPATIAL LYRICS — LIGHTING"),
-      Map.entry("showlyrics_telescope.option.glowAssist", "Enhanced lyric glow (experimental)"),
-      Map.entry("showlyrics_telescope.option.glowAssist.desc", "Default OFF means original rendering. ON raises only the original glow-gain input. May improve legibility with shaders but does not remove shader-calculated shadows or change world depth. Test underwater distortion."),
+      Map.entry("showlyrics_telescope.option.complementaryUnlit", "Complementary: ignore shadows on lyrics (experimental)"),
+      Map.entry("showlyrics_telescope.option.complementaryUnlit.desc", "Requires a separate locally generated Spatial Lyrics-compatible Complementary pack. OFF = original normal rendering. ON tags ONLY Show the Lyrics glyph submissions so the compatible shaderpack bypasses its shadow/lighting calculation on those glyphs. Without the compatible pack leave OFF."),
       Map.entry("showlyrics_telescope.testlab.header", "SPATIAL LYRICS — TEST LAB"),
       Map.entry("showlyrics_telescope.testlab.interval", "Sample interval"),
       Map.entry("showlyrics_telescope.testlab.startstop", "Placement stream")

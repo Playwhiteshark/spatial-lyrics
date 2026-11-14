@@ -1,3 +1,10 @@
+## v0.1.21 (15 November 2026) — Complementary-specific lyric shadow bypass (EXPERIMENTAL)
+
+- Corrected the earlier implementation mistake: remove v0.1.20 **Enhanced lyric glow** option, which never prevented shader-cast shadows on the letters. New explicit opt-in `lighting.complementaryUnlitEnabled`, default OFF.
+- When enabled, tag only original Show the Lyrics text through a UV2 lightmap marker at its original glyph submission; an optional, separately generated local shaderpack copy detects that marker and skips Complementary `DoLighting` on glyphs only.
+- Safe local generator `scripts/make_complementary_lyrics_unlit.py` modifies exactly three shader programs in a NEW ZIP copy, never alters the input pack or distributes licensed shader code. Restore original pack+toggle OFF to return to normal.
+- CI/JUnit/synthetic-pack tests and actual in-game UV2 transport/Composite acceptance needed. Underwater distortion, depth/occlusion and placement must remain as v0.1.19. Issue #30 remains open pending screenshot validation.
+
 ## v0.1.20 (experimental, 15 November 2026)
 
 - Added a default-off **Enhanced lyric glow** toggle in the original Advanced page. This reuses the pinned original world-space glow pass and adjusts only its input gain when enabled. Off = byte-identical original argument; no second renderer or text copy. Preserves 0.1.19 recorder.

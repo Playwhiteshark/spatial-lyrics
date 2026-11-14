@@ -1,3 +1,12 @@
+## v0.1.21 — target Complementary shadow removal, NOT lyric glow
+
+- The previous v0.1.20 "Enhanced lyric glow" was explicitly rejected by the user because it did not fix shadows DARKENING THE ACTUAL LETTERS. Remove its menu option and original GlowLetters hook. **Correct objective:** make text physically unlit by Complementary's `DoLighting`, without disabling world shadows for normal geometry, moving glyphs, losing wall occlusion, or losing underwater final-pass wobble.
+- Experimental default-off `lighting.complementaryUnlitEnabled` uses `@ModifyArg` at the exact pinned original glyph `lambda$render$0 -> OrderedSubmitNodeCollector.submitText` packed-light argument. When ON, it supplies UV2 sentinel 248/248 instead of original fullbright 240/240. A separately generated, user-owned Complementary pack copy intercepts the raw vertex input before `GetLightMapCoordinates()` clamps it, and bypasses `DoLighting` only for tagged fragment pixels, leaving fog, regular gbuffer writes, scene depth and final underwater refraction intact.
+- **Never tag unless matching locally generated shaderpack is active.** Unpatched packs and vanilla may sample invalid lightmap coordinates. Off is identity.
+- The required shaderpack compatibility variant is built only from the user's own local ZIP by `scripts/make_complementary_lyrics_unlit.py`. Never vendor, embed, redistribute or commit any Complementary shaders, ZIPs or assets. Always use a distinct output ZIP and leave original untouched.
+- Unverified assumptions: Minecraft 26.3 + Iris preserves out-of-range 248 UV2 into shader; active gbuffer belongs to textured/entities/block. Runtime test in Complementary Unbound required. No claim of fixed shading until visual acceptance.
+- Issue #30 stays open until in-game verification. See `docs/LIGHTING-EXPERIMENT.md`.
+
 ## v0.1.20 — existing fullbright + safe experimental lighting assist
 
 - Exact original 2.0.2 (Minecraft 26.3) bytecode already sends `15728880` to `submitText`. Never add a placebo fullbright override. Verify this against the pinned compileOnly JAR using `scripts/validate_original_lighting.py`.
