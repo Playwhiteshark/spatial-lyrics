@@ -1,3 +1,15 @@
+## v0.1.23 — player setup supersedes v0.1.22 manual Iris selection
+
+**One control:** **Show the Lyrics → Advanced → Lighting → Turn ON/OFF shadow-free lyrics**. First-time creation requires two taps (review third-party license/local copy, then confirm); afterward activation and restoration are automatic. No command line or manual second-pack selection. A dedicated **Restore original now** action always disables glyph tagging first, then attempts to reload the original Complementary Unbound shaderpack.
+
+**Compatibility strategy:** Iris 26.3's public API exposes `IrisApiConfig.setShadersEnabledAndApply` (save and reload), but **does not offer a public named-pack setter**. The mod uses read-only loaded-pack detection with `Iris.getCurrentPackName` and a version-specific reflected call to Iris's existing `IrisConfig.setShaderPackName` within an explicit user action, followed by public apply/reload. Validate actual loaded pack and rollback if mismatch or compilation failure. Never edit `iris.properties` directly.
+
+**Settings:** Iris source confirms each shaderpack has an adjacent `ZIP_NAME.zip.txt` options sidecar. The active pack is source-of-truth: original→generated immediately before enabling, generated→original on disable. Existing destination options are backed up first in `config/spatial-lyrics/shader-options-backup`; verify original sidecar unchanged since activation before copying back, and decline clobbering independent edits. Settings are synchronized **at switching boundaries**, not continuously while modes are unchanged. No shaderpack `.zip` is overwritten, moved or deleted.
+
+**Runtime status still experimental:** no live GPU verification that 248/248 UV2 reaches the intended Complementary shader path; no proof of shadow-free glyph pixels, correct underwater distortion or depth occlusion. Keep #30 open. The local user-generated derivative remains subject to the installed Complementary license. The default OFF remains original rendering.
+
+---
+
 # v0.1.22 — in-game guided compatibility manager (current)
 
 This supersedes the earlier developer CLI instructions below. **Do not tell players to run Python or to edit third-party shader files manually.** In Show the Lyrics → Advanced → Lighting there is a guided **Open Iris → Prepare (review + confirm) → Open Iris/choose generated ZIP → Enable** sequence with a dedicated always-available **Restore original now** control.

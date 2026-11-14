@@ -1,3 +1,10 @@
+## v0.1.23 — user must not manage a second shaderpack
+
+- A **single ON/OFF control** in Show the Lyrics Advanced manages internal private shader copy, Iris selection, preference synchronization and restoration. Only initial preparation needs review/confirm for third-party shader code change. No Python commands, no manual Iris selection except as a fallback on compatibility failure.
+- `IrisPackBridge` is deliberately version-specific because public Iris API only exposes shader-active checks, UI opening and save/apply/reload, NOT selecting a pack by filename. It calls Iris's internal config setter only upon a user's switch action, then the public apply, checks `Iris.getCurrentPackName`, and attempts rollback. Never write Iris properties directly. Never use the global font pipeline as emissive entity shader (GLYPH vs ENTITY incompatibility).
+- `ShaderOptionSync` mirrors *per-pack settings sidecars* `*.zip.txt` at switching boundaries, backing up existing destination, verifying fingerprint on original to avoid clobbering independent changes; original Complementary shader ZIP remains immutable. A successful restore should select original automatically while disabling tag BEFORE any IO.
+- Current support: **Complementary Unbound only**; general renderer/all-packs issue #37. No visual proof of shadow fix, underwater behavior or Iris runtime until real game testing. Keep #30 open and do not misrepresent source CI as GPU validation.
+
 ## v0.1.22 — production UX guardrails for experimental Complementary fix
 
 - **No terminal commands** for players. In original Show the Lyrics → Advanced, `LightingCompatibility` supplies live status, official Iris selector, two-step explicit consent to prepare local shaderpack copy, verified activation and always-available **Restore original now** button.

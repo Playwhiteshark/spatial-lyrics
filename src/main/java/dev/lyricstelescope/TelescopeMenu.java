@@ -91,24 +91,17 @@ public final class TelescopeMenu {
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.lighting.iris",
-                        (Supplier<String>) () -> "Shader selection",
+                        (Supplier<String>) () -> "Manual shader selection (fallback)",
                         (Supplier<String>) () -> "Open Iris",
                         (BooleanSupplier) () -> true,
                         (Runnable) LightingCompatibility::openIrisScreen));
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
-                        "showlyrics_telescope.lighting.prepare",
-                        (Supplier<String>) () -> "Make reversible local copy",
-                        (Supplier<String>) LightingCompatibility::setupLabel,
-                        (BooleanSupplier) LightingCompatibility::canPrepare,
-                        (Runnable) LightingCompatibility::preparePressed));
-                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
-                        BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.lighting.enable",
-                        (Supplier<String>) () -> "Shadow-free lyrics",
-                        (Supplier<String>) LightingCompatibility::enableLabel,
-                        (BooleanSupplier) () -> TelescopeSettings.booleanValue("lighting.complementaryUnlitEnabled") || LightingCompatibility.canEnable(),
-                        (Runnable) LightingCompatibility::enableOrRestore));
+                        (Supplier<String>) () -> "Shadow-free lyrics (Complementary Unbound)",
+                        (Supplier<String>) LightingCompatibility::mainButtonLabel,
+                        (BooleanSupplier) () -> true,
+                        (Runnable) LightingCompatibility::toggleAutomatic));
                 combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
                         BooleanSupplier.class, Runnable.class).newInstance(
                         "showlyrics_telescope.lighting.restore",

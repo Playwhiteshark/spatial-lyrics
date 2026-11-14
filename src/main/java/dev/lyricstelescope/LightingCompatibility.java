@@ -38,6 +38,10 @@ public final class LightingCompatibility {
     private static volatile String generatedName = "";
     private static volatile String originalName = "";
     private static volatile String preparedSha = "";
+    private static volatile String originalOptionsFingerprint = "missing";
+    private static volatile String generatedOptionsFingerprint = "missing";
+    private static volatile boolean syncConflict;
+    private static volatile boolean cancelPending;
     private static volatile String status = "Original lighting; no shaderpack files changed.";
     private static volatile String armedSource;
     private static volatile long armedAt;
@@ -66,6 +70,8 @@ public final class LightingCompatibility {
                 generatedName = props.getProperty("generated", "");
                 originalName = props.getProperty("original", "");
                 preparedSha = props.getProperty("sha256", "");
+                originalOptionsFingerprint = props.getProperty("originalOptions", "missing");
+                generatedOptionsFingerprint = props.getProperty("generatedOptions", "missing");
             } catch (java.nio.file.NoSuchFileException ignored) {
                 // No prior locally generated pack.
             } catch (IOException failure) {
@@ -82,21 +88,8 @@ public final class LightingCompatibility {
      * Never write Iris config or select packs via an internal setter.
      */
     private static String currentIrisPack() {
-        if (!FabricLoader.getInstance().isModLoaded("iris")) return "";
-        try {
-            Class<?> apiType = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            Object api = apiType.getMethod("getInstance").invoke(null);
-            if (!Boolean.TRUE.equals(apiType.getMethod("isShaderPackInUse").invoke(api)))
-                return "";
-            Class<?> internal = Class.forName("net.irisshaders.iris.Iris");
-            Object config = internal.getMethod("getIrisConfig").invoke(null);
-            Object selected = config.getClass().getMethod("getShaderPackName").invoke(config);
-            if (selected instanceof Optional<?> opt)
-                return opt.map(Object::toString).orElse("");
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
-            // Iris changed the internal pack-name getter; OFF is always safe.
-        }
-        return "";
+        // Loaded pack name, not a stale config name. Fail closed on GPU errors.
+        return IrisPackBridge.activePackName();
     }
 
     private static Path shaderpacksDir() {
@@ -137,15 +130,15 @@ public final class LightingCompatibility {
     public static boolean shouldTag() {
         if (!TelescopeSettings.booleanValue(KEY)) return false;
         long now = System.nanoTime();
-        if (lastCheckAt != 0 && now - lastCheckAt < 750_000_000L)
+        if (lastCheckAt != 0 && now - lastCheckAt < 100_000_000L)
             return lastActive;
         synchronized (LOCK) {
             now = System.nanoTime();
-            if (lastCheckAt != 0 && now - lastCheckAt < 750_000_000L)
+            if (lastCheckAt != 0 && now - lastCheckAt < 100_000_000L)
                 return lastActive;
             load();
             String pack = currentIrisPack();
-            boolean valid = !working.get() && simpleFileName(generatedName)
+            boolean valid = simpleFileName(generatedName)
                     && generatedName.equals(pack) && verifyGenerated();
             lastActive = valid;
             lastCheckAt = now;
@@ -167,64 +160,131 @@ public final class LightingCompatibility {
         if (!generatedName.isEmpty()) {
             String active = currentIrisPack();
             if (generatedName.equals(active)) return "Compatible pack selected; lighting OFF";
-            return "Copy ready: select it in Iris to enable";
+            return "Managed copy ready. Turn ON to select it automatically";
         }
         return status;
     }
 
-    public static String setupLabel() {
-        if (working.get()) return "Preparing...";
-        String active = currentIrisPack();
-        if (active.equals(armedSource) && !active.isEmpty()
-                && System.nanoTime() - armedAt < 90_000_000_000L)
-            return "CONFIRM — prepare local copy";
-        return "Prepare compatible copy (review first)";
+    /** One visible player-facing ON/OFF control, with confirmation only
+     * the first time a local copy of that source pack must be created. */
+    public static String mainButtonLabel() {
+        if (working.get()) return "Preparing local copy...";
+        if (TelescopeSettings.booleanValue(KEY)) return "Turn OFF (restore original)";
+        String pack=currentIrisPack();
+        if (pack.equals(armedSource) && !pack.isBlank()
+                && System.nanoTime()-armedAt < 90_000_000_000L)
+            return "CONFIRM — turn ON shadow-free lyrics";
+        return "Turn ON shadow-free lyrics";
     }
 
     public static boolean canPrepare() {
         return !working.get() && isComplementaryUnbound(currentIrisPack());
     }
 
-    /** First press reveals permission/undo information; second confirms. */
-    public static void preparePressed() {
-        if (!canPrepare()) {
-            status = "Select your ORIGINAL Complementary Unbound ZIP in Iris first.";
+    /** Called by the only ON/OFF control. Restoring is immediate. */
+    public static void toggleAutomatic() {
+        if (TelescopeSettings.booleanValue(KEY)) {
+            restore();
             return;
         }
-        String sourceName = currentIrisPack();
-        synchronized (LOCK) {
-            if (!sourceName.equals(armedSource)
-                    || System.nanoTime() - armedAt > 90_000_000_000L) {
-                armedSource = sourceName;
-                armedAt = System.nanoTime();
-                status = "Review: LOCAL copy only. Original unchanged. Modified pack"
-                        + " may have license restrictions; DO NOT redistribute."
-                        + " Click CONFIRM to create. Restore always turns tagging OFF.";
+        if (working.get()) return;
+        load();
+        String current=currentIrisPack();
+        if (current.equals(generatedName) && verifyGenerated()) {
+            TelescopeSettings.setBoolean(KEY,true);
+            lastCheckAt=0;
+            status="Shadow-free compatibility ON (experimental).";
+            return;
+        }
+        if (!isComplementaryUnbound(current)) {
+            status="Select your original Complementary Unbound pack in Iris first.";
+            return;
+        }
+        preparePressed();
+    }
+
+    /** A first-ever modified copy requires an explicit confirmation. A
+     * previously prepared copy for the SAME original ZIP source is reused. */
+    public static void preparePressed() {
+        if (!canPrepare()) {
+            status="Select your original Complementary Unbound ZIP in Iris first.";
+            return;
+        }
+        String source=currentIrisPack();
+        synchronized(LOCK) {
+            boolean alreadyTrusted = source.equals(originalName)
+                    && simpleFileName(generatedName) && verifyGenerated();
+            if (!alreadyTrusted && (!source.equals(armedSource)
+                    || System.nanoTime()-armedAt > 90_000_000_000L)) {
+                armedSource=source;
+                armedAt=System.nanoTime();
+                status="Review: a PRIVATE local copy modifies third-party shader code."
+                        +" The original ZIP is preserved; its license still applies."
+                        +" Shader settings will sync automatically on switching."
+                        +" Click CONFIRM to enable; never redistribute the copy.";
                 return;
             }
-            armedSource = null;
-            if (!working.compareAndSet(false, true)) return;
+            armedSource=null;
+            if (!working.compareAndSet(false,true)) return;
+            cancelPending=false;
         }
         WORKER.execute(() -> {
             try {
-                Prepared result = prepareLocal(sourceName);
-                synchronized (LOCK) {
-                    generatedName = result.outputName;
-                    originalName = sourceName;
-                    preparedSha = result.sourceSha;
-                    packVerified = false;
-                    saveRecord();
-                    status = "Created " + result.outputName
-                            + ". Select it in Iris, then enable here. Undo: Restore original.";
-                    lastCheckAt = 0;
-                }
-            } catch (Exception failure) {
-                status = "Preparation failed; original untouched: " + safeMessage(failure);
-                System.err.println("[Spatial Lyrics] Compatible shaderpack preparation failed: " + failure);
-            } finally {
+                Prepared result=prepareLocal(source);
+                // Copy active original options to INACTIVE derived sidecar.
+                // The copy is private, never overwrites the original.
+                ShaderOptionSync.copy(optionsFor(source),optionsFor(result.outputName),
+                        optionsBackupDir(),null);
+                String originalHash=ShaderOptionSync.fingerprint(optionsFor(source));
+                Minecraft.getInstance().execute(() ->
+                        activatePrepared(source,result,originalHash));
+            } catch(Exception failure){
+                status="Unable to prepare shaderpack; original unchanged: "+safeMessage(failure);
+                System.err.println("[Spatial Lyrics] Shader setup failed: "+failure);
                 working.set(false);
             }
         });
+    }
+
+    /** Called only on Minecraft's client thread after the local worker ends. */
+    private static void activatePrepared(String original,Prepared prepared,String originalHash){
+        try {
+            if (cancelPending)
+                throw new IOException("User cancelled setup before activation");
+            if (!original.equals(currentIrisPack()))
+                throw new IOException("Shaderpack changed while preparing; no switch performed");
+            synchronized(LOCK){
+                generatedName=prepared.outputName;
+                originalName=original;
+                preparedSha=prepared.sourceSha;
+                originalOptionsFingerprint=originalHash;
+                packVerified=false;
+                lastCheckAt=0;
+                saveRecord();
+            }
+            IrisPackBridge.switchTo(prepared.outputName);
+            generatedOptionsFingerprint=ShaderOptionSync.fingerprint(optionsFor(prepared.outputName));
+            saveRecord();
+            TelescopeSettings.setBoolean(KEY,true);
+            lastCheckAt=0;
+            if (!shouldTag()) throw new IOException("The loaded pack did not pass compatibility verification");
+            syncConflict=false;
+            status="ON: automatic Complementary shadow bypass (experimental, verify in-game).";
+        } catch(Exception failure){
+            TelescopeSettings.setBoolean(KEY,false);
+            lastActive=false;
+            lastCheckAt=0;
+            status="Activation failed; original text restored: "+safeMessage(failure);
+            try{
+                if(IrisPackBridge.activePackIs(prepared.outputName))
+                    IrisPackBridge.switchTo(original);
+            }catch(Exception rollbackFailure){
+                status+=". Open Iris to restore the original shaderpack.";
+            }
+            System.err.println("[Spatial Lyrics] Shader activation failed: "+failure);
+        } finally{
+            working.set(false);
+        }
     }
 
     private record Prepared(String outputName, String sourceSha) {}
@@ -266,11 +326,29 @@ public final class LightingCompatibility {
         }
     }
 
+    private static Path optionsFor(String pack) throws IOException {
+        if (!simpleFileName(pack)
+                || !pack.toLowerCase(java.util.Locale.ROOT).endsWith(".zip"))
+            throw new IOException("Unexpected shaderpack options name");
+        Path dir=shaderpacksDir().normalize();
+        Path file=dir.resolve(pack+".txt").normalize();
+        if (!file.getParent().equals(dir))
+            throw new IOException("Unsafe options path");
+        return file;
+    }
+
+    private static Path optionsBackupDir() {
+        return FabricLoader.getInstance().getConfigDir()
+                .resolve("spatial-lyrics").resolve("shader-options-backup");
+    }
+
     private static void saveRecord() throws IOException {
         Properties properties = new Properties();
         properties.setProperty("generated", generatedName);
         properties.setProperty("original", originalName);
         properties.setProperty("sha256", preparedSha);
+        properties.setProperty("originalOptions", originalOptionsFingerprint);
+        properties.setProperty("generatedOptions", generatedOptionsFingerprint);
         Files.createDirectories(RECORD.getParent());
         Path temp = Files.createTempFile(RECORD.getParent(), "spatial-lyrics-light-", ".tmp");
         try {
@@ -300,38 +378,47 @@ public final class LightingCompatibility {
         }
     }
 
-    public static boolean canEnable() {
+    /** Turn OFF tagging before touching disk; even a failed pack switch
+     * cannot leave lyrics emitting the out-of-range sentinel. */
+    public static void restore() {
+        // Also cancel an in-progress worker: it must NOT re-enable after Undo.
+        cancelPending=true;
+        TelescopeSettings.setBoolean(KEY,false);
+        lastActive=false;lastCheckAt=0;
+        armedSource=null;
         load();
-        return !working.get() && simpleFileName(generatedName)
-                && generatedName.equals(currentIrisPack()) && verifyGenerated();
-    }
-
-    public static String enableLabel() {
-        return TelescopeSettings.booleanValue(KEY)
-                ? "Restore original lyric lighting"
-                : "Enable shadow-free lyrics (experimental)";
-    }
-
-    /** True one-click undo: no external pack selection is necessary to remove
-     * the tag. The compatible pack shades all untagged text normally. */
-    public static void enableOrRestore() {
-        if (TelescopeSettings.booleanValue(KEY)) {
-            restore();
-        } else if (canEnable()) {
-            TelescopeSettings.setBoolean(KEY, true);
-            lastCheckAt = 0;
-            status = "Shadow bypass enabled for the matching generated pack.";
-        } else {
-            status = "Not enabled: select the generated compatible pack in Iris.";
+        if (working.get()) {
+            status="Original glyph lighting restored; previous preparation finishing.";
+            return;
+        }
+        if (!generatedName.equals(currentIrisPack()) || !isComplementaryUnbound(originalName)){
+            status="Original lyric lighting restored; selected pack unchanged.";
+            return;
+        }
+        String syncNote="";
+        try {
+            // The compatible pack was active: preserve new in-game shader
+            // option changes in the original inactive pack if unconflicted.
+            ShaderOptionSync.copy(optionsFor(generatedName),optionsFor(originalName),
+                    optionsBackupDir(),originalOptionsFingerprint);
+            originalOptionsFingerprint=ShaderOptionSync.fingerprint(optionsFor(originalName));
+            generatedOptionsFingerprint=ShaderOptionSync.fingerprint(optionsFor(generatedName));
+            saveRecord();
+            syncConflict=false;
+        } catch(IOException failure){
+            syncConflict=true;
+            syncNote=" Settings not overwritten (conflict): "+safeMessage(failure);
+        }
+        try {
+            IrisPackBridge.switchTo(originalName);
+            status="Original Complementary automatically restored."+syncNote;
+        } catch(Exception failure){
+            status="Glyphs restored, but Iris could not switch packs: "
+                    +safeMessage(failure)+". Use Open Iris to select original."+syncNote;
         }
     }
 
-    public static void restore() {
-        TelescopeSettings.setBoolean(KEY, false);
-        lastActive = false;
-        lastCheckAt = 0;
-        status = "Original glyph lighting restored. Existing shaderpack not changed.";
-    }
+    public static void enableOrRestore() { toggleAutomatic(); }
 
     /** Supported Iris API: open the selector; never touch Iris config's setters. */
     public static void openIrisScreen() {
@@ -357,21 +444,22 @@ public final class LightingCompatibility {
 
     public static String notice() {
         load();
-        if (working.get()) return "Preparing a local copy; original unchanged.";
-        if (armedSource != null && armedSource.equals(currentIrisPack())
-                && System.nanoTime() - armedAt < 90_000_000_000L)
-            return "LOCAL PERSONAL COPY ONLY; no redistribution. Original kept."
-                    + " A copy modifies third-party shader code: review its license."
-                    + " Click CONFIRM to create; Restore is always available.";
-        return "Select ORIGINAL Unbound in Iris, click Prepare and confirm,"
-                + " select generated pack in Iris, Enable. Restore = one click."
-                + " Never overwrites or removes original shaderpack.";
+        if (working.get()) return "Preparing/switching internally; original ZIP untouched.";
+        if (armedSource!=null && armedSource.equals(currentIrisPack())
+                && System.nanoTime()-armedAt < 90_000_000_000L)
+            return "Consent: a personal copy modifies shaderpack code; review its license."
+                    +" Original ZIP stays untouched; shader options sync across modes."
+                    +" Press CONFIRM to continue. No redistribution.";
+        return "Single ON/OFF switch. Managed shaderpack, Iris selection and option"
+                +" synchronization are automatic. Restore is always available."
+                +" Experimental for Complementary Unbound only.";
     }
 
     public static String generatedLabel() {
         load();
-        return generatedName.isBlank() ? "No compatible copy prepared"
-                : "Generated: " + generatedName
-                + (originalName.isBlank() ? "" : " (from " + originalName + ")");
+        if (syncConflict) return "Settings conflict: both copies preserved (no overwrite).";
+        if (TelescopeSettings.booleanValue(KEY))
+            return "Managed compatibility active — original ZIP safe.";
+        return originalName.isEmpty() ? "No managed pack yet" : "Original: "+originalName;
     }
 }

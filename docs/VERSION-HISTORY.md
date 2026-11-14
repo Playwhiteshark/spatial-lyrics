@@ -1,3 +1,10 @@
+## v0.1.23 (15 Nov 2026) — one-switch automatic shader compatibility
+
+- Removed user-managed second-pack workflow. Existing Advanced → Lighting now offers **single ON/OFF** action with first-time review/confirm, internally creates/reuses matching managed ZIP, uses Iris 26.3's selector/reload implementation to activate and verify the actual loaded pack, enables glyph tagging only after matching verification, and **automatically restores original** on OFF.
+- Iris stores shader options in `<pack>.zip.txt` sidecars; on explicit switches mirror current pack preferences to the inactive one. A fingerprint check refuses overwriting original options independently changed while managed was active; backups are retained for edited inactive sidecars. The original shaderpack ZIP itself stays untouched. No ongoing background watcher.
+- Iris pack selection is a version-pinned **internal** API (public Iris API does not provide named shaderpack selection) with immediate loaded-pack verification + rollback. Fail-closed on exceptions, fallback renderer, missing files or unsupported Iris.
+- **Experimental** until actual Minecraft 26.3/Complementary Unbound visuals and undo are tested; issue #30 remains open. Other shaderpacks deferred #37.
+
 ## v0.1.22 (15 November 2026) — in-game, reversible Complementary Unbound setup (experimental)
 
 - Converted the external Python-only v0.1.21 developer prototype to an **in-game guided compatibility manager** with existing Advanced controls, a review/confirm local-copy action, Iris shader selection, status, safe-enable gating and **Restore original now** button.

@@ -1,5 +1,14 @@
 # Spatial Lyrics — add-on for Show the Lyrics
 
+## v0.1.23 — one switch, automatic Iris selection and synchronized settings (15 November 2026)
+
+The managed compatibility shaderpack is now an **implementation detail**. In **Show the Lyrics → Advanced → Lighting**, use **Turn ON shadow-free lyrics** and **Turn OFF (restore original)**. No manual ZIP selection, additional Python command, or user-managed settings file. First-time activation uses a two-click **Review → Confirm** because it creates a local derivative of Complementary Unbound. Future activations reuse the managed copy. **Restore original now** remains available as a separate emergency button.
+
+On enabling: the mod prepares/reuses a distinct private copy of the original Complementary Unbound ZIP, copies the original pack's **Iris settings** from `<Original>.zip.txt` to `<Managed>.zip.txt`, asks Iris 26.3 to activate the managed copy, verifies which pack actually loaded, and only then enables the glyph-only shadow-bypass tag. On disabling: tagging stops **first**, the current managed settings are copied back to the original options sidecar if it has not been independently changed, and Iris restores the original shaderpack automatically. Existing settings files receive backups before any overwrite. Settings synchronize **at mode switches**, not by constantly writing to both options files; a conflict is reported instead of overwriting independent edits.
+
+**Engineering caveat:** Iris provides a public active-shader query and reload API but **not** a public method for selecting a shaderpack by name. This feature uses a *version-specific* integration with Iris 26.3's own selection setter, verifies the loaded pack and attempts rollback on error. If Iris changes its implementation, enablement fails closed. The original shaderpack ZIP is never overwritten or redistributed. This is still an **experimental test candidate**, not a confirmed GPU/Complementary visual fix: test sun/tree shadows on the letters, shader compilation, underwater distortion, normal world depth and rollback in-game. The full scope of the planned lighting fix remains [issue #30](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/30).
+
+
 ## v0.1.22 — IN-GAME Complementary Unbound shadow bypass manager (15 Nov 2026)
 
 **Goal:** Stop Complementary Unbound from putting its *own* directional/terrain shadows onto the **actual world lyric glyphs**, not boost a glow halo. The original Show the Lyrics glyph renderer is already Minecraft-fullbright, but shaderpack `DoLighting` can still shadow it. This experiment remains **OFF by default** and **not visually validated in Minecraft/Iris yet**.
