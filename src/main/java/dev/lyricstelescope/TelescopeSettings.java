@@ -57,6 +57,13 @@ public final class TelescopeSettings {
                 try (InputStream input = Files.newInputStream(CONFIG)) { fresh.load(input); }
             }
             boolean upgraded = FlightSettingsMigration.upgrade(fresh);
+            // v0.1.21 allowed an unchecked UV2 override; invalidate ANY prior
+            // opt-in once so the new runtime pack verification is required.
+            if (!Boolean.parseBoolean(fresh.getProperty("lighting.compatibilityGuardApplied", "false"))) {
+                fresh.setProperty("lighting.complementaryUnlitEnabled", "false");
+                fresh.setProperty("lighting.compatibilityGuardApplied", "true");
+                upgraded = true;
+            }
             values.clear();
             values.putAll(fresh);
             loaded = true;
@@ -118,6 +125,7 @@ public final class TelescopeSettings {
     public static synchronized void reset() {
         load();
         DEFAULTS.forEach(values::setProperty);
+        values.setProperty("lighting.compatibilityGuardApplied", "true");
         values.setProperty(FlightSettingsMigration.SKY_UPGRADE_MARKER, "true");
         save();
     }

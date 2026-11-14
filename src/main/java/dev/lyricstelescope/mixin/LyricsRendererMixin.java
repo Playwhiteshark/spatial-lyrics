@@ -8,6 +8,7 @@ import dev.lyricstelescope.TelescopeLogic;
 import dev.lyricstelescope.TelescopeSettings;
 import dev.lyricstelescope.NormalMovementFollow;
 import dev.lyricstelescope.LyricLighting;
+import dev.lyricstelescope.LightingCompatibility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -71,19 +72,12 @@ public abstract class LyricsRendererMixin {
     }
 
     /**
-     * The original renderer already sends fullbright (15728880) for all
-     * text. Only after the user selects a *separate compatible Complementary
-     * pack* do we tag the original text's lightmap UV2 with an otherwise
-     * out-of-range value. The patched pack detects this raw vertex attribute
-     * BEFORE its lightmap normalization clamps it to 1, and skips DoLighting
-     * for those glyph fragments only. Other blocks, particles, entities and
-     * other mods' text remain in the original lighting path.
-     *
-     * No extra glyph render, depth mode change, alpha change, camera movement,
-     * timeline change, shaderpack modifications or HUD overlay.
-     *
-     * If another shaderpack or vanilla is selected, the user MUST leave the
-     * toggle OFF, or unusual UV2 may cause a rendering artifact.
+     * SAFETY: even if v0.1.21 left this toggle persisted, the sentinel only
+     * flows into glyphs if LightingCompatibility verifies (1) Iris actively
+     * uses shaders, (2) Iris's selected pack matches this mod's generated
+     * ZIP, and (3) that ZIP retains the lyric shader marker.
+     * No compatible active pack = EXACT ORIGINAL glyph packed light.
+     * Original font, depth and world-space lyric placement are unmodified.
      */
     @ModifyArg(method = "lambda$render$0",
             at = @At(value = "INVOKE",
@@ -91,7 +85,7 @@ public abstract class LyricsRendererMixin {
                     remap = false),
             index = 6, require = 0, remap = false)
     private static int spatial$markLyricVertices(int packedLight) {
-        return LyricLighting.mark(packedLight, TelescopeSettings.booleanValue("lighting.complementaryUnlitEnabled"));
+        return LyricLighting.mark(packedLight, LightingCompatibility.shouldTag());
     }
 
     @Inject(method = "placeAnchor", at = @At("TAIL"), remap = false)

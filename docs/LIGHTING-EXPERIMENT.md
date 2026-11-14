@@ -1,3 +1,20 @@
+# v0.1.22 — in-game guided compatibility manager (current)
+
+This supersedes the earlier developer CLI instructions below. **Do not tell players to run Python or to edit third-party shader files manually.** In Show the Lyrics → Advanced → Lighting there is a guided **Open Iris → Prepare (review + confirm) → Open Iris/choose generated ZIP → Enable** sequence with a dedicated always-available **Restore original now** control.
+
+### Implementation
+- `LightingCompatibility`: optional Iris presence, public API shader-active check and Iris shader-selector UI. Read-only reflection of the current Iris selected shaderpack name (no internal config writes); if absent, fail closed. Per-instance shaderpacks directory via Iris path reflection/fallback `FabricLoader.getGameDir()/shaderpacks`, not global Windows assumptions. Stores only a minimal generated-file/source record in `config/spatial-lyrics-lighting.properties`.
+- `LocalShaderpackCopy`: bounded ZIP validation, three exact program modifications in a **new uniquely named** ZIP from the user's original, Java-only, async worker to avoid blocking gameplay, atomic temp output, no deletes or overwrites of original archives. `ComplementaryShaderPatch` is the independently tested GLSL transformer.
+- **Safety invariant**: `LyricsRendererMixin` calls `LightingCompatibility.shouldTag()`. It only sends UV2=248/248 if the mod switch is ON, Iris confirms shaders are active, selected pack matches the locally recorded generated name, and the verified file retains the intended marker. All other circumstances return exact upstream UV2=240/240. The legacy v0.1.21 setting is reset OFF once on upgrade. The reader can always press Restore original now without touching a ZIP.
+- **License**: Complementary license 1.7 distinguishes normal use and code modifications. The in-game review discloses modifications and explicitly requires user confirmation; do not redistribute derived shaderpack files and verify the installed pack's terms. No shaderpack sources are committed here.
+
+### Real acceptance (still mandatory)
+- In actual Minecraft 26.3 with Iris and Complementary Unbound: 1) verify matching original ZIP recognised and setup controls work without commands; 2) confirm generated ZIP compiles; 3) compare text in daylight/wall/tree shadows and rotating up/down; 4) confirm terrain remains normally shadowed; 5) verify regular wall-depth occlusion, outline, glow, spyglass/elytra, Test Lab and underwater final distortion; 6) change pack or disable shaders while mode is ON and confirm it returns **immediately to untagged original text**; 7) Restore and reselect original; 8) check performance and logs.
+- If Iris 26.3 doesn't preserve the UV2=248 sentinel, or text runs through an unexpected pass, this won't fix shadows. **No claim of completed visual fix until real gameplay.**
+- A truly shaderpack-independent solution remains [issue #37](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/37). The Iris public API `assignPipeline` is *not* a shortcut: standard glyph vertices and emissive entity vertices use different formats. Don't globally modify text or silently bridge incompatible formats.
+
+---
+
 # v0.1.21 — ACTUAL SHADER-SHADOW BYPASS EXPERIMENT
 
 **Objective:** Complementary Unbound should leave the actual world-space lyric glyphs unshadowed, while lighting other objects normally. v0.1.20's glow-only feature **did not address this** and has been removed.
@@ -18,7 +35,7 @@ Iris's documentation warns that arbitrary new custom core shaders cannot reliabl
 
    Each program adds a flat per-vertex tag read directly from `gl_MultiTexCoord1` **before** the shaderpack's normal `GetLightMapCoordinates()` clamps the UV2 to 0..1. For a tagged glyph, the fragment shader **skips the original `DoLighting` invocation**. All other fragments continue to execute the original call. Fog, alpha, gbuffer outputs, depth test, other render effects, and final underwater distortion are still in their original passes.
 
-### How to make and select the local pack (Windows)
+### Retired developer CLI prototype (v0.1.21 only; NOT the player path)
 
 Close Minecraft first. From the repository folder:
 

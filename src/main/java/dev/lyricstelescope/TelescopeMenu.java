@@ -81,9 +81,41 @@ public final class TelescopeMenu {
 
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.lighting.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
-                        (Supplier<String>) () -> "Remove shader-calculated shadows ON THE LYRICS using a separate, patched Complementary shaderpack copy. Requires BOTH mod toggle and patched pack; OFF = exact original text."));
-                addToggle(combined, fieldFactory, toggleConstructor,
-                        "lighting.complementaryUnlitEnabled", "complementaryUnlit");
+                        (Supplier<String>) LightingCompatibility::notice));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) () -> "Iris: " + LightingCompatibility.currentPackLabel()));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) LightingCompatibility::generatedLabel));
+                combined.add(noteType.getConstructor(Supplier.class).newInstance(
+                        (Supplier<String>) LightingCompatibility::stateLabel));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.lighting.iris",
+                        (Supplier<String>) () -> "Shader selection",
+                        (Supplier<String>) () -> "Open Iris",
+                        (BooleanSupplier) () -> true,
+                        (Runnable) LightingCompatibility::openIrisScreen));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.lighting.prepare",
+                        (Supplier<String>) () -> "Make reversible local copy",
+                        (Supplier<String>) LightingCompatibility::setupLabel,
+                        (BooleanSupplier) LightingCompatibility::canPrepare,
+                        (Runnable) LightingCompatibility::preparePressed));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.lighting.enable",
+                        (Supplier<String>) () -> "Shadow-free lyrics",
+                        (Supplier<String>) LightingCompatibility::enableLabel,
+                        (BooleanSupplier) () -> TelescopeSettings.booleanValue("lighting.complementaryUnlitEnabled") || LightingCompatibility.canEnable(),
+                        (Runnable) LightingCompatibility::enableOrRestore));
+                combined.add(buttonType.getConstructor(String.class, Supplier.class, Supplier.class,
+                        BooleanSupplier.class, Runnable.class).newInstance(
+                        "showlyrics_telescope.lighting.restore",
+                        (Supplier<String>) () -> "Safety / undo",
+                        (Supplier<String>) () -> "Restore original now",
+                        (BooleanSupplier) () -> true,
+                        (Runnable) LightingCompatibility::restore));
                 combined.add(headerType.getConstructor(String.class).newInstance("showlyrics_telescope.motion.header"));
                 combined.add(noteType.getConstructor(Supplier.class).newInstance(
                         (Supplier<String>) () -> "Opt-in LOCAL recording; positions relative to session start. 20 Hz physics, frame and 2 Hz environment samples."));

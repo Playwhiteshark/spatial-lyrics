@@ -1,3 +1,10 @@
+## v0.1.22 (15 November 2026) — in-game, reversible Complementary Unbound setup (experimental)
+
+- Converted the external Python-only v0.1.21 developer prototype to an **in-game guided compatibility manager** with existing Advanced controls, a review/confirm local-copy action, Iris shader selection, status, safe-enable gating and **Restore original now** button.
+- New locally generated ZIP built from the user's original **only on explicit confirmation**, in a bounded Java worker; the original ZIP is never modified or deleted. Minimal config records generated filename and SHA-256 source. No bundling, download or redistribution of Complementary code.
+- Safety: tagged glyph lightmap UV2=248/248 is emitted **only** while the switch is enabled and Iris is actively using the exact locally verified generated pack. Unknown packs, shader-off, missing archives and unsupported Iris APIs automatically use original fullbright UV2=240/240. Legacy toggle resets to OFF once on upgrade.
+- No runtime proof of shadow removal yet; in-game Iris/Complementary shader compile and screenshot acceptance required. User-visible normal playback unaffected when disabled. Native all-shader backend tracked separately in #37.
+
 ## v0.1.21 (15 November 2026) — Complementary-specific lyric shadow bypass (EXPERIMENTAL)
 
 - Corrected the earlier implementation mistake: remove v0.1.20 **Enhanced lyric glow** option, which never prevented shader-cast shadows on the letters. New explicit opt-in `lighting.complementaryUnlitEnabled`, default OFF.

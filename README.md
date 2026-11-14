@@ -1,19 +1,22 @@
 # Spatial Lyrics — add-on for Show the Lyrics
 
-## v0.1.21 — targeted Complementary shadow bypass experiment (15 November 2026)
+## v0.1.22 — IN-GAME Complementary Unbound shadow bypass manager (15 Nov 2026)
 
-**Correct goal:** Prevent Complementary Unbound from applying **sun angle, directional lighting and block shadows to the actual glyph pixels**, not merely make a glow halo brighter. The v0.1.20 glow-assist option was a misunderstanding and has been **removed**.
+**Goal:** Stop Complementary Unbound from putting its *own* directional/terrain shadows onto the **actual world lyric glyphs**, not boost a glow halo. The original Show the Lyrics glyph renderer is already Minecraft-fullbright, but shaderpack `DoLighting` can still shadow it. This experiment remains **OFF by default** and **not visually validated in Minecraft/Iris yet**.
 
-The original Show the Lyrics 2.0.2 glyphs already use packed fullbright (0x00F000F0), which does not bypass shader-pack DoLighting. This version adds a **disabled-by-default** compatibility setting under **Show the Lyrics → Advanced → Lighting → Complementary: ignore shadows on lyrics (experimental)**.
+**No command line or external Python required.** In **Show the Lyrics → Advanced → Lighting**:
 
-To use it, you must FIRST generate a **separate copy** of your own Complementary Unbound shaderpack with `python scripts/make_complementary_lyrics_unlit.py "<original Complementary Unbound.zip>"`; select the generated `-SpatialLyricsUnlit.zip` in Iris and THEN enable the mod's compatibility toggle.
+1. Press **Open Iris** and select your **original Complementary Unbound ZIP** (the currently installed pack). Return to the Show the Lyrics Advanced menu.
+2. Press **Prepare compatible copy**. The first click describes the third-party license limitations and what will be changed. Only a second **CONFIRM** creates a **separate local copy** in this Minecraft instance's shaderpacks folder. The original ZIP is not overwritten, deleted or redistributed.
+3. Press **Open Iris** again, select the newly listed `SpatialLyrics-Unlit-<hash>.zip`, and Apply. Return to the Advanced menu.
+4. Once Iris is actively using that exact generated and verified copy, press **Enable shadow-free lyrics (experimental)**. Only now are the original lyrics tagged at submission time and the compatible shaderpack allowed to bypass its `DoLighting` calculations **on those glyphs only**.
+5. **Undo at any time with the always-available `Restore original now` button.** The mod immediately stops tagging glyphs, even if the modified pack remains selected, so letters use their normal lighting. You can also select the original Unbound ZIP again through Iris. Neither action deletes or modifies either pack.
 
-While the toggle is ON, only the original Show the Lyrics glyph packed-light argument is changed from 240/240 to a reserved 248/248 tag. The locally generated Complementary copy detects that tag **before its normal lightmap clamp** and skips its `DoLighting` calculation only for those glyph fragments. It retains the original world-space text submission, position, size, color/alpha, normal depth test, fog processing and Complementary's final underwater distortion. No second renderer, HUD overlay, modification of other scene objects, modification of the ORIGINAL zip, or redistribution of shaderpack assets.
+**Safety:** When Iris is absent, shaders are disabled, the active pack changes, the generated pack is missing/altered, or the Iris active-pack API is incompatible, the tagged-lightmap feature **automatically falls back to ORIGINAL rendering**. v0.1.21's old toggle is reset to OFF on upgrade. The mod doesn't edit Iris configuration or switch packs through unsupported private methods. It uses Iris's official shader selector, and reads the currently selected pack name **read-only** for gating. No network downloads or ZIP changes without explicit two-step user confirmation.
 
-**Important:** This is a source-tested experimental compatibility patch, not in-game verified. It assumes the original glyphs are drawn by one of the patched `gbuffers_{textured,entities,block}` programs and that Iris preserves UV2=248. If either assumption fails, the shadows may persist or text may appear wrong. When using the unmodified Complementary, a different shaderpack, or shaderpack OFF, switch the toggle back **OFF**. If it fails, revert to original zip+OFF; see `docs/LIGHTING-EXPERIMENT.md`. The shaderpack's licence/terms remain the user's responsibility for local derivative copies.
+**Limitations:** Complementary's license may restrict modifications to pack code. This workflow is for a user's **local personal copy only**, subject to their installed license; **do not redistribute** the derived ZIP. This is a source-tested *compatibility candidate*, not proof the pixel shadows are removed: the precise Iris UV2 tag route and shaderprogram need real in-game testing. If the effect is absent or shader compilation fails, press Restore and switch back to the original pack. See [lighting implementation and test matrix](docs/LIGHTING-EXPERIMENT.md). The original `scripts/make_complementary_lyrics_unlit.py` remains developer-only legacy tooling and is **not part of the player setup**.
 
-Issue #30 is **not closed** until Complementary Unbound runtime and screenshot testing confirms the targeted shadows are actually gone.
-
+Related: [actual light issue #30](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/30), [in-game UX #36](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/36), [other shaders later #37](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/37). V0.1.18 placement, v0.1.19 recorder and original lyric timing are unchanged.
 
 An **experimental, client-only Fabric add-on** for Minecraft Java Edition **26.3**, designed to extend **Show the Lyrics 2.0.2+26.3** without replacing its Spotify integration, song timing, GUI, animations or GPU text renderer.
 

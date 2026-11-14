@@ -1,3 +1,12 @@
+## v0.1.22 — production UX guardrails for experimental Complementary fix
+
+- **No terminal commands** for players. In original Show the Lyrics → Advanced, `LightingCompatibility` supplies live status, official Iris selector, two-step explicit consent to prepare local shaderpack copy, verified activation and always-available **Restore original now** button.
+- `LocalShaderpackCopy` uses standard Java ZIP APIs only, validates expected three Complementary shaders and source signatures, bounded sizes, separate temp/new ZIP, non-overwrite. Do not place any Complementary source, modified ZIP or copyrighted assets in this repository or release. Local personal copies may still be restricted by installed pack license; clearly disclose and require consent.
+- Crucial: `LightingCompatibility.shouldTag()` must return false when any of these fail: add-on opt-in is OFF, Iris not present, Iris shader pipeline not actively using a pack, selected pack name cannot be read, selected name doesn't match this mod's generated name, or generated ZIP missing/tampered. No UV2=248 with unpatched shaders.
+- The original legacy v0.1.21 `lighting.complementaryUnlitEnabled` state must reset once to OFF for safety on first v0.1.22 config read. Restore original always directly sets OFF and is available even after failed setup. Do not mutate Iris's config or original shaderpack ZIP; use Iris public `openMainIrisScreenObj` for user selection.
+- **This is NOT a visually proven fix**: v0.1.22 Java tests and source binary verification don't validate GPU UV transport or Complementary GLSL under real Iris. Keep #30 open until video/screenshot proving no shadows on actual glyphs, world shadows intact, depth and underwater refraction preserved. Other shaderpacks explicitly deferred to #37.
+- The 26.3 public `IrisApi.assignPipeline` only maps to existing shader keys; GLYPH and ENTITY formats differ. Don't globally reroute all font pipelines to emissive entities without a safe glyph-format conversion + runtime proof.
+
 ## v0.1.21 — target Complementary shadow removal, NOT lyric glow
 
 - The previous v0.1.20 "Enhanced lyric glow" was explicitly rejected by the user because it did not fix shadows DARKENING THE ACTUAL LETTERS. Remove its menu option and original GlowLetters hook. **Correct objective:** make text physically unlit by Complementary's `DoLighting`, without disabling world shadows for normal geometry, moving glyphs, losing wall occlusion, or losing underwater final-pass wobble.
