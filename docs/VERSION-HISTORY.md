@@ -3,26 +3,26 @@
 - Removed user-managed second-pack workflow. Existing Advanced → Lighting now offers **single ON/OFF** action with first-time review/confirm, internally creates/reuses matching managed ZIP, uses Iris 26.3's selector/reload implementation to activate and verify the actual loaded pack, enables glyph tagging only after matching verification, and **automatically restores original** on OFF.
 - Iris stores shader options in `<pack>.zip.txt` sidecars; on explicit switches mirror current pack preferences to the inactive one. A fingerprint check refuses overwriting original options independently changed while managed was active; backups are retained for edited inactive sidecars. The original shaderpack ZIP itself stays untouched. No ongoing background watcher.
 - Iris pack selection is a version-pinned **internal** API (public Iris API does not provide named shaderpack selection) with immediate loaded-pack verification + rollback. Fail-closed on exceptions, fallback renderer, missing files or unsupported Iris.
-- **Experimental** until actual Minecraft 26.3/Complementary Unbound visuals and undo are tested; issue #30 remains open. Other shaderpacks deferred #37.
+- **Experimental** until actual Minecraft 26.3/Complementary Unbound visuals and undo are tested; issue #7 remains open. Other shaderpacks deferred #11.
 
 ## v0.1.22 (15 November 2026) — in-game, reversible Complementary Unbound setup (experimental)
 
 - Converted the external Python-only v0.1.21 developer prototype to an **in-game guided compatibility manager** with existing Advanced controls, a review/confirm local-copy action, Iris shader selection, status, safe-enable gating and **Restore original now** button.
 - New locally generated ZIP built from the user's original **only on explicit confirmation**, in a bounded Java worker; the original ZIP is never modified or deleted. Minimal config records generated filename and SHA-256 source. No bundling, download or redistribution of Complementary code.
 - Safety: tagged glyph lightmap UV2=248/248 is emitted **only** while the switch is enabled and Iris is actively using the exact locally verified generated pack. Unknown packs, shader-off, missing archives and unsupported Iris APIs automatically use original fullbright UV2=240/240. Legacy toggle resets to OFF once on upgrade.
-- No runtime proof of shadow removal yet; in-game Iris/Complementary shader compile and screenshot acceptance required. User-visible normal playback unaffected when disabled. Native all-shader backend tracked separately in #37.
+- No runtime proof of shadow removal yet; in-game Iris/Complementary shader compile and screenshot acceptance required. User-visible normal playback unaffected when disabled. Native all-shader backend tracked separately in #11.
 
 ## v0.1.21 (15 November 2026) — Complementary-specific lyric shadow bypass (EXPERIMENTAL)
 
 - Corrected the earlier implementation mistake: remove v0.1.20 **Enhanced lyric glow** option, which never prevented shader-cast shadows on the letters. New explicit opt-in `lighting.complementaryUnlitEnabled`, default OFF.
 - When enabled, tag only original Show the Lyrics text through a UV2 lightmap marker at its original glyph submission; an optional, separately generated local shaderpack copy detects that marker and skips Complementary `DoLighting` on glyphs only.
 - Safe local generator `scripts/make_complementary_lyrics_unlit.py` modifies exactly three shader programs in a NEW ZIP copy, never alters the input pack or distributes licensed shader code. Restore original pack+toggle OFF to return to normal.
-- CI/JUnit/synthetic-pack tests and actual in-game UV2 transport/Composite acceptance needed. Underwater distortion, depth/occlusion and placement must remain as v0.1.19. Issue #30 remains open pending screenshot validation.
+- CI/JUnit/synthetic-pack tests and actual in-game UV2 transport/Composite acceptance needed. Underwater distortion, depth/occlusion and placement must remain as v0.1.19. Issue #7 remains open pending screenshot validation.
 
 ## v0.1.20 (experimental, 15 November 2026)
 
 - Added a default-off **Enhanced lyric glow** toggle in the original Advanced page. This reuses the pinned original world-space glow pass and adjusts only its input gain when enabled. Off = byte-identical original argument; no second renderer or text copy. Preserves 0.1.19 recorder.
-- Important finding: original Show the Lyrics 2.0.2 already submits text at packed fullbright (15728880). This cannot solve shaderpack directional sunlight/shadows; no fake fullbright override implemented. A *true* unlit material fix remains issue #30, awaiting in-game and shader pipeline validation.
+- Important finding: original Show the Lyrics 2.0.2 already submits text at packed fullbright (15728880). This cannot solve shaderpack directional sunlight/shadows; no fake fullbright override implemented. A *true* unlit material fix remains issue #7, awaiting in-game and shader pipeline validation.
 - Test using Complementary Unbound day/night/caves/shader-off/underwater/walls; inspect whether the original glow path is active under shaders.
 
 ## v0.1.12 — scoped elytra approach-size guard (candidate, 10 November 2026)
@@ -37,9 +37,9 @@ The mechanism is proven algebraically by our own renderer code; **full gameplay 
 
 ## v0.1.11 — rollback of v0.1.10 experiment (10 November 2026)
 
-**At user request, revert the circular 64-position generator and read-only generator preview.** The user decided to leave the remaining centre/frame-space concern for later predictive positioning rather than keep iterating fixed offsets. Restore all affected runtime Java files and JUnit generator tests **exactly to the v0.1.9 commit** `eb6b575689e5cb11906d5a2b2ac34e2cd275ef53`; remove the v0.1.10-only `DistributionPreviewScreen` and its menu button. The **normal Show the Lyrics placement was never changed** by v0.1.10, and the world-space Test Lab stays in place.
+**At user request, revert the circular 64-position generator and read-only generator preview.** The user decided to leave the remaining centre/frame-space concern for later predictive positioning rather than keep iterating fixed offsets. Restore all affected runtime Java files and JUnit generator tests **exactly to the v0.1.9 commit** `9daf4c0c2eb27febe82da9b3d4b8c1df3346ab25`; remove the v0.1.10-only `DistributionPreviewScreen` and its menu button. The **normal Show the Lyrics placement was never changed** by v0.1.10, and the world-space Test Lab stays in place.
 
-The original v0.1.10 implementation remains fully recoverable as [PR #18](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/pull/18) and source commit `6c46a09e9c55e9b036a0744947c02f7d0b136816`. This rollback is a **forward commit** that preserves history, not a reset. v0.1.11's version number prevents accidental reuse of the earlier v0.1.9 artifact.
+The original v0.1.10 implementation remains fully recoverable as PR show-the-lyrics-upgrade#18 and source commit `ed7d348b395e35b0d940e3aa77ce6e1cc8cec11e`. This rollback is a **forward commit** that preserves history, not a reset. v0.1.11's version number prevents accidental reuse of the earlier v0.1.9 artifact.
 
 No new gameplay features, elytra corrections, new GUI diagnostics or predictive placement are included. Clean full-source Gradle/Java25 CI is required; no user testing of unrelated already-working features. If visual distribution remains centre-biased, that is understood and deliberately **deferred to the predictive placement issue** rather than marked fixed.
 
@@ -71,7 +71,7 @@ JUnit checks constrain the eight-line cycle to balanced upper/lower positions, n
 
 ## Full-source migration candidate — NOT a historical release
 
-On **9 November 2026**, [PR #16](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/pull/16) replaced the missing original renderer and binary-patched Mixin with independent Java sources, and migrated all current v0.1.7 code to Fabric Loom 1.19.4 / Gradle 9.9.0 / Java25. The new candidate version is **`0.1.8-source-candidate`** solely to distinguish its build from user-tested v0.1.7. No lyric-placement or Test Lab feature change is intended.
+On **9 November 2026**, PR show-the-lyrics-upgrade#16 replaced the missing original renderer and binary-patched Mixin with independent Java sources, and migrated all current v0.1.7 code to Fabric Loom 1.19.4 / Gradle 9.9.0 / Java25. The new candidate version is **`0.1.8-source-candidate`** solely to distinguish its build from user-tested v0.1.7. No lyric-placement or Test Lab feature change is intended.
 
 The source build no longer requires `buildtools/legacy-0.1.0.jar`, repair-kit source stubs, a local Minecraft checkout or any other private compiled add-on. The public original Show the Lyrics 2.0.2 Fabric dependency is resolved externally through CurseMaven `1707626:9466706` and is not bundled. CI enforces source-only inputs and absence of upstream/stub classes in the final artifact.
 
@@ -99,7 +99,7 @@ The v0.1.0–v0.1.3 hashes came from retained original JARs on 7 November; v0.1.
 - The final JAR adds only `TestLab.class` and `TestLabPreviewMixin.class`, and updates menu, translations and metadata/mixin config. Original independent `TelescopeLogic`, `TelescopeLineGate`, `SpyglassPlacement`, `LinePresentationState`, and five-hook `LyricsRendererMixin` are **byte-for-byte identical** to v0.1.6.
 - Isolated unit tests for 8 unique lines and clock looping (1s/2s/4s), current-world checks, start/stop, restoration of previous demo flag, no-world refusal and menu controls pass. Original upstream class names/method signatures were checked from the user's separately provided original 2.0.2+26.3 JAR. JAR archive integrity / no upstream or stub classes verified. **No live Minecraft runtime test performed.**
 - Built test artifact `Spatial-Lyrics-v0.1.7-Fabric-26.3.jar`, **30,053 bytes**, SHA-256 `3ce2d21a850fa8522423b655f735998146644a29f376253a06acebd358e218b2`. Compiled files are not committed to Git.
-- **Not implemented:** vertical distribution rebalance (#5), scoped elytra text growth (#6), future predictor (#2), a separate debug overlay, step-through test UI, or changes to existing rendering settings.
+- **Not implemented:** vertical distribution rebalance (show-the-lyrics-upgrade#5), scoped elytra text growth (#3), future predictor (#1), a separate debug overlay, step-through test UI, or changes to existing rendering settings.
 
 ### v0.1.6 — varied spyglass world-anchor positions (9 November 2026)
 
@@ -109,8 +109,8 @@ The v0.1.0–v0.1.3 hashes came from retained original JARs on 7 November; v0.1.
 - **Isolated tests passed**: `MenuTest` (2 switches, 5 sliders, reset), `SpyglassPlacementTest` (0% fallback, bounded deterministic varied choice), `LinePresentationStateTest` (unchanged lock), `SettingsUpgradeTest` (old config preserved), and `SpyglassOnlyGateTest` (disabled experiments). Current five-hook repair script was rebuilt and compared against packaged add-on; a stale v0.1.2 three-hook script was explicitly detected as unsafe. `tests/verify_jar.py` now rejects stale/unpatched Mixin JARs.
 - Final source-build artifact **25,385 bytes**, SHA-256 `59c875fbbdb8fbd48d4d78a4dcbedbb15294e9aac85f467b7f43cc9f5f241781`. Compiled JAR not committed to Git. **No Minecraft gameplay testing has been confirmed.**
 - **User gameplay report (9 November evening):** World anchoring was already good and is still good. 70% variety gives visibly better whole-line positions; 0% correctly restores centred appearance; the earlier per-lyric transition lock still works. The user observes a vertical centre bias, which is consistent with the deterministic eight-point pattern (three of eight pitch offsets at 70% are within ±0.3°). This is a **partial success requiring placement distribution refinement**, not an untested build or a full closure. Avoid repeatedly asking to test unrelated accepted behaviour.
-- **Next separate testing utility:** original upstream `PreviewState.setDemo(true)` can inject synthetic lyrics into the real 3D renderer without music (four lines at 4s spacing). Plan a client-only Test Lab with optional 1s/2s/4s intervals and explicit Start/Stop; see [issue #13](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/13). No Test Lab code is in v0.1.6.
-- **NOT included**: the scoped elytra text-growth issue (#6), normal flight HUD-like appearance, gaze/travel prediction, offscreen retry, cave rescue, on-foot follow or depth-test changes. Keep those separate and do not label them resolved by this JAR.
+- **Next separate testing utility:** original upstream `PreviewState.setDemo(true)` can inject synthetic lyrics into the real 3D renderer without music (four lines at 4s spacing). Plan a client-only Test Lab with optional 1s/2s/4s intervals and explicit Start/Stop; see issue show-the-lyrics-upgrade#13. No Test Lab code is in v0.1.6.
+- **NOT included**: the scoped elytra text-growth issue (#3), normal flight HUD-like appearance, gaze/travel prediction, offscreen retry, cave rescue, on-foot follow or depth-test changes. Keep those separate and do not label them resolved by this JAR.
 
 ### v0.1.5 — Spatial Lyrics focused baseline (9 November 2026)
 

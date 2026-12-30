@@ -27,7 +27,7 @@
 5. Toggle **Earlier follow while running** off and repeat. This restores the exact upstream follow curve (zero under 7 blocks/s). You may adjust the new threshold between 2.0 and 7.0 to find a comfortable start without changing your original 80% slider.
 6. **Regression: test elytra both scoped and unscoped**, at different flight speeds, and compare with v0.1.16. The hook checks `isFallFlying` and skips all corrections; prior flight following, size and anchor behaviour must be visually identical. Also briefly test passenger and spyglass modes.
 
-**Not covered:** compact physical size/distance of normal flight text, future predictive layout #2 or unscoped pitch/verticality #23. CI compile and numerical tests alone do not verify runtime appearance.
+**Not covered:** compact physical size/distance of normal flight text, future predictive layout #1 or unscoped pitch/verticality #5. CI compile and numerical tests alone do not verify runtime appearance.
 
 ---
 
@@ -44,7 +44,7 @@
 4. At a stationary camera position, rotate the view: the lyrics must move naturally relative to your view in *both* chosen modes. Translation is the only input to Strong's follow motion. Switching settings mid-line must not teleport an existing lyric.
 5. Look at completely open sky with World-fixed selected at 384, then 512 blocks. If a distant lyric disappears or becomes clipped by far-plane/render-distance limits or shaders, report that separately; adjust the existing sky slider down without changing text size. The distant anchor setting won't override closer raycast hits.
 
-**Decision inputs** are deliberately simple and instantaneous: anchor distance and 3D player velocity; no predictive history, terrain scan or lyric-delay mechanism. The selector resolves `AUTO` to one concrete mode once at creation. No change to original unscoped horizontal-only vertical gaze (deferred #23), original SCATTER/LINES engine, original shader pipeline or lyrics/test lab. Build tests verify selection, migration and existing size math, but in-game acceptance remains required.
+**Decision inputs** are deliberately simple and instantaneous: anchor distance and 3D player velocity; no predictive history, terrain scan or lyric-delay mechanism. The selector resolves `AUTO` to one concrete mode once at creation. No change to original unscoped horizontal-only vertical gaze (deferred #5), original SCATTER/LINES engine, original shader pipeline or lyrics/test lab. Build tests verify selection, migration and existing size math, but in-game acceptance remains required.
 
 ---
 
@@ -58,7 +58,7 @@
 3. Compare with **Strong follow** and **Adaptive hybrid** from the same menu: their approach size guard and camera-relative render proxy remain identical to 0.1.14. Their initial apparent size should still reflect 102 blocks. Don't judge Hybrid's strange behaviour yet; it has deliberately not been modified.
 4. Check for a new effect of physically rendering at the far anchor: distant lyrics may be clipped, occluded or culled differently from their 64-block proxy versions. Report this separately if it occurs. You can restore 0.1.14 to compare.
 
-**Implementation boundary:** original external renderer, layout, position scattering, saved settings, 102 apparent distance, font scale, shader pipeline, normal-mode verticality #23, and test lab untouched. No new mode setting needed. Java25/Gradle build, JUnit and JAR-ownership checks are structural evidence; the World-fixed real-world rendering comparison still requires an in-game observation.
+**Implementation boundary:** original external renderer, layout, position scattering, saved settings, 102 apparent distance, font scale, shader pipeline, normal-mode verticality #5, and test lab untouched. No new mode setting needed. Java25/Gradle build, JUnit and JAR-ownership checks are structural evidence; the World-fixed real-world rendering comparison still requires an in-game observation.
 
 ---
 
@@ -78,7 +78,7 @@ The mode choice is stored in `config/showlyrics-telescope.properties` as `spygla
 
 **Important rotation-only check:** While gliding, pause camera translation if possible (or test from still position in an eligible flight situation), then turn camera left/right/up/down. The lyric must move *on screen* in the natural opposite direction, and the world anchor must **never follow the turn** in any mode. The hybrid policy uses a creation-time quaternion frozen for the whole lyric, and its correction is only called when the camera's *position* has changed. Changing the mode mid-line should not teleport the existing lyric: it takes effect on the next lyric.
 
-**Not part of this change:** font size, 102 apparent-distance behavior, v0.1.12 approach-size guard, v0.1.13 initial-size normalization, original unscoped renderer, normal pitch/verticality issue #23, spyglass line-position generator, Test Lab, or shaders. No new 3D renderer. Ground/normal mode unaffected.
+**Not part of this change:** font size, 102 apparent-distance behavior, v0.1.12 approach-size guard, v0.1.13 initial-size normalization, original unscoped renderer, normal pitch/verticality issue #5, spyglass line-position generator, Test Lab, or shaders. No new 3D renderer. Ground/normal mode unaffected.
 
 The hybrid is a **bounded angular-drift policy, not a complete glyph-width or exact spyglass-aperture clipping solver**. In-game judgment is needed for the default 1° threshold and the closest terrain cases.
 
@@ -120,7 +120,7 @@ CI checks a pure-math scale invariant and original ground calculation. Real in-g
 
 **No new feature acceptance required.** User explicitly withdrew the request for full-disk scattering and a separate generator-only preview; retain the old experiment in Git history. The active code restores the existing v0.1.9 Spyglass Mode positioning, menu, line gate and tests verbatim. The original Show the Lyrics normal placement system, existing in-world Test Lab, source build, renderer and transition lock are unchanged.
 
-- Source verification: compare restored files with commit `eb6b575689e5cb11906d5a2b2ac34e2cd275ef53`; the distribution preview class should not be in the build.
+- Source verification: compare restored files with commit `9daf4c0c2eb27febe82da9b3d4b8c1df3346ab25`; the distribution preview class should not be in the build.
 - Build with clean Gradle/Fabric/Java25 CI and verify mod ID/version `0.1.11`.
 - If the user installs the candidate, no lengthy lyric testing: simply check that the **Distribution preview button is absent** and the original in-world Test Lab remains accessible.
 - Do not retest unrelated world anchoring, songs, transitions, normal lyric placement, elytra or shader details. Leave positioning as-is pending later prediction development.
@@ -194,7 +194,7 @@ This version does **not** fix the v0.1.6 vertical middle bias or elytra ballooni
 6. **Light compatibility:** quick check of upstream SCATTER (text layout stays selected) and one See Through Walls setting, only for regressions. Do not require full multi-mode support in this change.
 7. **Elytra observation only:** giant scoped text on approach may still happen; **v0.1.6 deliberately does not fix or modify elytra behaviour**.
 
-If any runtime error, provide `.minecraft\\logs\\latest.log` and restore v0.1.5 (or known user-confirmed v0.1.1). Do not alter multiple settings while diagnosing. After accepting #5, begin a **separate** v0.1.7 candidate for elytra near-anchor/size safety (#6) only. Flight-path-aware prediction comes later.
+If any runtime error, provide `.minecraft\\logs\\latest.log` and restore v0.1.5 (or known user-confirmed v0.1.1). Do not alter multiple settings while diagnosing. After accepting show-the-lyrics-upgrade#5, begin a **separate** v0.1.7 candidate for elytra near-anchor/size safety (#3) only. Flight-path-aware prediction comes later.
 
 ---
 
@@ -203,7 +203,7 @@ If any runtime error, provide `.minecraft\\logs\\latest.log` and restore v0.1.5 
 **User config supplied 9 November 2026:** the two actual config files are now available to the analysis and key values are documented in [DEVELOPMENT-BASELINE.md](../docs/DEVELOPMENT-BASELINE.md). Primary profile: upstream `LINES`, distance 15, side spread 50, speed lead 2, anchor follow 1, keep-on-screen ON, see-through ON, font scale 1.25; add-on sky 192, proxy 64, apparent 102, offset 0.35, per-line lock ON. **Do not ask for screenshots merely to recover these values**. Current installed add-on version and real v0.1.5 gameplay results remain unconfirmed. Never collect tokens or secrets from configs.
 
 1. **Usual LINES, normal view:** play several new lyrics while standing and moving. Record whether the *whole line's screen/world anchor* varies naturally from lyric to lyric. This is **not** a SCATTER-layout test.
-2. **Usual LINES, spyglass view:** play successive new lyrics while scoped in an open area. Observe whether each whole line consistently appears under the crosshair, despite upstream LINES layout being unchanged. Preserve snapshots for anchor diversity before implementing issue #5.
+2. **Usual LINES, spyglass view:** play successive new lyrics while scoped in an open area. Observe whether each whole line consistently appears under the crosshair, despite upstream LINES layout being unchanged. Preserve snapshots for anchor diversity before implementing issue show-the-lyrics-upgrade#5.
 3. **Current transition lock:** raise and lower spyglass mid-lyric in each direction; observe whether the current text's form/animation stays stable until the next lyric.
 4. **Elytra diagnosis:** same settings and similar scene, compare grounded scoped, gliding unscoped, gliding scoped and changing scope mid-flight. Note how far away words appear, whether they are world-stationary, and whether they balloon when approaching. Do not assume normal speed-lead is the complete cause.
 5. **Light non-primary compatibility:** quick check original SCATTER and one other original visibility/motion setting only for regressions. Don't redesign around these configurations before the main LINES case works.

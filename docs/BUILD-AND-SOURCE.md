@@ -36,4 +36,4 @@ The original renderer has a **private nested CameraView record**. \`src/compileO
 
 Current user-tested gameplay **v0.1.7** remains the reference: LINES original layout, world-stationary spyglass anchors, current position variety and 0% fallback, per-lyric presentation lock, and synthetic in-world Test Lab. The source migration intentionally does not change elytra scaling, vertical distribution, cave rescue, on-foot follow, or predictive placement.
 
-The compiled original v0.1.0–v0.1.7 binary history is retained as **version/hash/provenance documentation and Git history**, not current build inputs. Do not use historical source repair kits to build new releases. This isolated architectural migration is tracked in issue #1 and PR #16.
+The compiled original v0.1.0–v0.1.7 binary history is retained as **version/hash/provenance documentation and Git history**, not current build inputs. Do not use historical source repair kits to build new releases. This isolated architectural migration is tracked in issue show-the-lyrics-upgrade#1 and PR show-the-lyrics-upgrade#16.

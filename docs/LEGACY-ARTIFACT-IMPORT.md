@@ -13,7 +13,7 @@ The original **Show the Lyrics** JAR is **not** included. Its All-Rights-Reserve
 
 The archive was generated during the original migration conversation. **It is intentionally not uploaded into GitHub.** The user explicitly prefers keeping historical **functionality, bugs, fixes and validation history** rather than versioned compiled releases in the source repository. The exact version notes and hashes are in [VERSION-HISTORY.md](VERSION-HISTORY.md) and [history/versions.json](../history/versions.json).
 
-This document serves only as a developer recovery path for the **old, incomplete source build**. The full-source Fabric Loom/JDK25 build now replaces this historical process; see [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1).
+This document serves only as a developer recovery path for the **old, incomplete source build**. The full-source Fabric Loom/JDK25 build now replaces this historical process; see issue show-the-lyrics-upgrade#1.
 
 ## Import from a local archive
 

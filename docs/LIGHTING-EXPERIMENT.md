@@ -6,7 +6,7 @@
 
 **Settings:** Iris source confirms each shaderpack has an adjacent `ZIP_NAME.zip.txt` options sidecar. The active pack is source-of-truth: original→generated immediately before enabling, generated→original on disable. Existing destination options are backed up first in `config/spatial-lyrics/shader-options-backup`; verify original sidecar unchanged since activation before copying back, and decline clobbering independent edits. Settings are synchronized **at switching boundaries**, not continuously while modes are unchanged. No shaderpack `.zip` is overwritten, moved or deleted.
 
-**Runtime status still experimental:** no live GPU verification that 248/248 UV2 reaches the intended Complementary shader path; no proof of shadow-free glyph pixels, correct underwater distortion or depth occlusion. Keep #30 open. The local user-generated derivative remains subject to the installed Complementary license. The default OFF remains original rendering.
+**Runtime status still experimental:** no live GPU verification that 248/248 UV2 reaches the intended Complementary shader path; no proof of shadow-free glyph pixels, correct underwater distortion or depth occlusion. Keep #7 open. The local user-generated derivative remains subject to the installed Complementary license. The default OFF remains original rendering.
 
 ---
 
@@ -23,7 +23,7 @@ This supersedes the earlier developer CLI instructions below. **Do not tell play
 ### Real acceptance (still mandatory)
 - In actual Minecraft 26.3 with Iris and Complementary Unbound: 1) verify matching original ZIP recognised and setup controls work without commands; 2) confirm generated ZIP compiles; 3) compare text in daylight/wall/tree shadows and rotating up/down; 4) confirm terrain remains normally shadowed; 5) verify regular wall-depth occlusion, outline, glow, spyglass/elytra, Test Lab and underwater final distortion; 6) change pack or disable shaders while mode is ON and confirm it returns **immediately to untagged original text**; 7) Restore and reselect original; 8) check performance and logs.
 - If Iris 26.3 doesn't preserve the UV2=248 sentinel, or text runs through an unexpected pass, this won't fix shadows. **No claim of completed visual fix until real gameplay.**
-- A truly shaderpack-independent solution remains [issue #37](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/37). The Iris public API `assignPipeline` is *not* a shortcut: standard glyph vertices and emissive entity vertices use different formats. Don't globally modify text or silently bridge incompatible formats.
+- A truly shaderpack-independent solution remains [issue #11](https://github.com/Playwhiteshark/spatial-lyrics/issues/11). The Iris public API `assignPipeline` is *not* a shortcut: standard glyph vertices and emissive entity vertices use different formats. Don't globally modify text or silently bridge incompatible formats.
 
 ---
 
@@ -77,7 +77,7 @@ Replace the ZIP path with the exact file in your own `shaderpacks` folder. The s
 6. Check night/caves and foliage, different colors/outlines/previous lines, FPS.
 7. Return to original pack and set toggle OFF. Original lighting must return without stale state. No original ZIP changed.
 
-**Status:** Automated compilation, original-binary inspection and synthetic patch generation are necessary but not sufficient. Do not close #30 or promise a finished shadow fix until in-game validation succeeds.
+**Status:** Automated compilation, original-binary inspection and synthetic patch generation are necessary but not sufficient. Do not close #7 or promise a finished shadow fix until in-game validation succeeds.
 
 ## Sources
 

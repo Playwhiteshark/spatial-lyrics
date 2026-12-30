@@ -1,6 +1,6 @@
 # Development baseline — Spatial Lyrics
 
-> **Current update, 9 November 2026:** The earlier source reset to v0.1.1 was a useful comparison but omitted the needed per-line transition fix. [Issue #8](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/8) authorizes a deliberately constructed **v0.1.5** middle-ground release: original v0.1.1 spyglass geometry + v0.1.2 per-lyric lock, hard-disable the forced LINES/depth/cave hooks, and exclude running/elytra/prediction experiments. v0.1.5 is an **unverified Minecraft candidate**; do not mistake isolated tests for gameplay acceptance. The prior 0.1.1 source snapshot remains recoverable from Git history.
+> **Current update, 9 November 2026:** The earlier source reset to v0.1.1 was a useful comparison but omitted the needed per-line transition fix. [Issue #4](https://github.com/Playwhiteshark/spatial-lyrics/issues/4) authorizes a deliberately constructed **v0.1.5** middle-ground release: original v0.1.1 spyglass geometry + v0.1.2 per-lyric lock, hard-disable the forced LINES/depth/cave hooks, and exclude running/elytra/prediction experiments. v0.1.5 is an **unverified Minecraft candidate**; do not mistake isolated tests for gameplay acceptance. The prior 0.1.1 source snapshot remains recoverable from Git history.
 
 
 **Decision: 9 November 2026.** The purpose of rollback is an **engineering test baseline**, not merely to improve the user's current play experience.
@@ -74,4 +74,4 @@ The active source tree was restored from v0.1.4 to the **exact v0.1.1 Java sourc
 
 ## Build limitation
 
-The initial authored `TelescopeLogic` / `LyricsRendererMixin` are still compiled add-on bytecode inside the locally retained original v0.1.0 **add-on** JAR, not complete authored Java source. The documented legacy repair build temporarily depends on that ignored file; it does **not** package the original upstream All Rights Reserved Show the Lyrics mod. Full-source Fabric Loom / JDK25 migration remains separate architectural debt under [issue #1](https://github.com/Playwhiteshark/show-the-lyrics-upgrade/issues/1). Do not perform a rewrite at the same time as a gameplay feature.
+The initial authored `TelescopeLogic` / `LyricsRendererMixin` are still compiled add-on bytecode inside the locally retained original v0.1.0 **add-on** JAR, not complete authored Java source. The documented legacy repair build temporarily depends on that ignored file; it does **not** package the original upstream All Rights Reserved Show the Lyrics mod. Full-source Fabric Loom / JDK25 migration remains separate architectural debt under issue show-the-lyrics-upgrade#1. Do not perform a rewrite at the same time as a gameplay feature.
