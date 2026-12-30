@@ -1,3 +1,9 @@
+## Documentation layout
+
+- `README.md` is the short public introduction. When a feature ships, update its feature list, version and requirements; don't add release notes there.
+- Release notes go in `docs/VERSION-HISTORY.md`. Longer working notes go at the top of `docs/DEVELOPMENT-LOG.md`.
+- Don't call a feature working in the README until it has been confirmed in Minecraft.
+
 ## v0.1.23 — user must not manage a second shaderpack
 
 - A **single ON/OFF control** in Show the Lyrics Advanced manages internal private shader copy, Iris selection, preference synchronization and restoration. Only initial preparation needs review/confirm for third-party shader code change. No Python commands, no manual Iris selection except as a fallback on compatibility failure.
