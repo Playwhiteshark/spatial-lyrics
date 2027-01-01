@@ -14,7 +14,7 @@ for name in ('TelescopeLogic.java', 'mixin/LyricsRendererMixin.java',
              'TelescopeLineGate.java', 'SpyglassPlacement.java', 'TestLab.java'):
     assert (src / name).is_file(), name
 assert 'net.fabricmc.fabric-loom' in build
-assert 'compileOnly "curse.maven:show-the-lyrics-1707626:9466706"' in build
+assert 'compileOnly "curse.maven:show-the-lyrics-1707626:${show_the_lyrics_file}"' in build
 if '--jar' in sys.argv:
     jars = [p for p in (root / 'build/libs').glob('*.jar') if '-sources' not in p.name]
     assert jars, 'no compiled JAR'

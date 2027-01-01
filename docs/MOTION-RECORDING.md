@@ -3,7 +3,7 @@
 This is an **opt-in local measurement tool**, not a movement predictor or a training loop. The accepted v0.1.18 lyric positioning, follow, rendering and shader behaviour must remain untouched.
 
 ## Operation
-- Open a single-player or multiplayer world; Show the Lyrics → Advanced → Motion data recorder → **Start recording**. Off by default on every game startup; no persistent auto-record.
+- Open a single-player or multiplayer world; Show the Lyrics → Position → Motion data recorder → **Start recording**. Off by default on every game startup; no persistent auto-record.
 - Choose **30 / 60 / 120 Hz max frame sampling** before starting (default 60). The actual number of camera records depends on rendered FPS. Each client tick produces a separate physics record (normally 20 TPS). Environment samples target 2 Hz.
 - **Stop recording** in the same menu. A disconnect or world change also closes the session. Normal JVM shutdown attempts to force remaining bytes to disk.
 - Files are written locally to `<minecraft game directory>/config/spatial-lyrics-motion/<UTC timestamp>-<unique suffix>/` in seven CSV streams plus **metadata.json**. The console shows the full path on start. Never upload automatically.

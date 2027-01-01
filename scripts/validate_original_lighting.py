@@ -1,4 +1,4 @@
-"""Check the exact pinned original 2.0.2 glyph packed-light call site.
+"""Check the exact pinned original Show the Lyrics glyph packed-light call site.
 
 We only compile against the original external binary; we never redistribute it.
 Fails CI if the upstream private lambda or submitText signature changes.
@@ -9,9 +9,11 @@ import subprocess
 import zipfile
 
 target_class = "com/showthelyrics/render/Lyrics3DRenderer.class"
+properties = (Path(__file__).resolve().parent.parent / "gradle.properties").read_text()
+file_id = re.search(r"(?m)^show_the_lyrics_file=(\d+)", properties).group(1)
 jars = []
 for jar in (Path.home() / ".gradle" / "caches").rglob("*.jar"):
-    if "lyrics" not in jar.name.lower() and "9466706" not in str(jar):
+    if file_id not in jar.name:
         continue
     try:
         with zipfile.ZipFile(jar) as z:
@@ -20,7 +22,7 @@ for jar in (Path.home() / ".gradle" / "caches").rglob("*.jar"):
     except (OSError, zipfile.BadZipFile):
         pass
 if not jars:
-    raise SystemExit("Pinned original Show the Lyrics 2.0.2 JAR missing")
+    raise SystemExit("Pinned original Show the Lyrics JAR missing")
 
 out = subprocess.check_output(
     ["javap", "-p", "-c", "-s", "-classpath", str(jars[0]),

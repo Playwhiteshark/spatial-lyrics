@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TelescopeMenuMixin {
     @Inject(method = "build(Ljava/lang/Runnable;)Ljava/util/List;", at = @At("RETURN"), remap = false)
     private static void telescope$addSettings(java.lang.Runnable callback, CallbackInfoReturnable<List<?>> cir) {
-        TelescopeMenu.appendToAdvanced(cir.getReturnValue());
+        TelescopeMenu.appendToPosition(cir.getReturnValue());
     }
 }

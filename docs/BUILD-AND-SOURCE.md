@@ -9,9 +9,9 @@ The original proprietary **Show the Lyrics** mod remains a separate, unmodified 
 ### Requirements
 
 - JDK **25**, Gradle **9.9.0**. CI provisions both on a clean GitHub runner.
-- Gradle plugin **Fabric Loom 1.19.4**.
-- Minecraft **26.3**, Fabric Loader **0.19.5**.
-- Original Show the Lyrics **2.0.2+26.3 Fabric**, declared via CurseMaven \`curse.maven:show-the-lyrics-1707626:9466706\` with Gradle \`compileOnly\`, from the official publicly available distribution.
+- Gradle plugin **Fabric Loom 1.20.2**.
+- Minecraft **26.4.1**, Fabric Loader **0.20.1**.
+- Original Show the Lyrics **2.2.4+26.4.1 Fabric**, declared via CurseMaven \`curse.maven:show-the-lyrics-1707626:10529162\` with Gradle \`compileOnly\` (and \`testRuntimeOnly\`, for the startup check), from the official publicly available distribution.
 - Internet access for Gradle to resolve pinned dependencies. No local Minecraft instance, legacy binaries, credentials, source kit or manual JAR copy is needed.
 
 ### Build

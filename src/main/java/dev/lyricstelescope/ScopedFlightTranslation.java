@@ -26,6 +26,17 @@ public final class ScopedFlightTranslation {
     }
 
     /**
+     * Share of the upstream anchor step that can be travel-follow. That step
+     * is never longer than the camera's own; anything beyond it comes from
+     * Show the Lyrics turning the anchor to keep it on screen, which must not
+     * move a scoped lyric.
+     */
+    public static double followShare(double cameraDeltaLength, double upstreamDeltaLength) {
+        return upstreamDeltaLength > cameraDeltaLength
+                ? cameraDeltaLength / upstreamDeltaLength : 1.0;
+    }
+
+    /**
      * Upstream already follows at full speed when anchorFollow3D=1 and
      * horizontal speed >=20 blocks/s. Do not apply that shift twice.
      * At lower glide speeds, cover 96% of the residual translation.

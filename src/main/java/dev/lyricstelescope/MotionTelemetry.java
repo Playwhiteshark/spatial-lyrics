@@ -27,7 +27,7 @@ public final class MotionTelemetry {
     private static final Path ROOT = Path.of(System.getProperty("user.dir", "."),
             "config", "spatial-lyrics-motion");
     private static final long CONTEXT_PERIOD_NS = TimeUnit.MILLISECONDS.toNanos(500);
-    // Across 26.3 renderer mappings camera and screen access changed. Resolve
+    // Across Minecraft versions camera and screen access changed. Resolve
     // optional hooks once and fail to an explicit eye-position proxy rather
     // than coupling the entire recorder to a fragile render implementation.
     private static final Method CAMERA_ACCESSOR = optionalMethod(
@@ -299,7 +299,7 @@ public final class MotionTelemetry {
                   "format": "spatial-lyrics-motion-csv",
                   "placement_quality": "measured geometric center and block-collider ray proxy only; no evidence of visual attention",
                   "created_utc": "%s",
-                  "minecraft_version": "26.3",
+                  "minecraft_version": "26.4.1",
                   "recorder_candidate": "0.1.19",
                   "initial_gamemode": "%s",
                   "initial_dimension": "%s",
@@ -456,7 +456,7 @@ public final class MotionTelemetry {
             Object camera = CAMERA_ACCESSOR != null ? CAMERA_ACCESSOR.invoke(mc.gameRenderer)
                     : CAMERA_FIELD != null ? CAMERA_FIELD.get(mc.gameRenderer) : null;
             if (camera != null) {
-                Object position = camera.getClass().getMethod("getPosition").invoke(camera);
+                Object position = camera.getClass().getMethod("position").invoke(camera);
                 if (position instanceof Vec3 value) return new CameraMeasurement(value, true);
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }

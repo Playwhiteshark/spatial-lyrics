@@ -4,6 +4,12 @@
 - Release notes go in `docs/VERSION-HISTORY.md`. Longer working notes go at the top of `docs/DEVELOPMENT-LOG.md`.
 - Don't call a feature working in the README until it has been confirmed in Minecraft.
 
+## v0.1.24 — Minecraft 26.4.1 and Show the Lyrics 2.2.4
+
+- Add-on settings live in Show the Lyrics' **Position** tab (page id `place`). Upstream removed its Advanced tab; older notes below that say "Advanced" mean this.
+- `MixinApplicationTest` loads every hooked class through Fabric Loader and checks our rows in the real menu. When upgrading, run it before reading bytecode. Add each newly hooked class to it.
+- It doesn't render anything. Behaviour on 26.4.1 still needs in-game confirmation.
+
 ## v0.1.23 — user must not manage a second shaderpack
 
 - A **single ON/OFF control** in Show the Lyrics Advanced manages internal private shader copy, Iris selection, preference synchronization and restoration. Only initial preparation needs review/confirm for third-party shader code change. No Python commands, no manual Iris selection except as a fallback on compatibility failure.
@@ -42,7 +48,6 @@
 - Recording is read-only and **must not mutate** renderer transforms, lyric timing, world state, placement policies or user settings. User requested that the experimental recorder be accessible on `main` while disabled by default; preserve this invariant. Mixin hooks are still applied at startup, so real game regression validation is outstanding and must not be described as completed.
 - Schema 3 local sessions: metadata.json and 7 CSV files; opt-in movement, input, camera, terrain and lyric anchor-center geometric exposure/obstruction/counterfactual observations. It cannot prove visibility of full glyphs or player attention. No copyrighted text / track name / account or server identity, no uploading. Separate default-off v0.1.19 code from the *not yet implemented* shader light fix issue #7 and the selective prediction issue #1.
 - See [docs/MOTION-RECORDING.md](docs/MOTION-RECORDING.md), [docs/PLACEMENT-MEASUREMENTS.md](docs/PLACEMENT-MEASUREMENTS.md) and [analysis/README.md](analysis/README.md) for usage, caveats and test gates.
-- Retain the build.py `release/showlyrics-telescope-0.1.8-source-candidate-26.3.jar` compatibility alias for the external Windows Desktop Tools installer unless changing that install workflow together.
 
 ## v0.1.19 candidate — opt-in local motion recorder (13 Nov 2026)
 
@@ -107,13 +112,13 @@
 - The **normal unscoped vertical-gaze limitation** is separate, intentionally deferred. Future pitch-aware placement belongs in a standalone normal-mode strategy injected at the `placeAnchor` seam. Preserve `LINES`, 70% spyglass scatter and original shaders/text renderer.
 
 
-**Canonical project:** Playwhiteshark/spatial-lyrics. The current source-controlled, independent add-on is Minecraft 26.3 / Fabric with the separately installed Show the Lyrics 2.0.2+26.3.
+**Canonical project:** Playwhiteshark/spatial-lyrics. The current source-controlled, independent add-on is Minecraft 26.4.1 / Fabric with the separately installed Show the Lyrics 2.2.4+26.4.1.
 
 ## Source/build contract — supersedes all historical repair-kit notes
 
 - **Build ONLY from \`src/main/java\` and \`src/main/resources\` using Fabric Loom / Gradle and Java 25.** Do not reinstate the deleted \`buildtools\` bytecode patchers, \`legacy-0.1.0.jar\`, or the old \`src/dev\` duplicate source tree.
 - \`build.py\` and \`scripts/test_isolated.py\` are compatibility launchers for the **Gradle build**, not independent compilers. The canonical command is \`gradle --no-daemon clean build\` (Java 25, Gradle 9.9.0); the clean GitHub Actions workflow is the reference and does not need any user-local binary.
-- Fabric Loom 1.19.4, Minecraft 26.3, Loader 0.19.5, and external **Show the Lyrics 2.0.2 Fabric** are version-pinned. Its public CurseMaven file \`1707626:9466706\` is a \`compileOnly\` dependency. **Never vendor or redistribute the original All Rights Reserved JAR, its assets or its source.**
+- Fabric Loom 1.20.2, Minecraft 26.4.1, Loader 0.20.1, and external **Show the Lyrics 2.2.4 Fabric** are version-pinned. Its public CurseMaven file \`1707626:10529162\` is a \`compileOnly\` dependency. **Never vendor or redistribute the original All Rights Reserved JAR, its assets or its source.**
 - The upstream renderer's nested \`CameraView\` is private. A tiny **source-only compile signature bridge** resides in \`src/compileOnlyStubs\`, compiled only to enable our authored Mixin's matching descriptors. It MUST NOT ship with the mod. \`scripts/verify_source_only.py --jar\` enforces class isolation.
 - Reconstructed \`TelescopeLogic.java\` contains ONLY currently enabled v0.1.7 world-space anchor/proxy logic. \`LyricsRendererMixin.java\` contains ONLY three active \`placeAnchor\`/ \`pushAnchor\` hooks. Discarded cave-rescue, forced LINES and depth override experiments are absent from the new Mixin.
 - Keep \`main\` canonical, PRs small, and do not add compiled JARs or ZIPs to Git. GitHub Actions artifacts may be retained temporarily to test source-build candidates; publish a release only after full build and gameplay acceptance.

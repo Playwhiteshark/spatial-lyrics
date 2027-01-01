@@ -12,16 +12,19 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Extends the ORIGINAL mod's Advanced page, reusing its Row, Field and Page
+ * Extends the ORIGINAL mod's Position page, reusing its Row, Field and Page
  * controls instead of installing Mod Menu or replacing the existing GUI.
  * Reflection here deliberately isolates v0.1.1 from the upstream 26.3 class
  * version (Java 25) while this repair is built on a JDK 21-only host.
  */
 public final class TelescopeMenu {
+    /** Show the Lyrics 2.2 split its Advanced tab; placement is now "Position". */
+    private static final String PAGE_ID = "place";
+
     private TelescopeMenu() {}
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static void appendToAdvanced(List pages) {
+    public static void appendToPosition(List pages) {
         try {
             Class<?> rowType = Class.forName("com.showthelyrics.gui.controls.Row");
             Class<?> fieldType = Class.forName("com.showthelyrics.gui.controls.Field");
@@ -37,7 +40,7 @@ public final class TelescopeMenu {
             for (int index = 0; index < pages.size(); index++) {
                 Object existing = pages.get(index);
                 Class<?> pageType = existing.getClass();
-                if (!"advanced".equals(pageType.getMethod("id").invoke(existing))) continue;
+                if (!PAGE_ID.equals(pageType.getMethod("id").invoke(existing))) continue;
                 List<Object> combined = new ArrayList<>((List<?>) pageType.getMethod("rows").invoke(existing));
                 // This is the ORIGINAL normal-mode anchor-follow engine.
                 // Only its activation speed threshold is widened on foot;
@@ -146,13 +149,13 @@ public final class TelescopeMenu {
                         (BooleanSupplier) () -> true,
                         (Runnable) TestLab::toggle));
                 Object updated = pageType.getConstructor(String.class, String[].class, List.class)
-                        .newInstance("advanced", pageType.getMethod("icon").invoke(existing), combined);
+                        .newInstance(PAGE_ID, pageType.getMethod("icon").invoke(existing), combined);
                 pages.set(index, updated);
                 return;
             }
-            System.err.println("[Show Lyrics Telescope] Advanced tab not found; add-on controls unavailable");
+            System.err.println("[Show Lyrics Telescope] Position tab not found; add-on controls unavailable");
         } catch (ReflectiveOperationException | RuntimeException failure) {
-            System.err.println("[Show Lyrics Telescope] Could not add Advanced tab controls: " + failure);
+            System.err.println("[Show Lyrics Telescope] Could not add Position tab controls: " + failure);
         }
     }
 

@@ -2,7 +2,7 @@
 
 A client-side Fabric add-on for the Minecraft mod **Show the Lyrics**. It places synced lyrics out in the world, so you can read them through a spyglass and while flying with an elytra.
 
-> **Work in progress.** Version 0.1.23. More features are planned, and settings may change between versions.
+> **Work in progress.** Version 0.1.24. The Minecraft 26.4.1 update passes its automated checks, but hasn't been played in-game yet. More features are planned, and settings may change between versions.
 
 ## What it does
 
@@ -20,14 +20,16 @@ A client-side Fabric add-on for the Minecraft mod **Show the Lyrics**. It places
 
 ## Requirements
 
-- Minecraft 26.3
-- Fabric Loader 0.19.5 or newer
-- Show the Lyrics 2.0.2+26.3 for Fabric, installed separately
-- For shadow-free lyrics only: Iris for 26.3 and Complementary Unbound
+- Minecraft 26.4.1
+- Fabric Loader 0.20.1 or newer, and Fabric API
+- Show the Lyrics 2.2.4+26.4.1 for Fabric, installed separately
+- For shadow-free lyrics only: Iris for 26.4.1 and Complementary Unbound
 
 ## Install
 
-There are no packaged releases yet, so build the jar first. Put it in your `mods` folder next to Show the Lyrics, and keep only one version of Spatial Lyrics there. The settings are in **Show the Lyrics → Advanced**.
+There are no packaged releases yet, so build the jar first. Put it in your `mods` folder next to Show the Lyrics, and keep only one version of Spatial Lyrics there. The settings are in **Show the Lyrics → Position**.
+
+For Minecraft 26.3 with Show the Lyrics 2.0.2, build version 0.1.23 from commit `1cde272`.
 
 ## Build
 

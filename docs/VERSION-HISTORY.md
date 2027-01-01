@@ -1,3 +1,13 @@
+## v0.1.24 (1 January 2027) — Minecraft 26.4.1
+
+- Requires Minecraft 26.4.1, Fabric Loader 0.20.1 and Show the Lyrics 2.2.4+26.4.1. It no longer loads on 26.3.
+- Updated the two renderer hooks whose signatures changed. New lines are now also detected when Show the Lyrics places lyrics on the sky.
+- Settings moved from **Advanced**, which Show the Lyrics removed, to **Position**.
+- Strong flight mode ignores the part of an anchor step that comes from "keep on screen" turning the lyrics with your view.
+- Motion recording: camera position and field of view are recorded again. Both hooks had silently stopped matching on 26.3.
+- New automated check that applies every hook to the real game and Show the Lyrics classes, without opening the game.
+- **Not yet confirmed in-game.**
+
 ## v0.1.23 (15 Nov 2026) — one-switch automatic shader compatibility
 
 - Removed user-managed second-pack workflow. Existing Advanced → Lighting now offers **single ON/OFF** action with first-time review/confirm, internally creates/reuses matching managed ZIP, uses Iris 26.3's selector/reload implementation to activate and verify the actual loaded pack, enables glyph tagging only after matching verification, and **automatically restores original** on OFF.

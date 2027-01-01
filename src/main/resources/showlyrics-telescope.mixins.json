@@ -9,6 +9,7 @@
     "TestLabPreviewMixin",
     "MotionTickMixin",
     "MotionFrameMixin",
+    "MotionCameraMixin",
     "MotionMouseMixin"
   ],
   "injectors": {

@@ -8,7 +8,7 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 
 repositories {
-    // Published distribution of the exact original Show the Lyrics 2.0.2 Fabric.
+    // Published distribution of the exact original Show the Lyrics 2.2.4 Fabric.
     // An external compile-time dependency, not a vendored or redistributed JAR.
     maven { url = 'https://cursemaven.com' }
 }
@@ -31,9 +31,14 @@ tasks.named('compileJava', JavaCompile) {
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
-    compileOnly "curse.maven:show-the-lyrics-1707626:9466706"
+    compileOnly "curse.maven:show-the-lyrics-1707626:${show_the_lyrics_file}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Runs tests inside Fabric Loader, so MixinApplicationTest applies our
+    // hooks to the real classes. Neither dependency reaches the output JAR.
+    testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+    testRuntimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    testRuntimeOnly "curse.maven:show-the-lyrics-1707626:${show_the_lyrics_file}"
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -56,4 +61,8 @@ jar {
 tasks.named('sourcesJar') {
     exclude('com/showthelyrics/**')
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    // Fail when an optional (require = 0) hook silently stops matching.
+    systemProperty 'mixin.debug.countInjections', 'true'
+}

@@ -1,6 +1,6 @@
 ## v0.1.23 — player setup supersedes v0.1.22 manual Iris selection
 
-**One control:** **Show the Lyrics → Advanced → Lighting → Turn ON/OFF shadow-free lyrics**. First-time creation requires two taps (review third-party license/local copy, then confirm); afterward activation and restoration are automatic. No command line or manual second-pack selection. A dedicated **Restore original now** action always disables glyph tagging first, then attempts to reload the original Complementary Unbound shaderpack.
+**One control:** **Show the Lyrics → Position → Lighting → Turn ON/OFF shadow-free lyrics**. First-time creation requires two taps (review third-party license/local copy, then confirm); afterward activation and restoration are automatic. No command line or manual second-pack selection. A dedicated **Restore original now** action always disables glyph tagging first, then attempts to reload the original Complementary Unbound shaderpack.
 
 **Compatibility strategy:** Iris 26.3's public API exposes `IrisApiConfig.setShadersEnabledAndApply` (save and reload), but **does not offer a public named-pack setter**. The mod uses read-only loaded-pack detection with `Iris.getCurrentPackName` and a version-specific reflected call to Iris's existing `IrisConfig.setShaderPackName` within an explicit user action, followed by public apply/reload. Validate actual loaded pack and rollback if mismatch or compilation failure. Never edit `iris.properties` directly.
 
@@ -12,7 +12,7 @@
 
 # v0.1.22 — in-game guided compatibility manager (current)
 
-This supersedes the earlier developer CLI instructions below. **Do not tell players to run Python or to edit third-party shader files manually.** In Show the Lyrics → Advanced → Lighting there is a guided **Open Iris → Prepare (review + confirm) → Open Iris/choose generated ZIP → Enable** sequence with a dedicated always-available **Restore original now** control.
+This supersedes the earlier developer CLI instructions below. **Do not tell players to run Python or to edit third-party shader files manually.** In Show the Lyrics → Position → Lighting there is a guided **Open Iris → Prepare (review + confirm) → Open Iris/choose generated ZIP → Enable** sequence with a dedicated always-available **Restore original now** control.
 
 ### Implementation
 - `LightingCompatibility`: optional Iris presence, public API shader-active check and Iris shader-selector UI. Read-only reflection of the current Iris selected shaderpack name (no internal config writes); if absent, fail closed. Per-instance shaderpacks directory via Iris path reflection/fallback `FabricLoader.getGameDir()/shaderpacks`, not global Windows assumptions. Stores only a minimal generated-file/source record in `config/spatial-lyrics-lighting.properties`.
@@ -39,7 +39,7 @@ Iris's documentation warns that arbitrary new custom core shaders cannot reliabl
 
 ## Implementation — **two explicit opt-ins**
 
-1. In the add-on, default OFF setting **Show the Lyrics → Advanced → Lighting → Complementary: ignore shadows on lyrics (experimental)** modifies only the existing original `Lyrics3DRenderer.lambda$render$0 -> OrderedSubmitNodeCollector.submitText` packed light argument. It replaces original UV2=240/240 with a reserved tag UV2=248/248 (`0x00F800F8`) **only when enabled**. All normal rendering, sizes, glyph colors/alpha, see-through depth modes, animations and positions are untouched. Other Minecraft text and world geometry are not tagged.
+1. In the add-on, default OFF setting **Show the Lyrics → Position → Lighting → Complementary: ignore shadows on lyrics (experimental)** modifies only the existing original `Lyrics3DRenderer.lambda$render$0 -> OrderedSubmitNodeCollector.submitText` packed light argument. It replaces original UV2=240/240 with a reserved tag UV2=248/248 (`0x00F800F8`) **only when enabled**. All normal rendering, sizes, glyph colors/alpha, see-through depth modes, animations and positions are untouched. Other Minecraft text and world geometry are not tagged.
 2. `scripts/make_complementary_lyrics_unlit.py` accepts a **user-owned local Complementary Unbound ZIP**, validates its expected program structure, and creates a **separate, new ZIP** suffixed `-SpatialLyricsUnlit.zip`. Original archive is byte-for-byte untouched. It copies all original shader files and locally adjusts only three programs:
     - `shaders/program/gbuffers_textured.glsl`
     - `shaders/program/gbuffers_entities.glsl`

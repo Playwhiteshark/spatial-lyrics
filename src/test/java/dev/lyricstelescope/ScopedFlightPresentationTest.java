@@ -75,4 +75,10 @@ public final class ScopedFlightPresentationTest {
         assertTrue(ScopedFlightTranslation.safeToFollow(true, 24, 24),
                 "Fast elytra flight within a rendered frame should work");
     }
+
+    @Test void keepOnScreenTurnsAreNotTreatedAsTravel() {
+        assertEquals(1.0, ScopedFlightTranslation.followShare(2.0, 1.5), 0.0);
+        assertEquals(1.0, ScopedFlightTranslation.followShare(0.0, 0.0), 0.0);
+        assertEquals(0.25, ScopedFlightTranslation.followShare(2.0, 8.0), 1e-12);
+    }
 }

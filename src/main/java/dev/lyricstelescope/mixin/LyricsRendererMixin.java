@@ -3,6 +3,7 @@ package dev.lyricstelescope.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.showthelyrics.config.LyricsConfig;
 import com.showthelyrics.render.Lyrics3DRenderer.CameraView;
+import com.showthelyrics.render.effects.Frame;
 import dev.lyricstelescope.TelescopeLineGate;
 import dev.lyricstelescope.TelescopeLogic;
 import dev.lyricstelescope.TelescopeSettings;
@@ -29,10 +30,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LyricsRendererMixin {
     @Shadow(remap = false) private static Vec3 worldAnchor;
     @Shadow(remap = false) private static float anchorScale;
-    // Verified against upstream Show the Lyrics 2.0.2 bytecode.
+    // Verified against upstream Show the Lyrics 2.2.4 bytecode.
     @Shadow(remap = false) private static double anchorConfiguredDistance;
     @Shadow(remap = false) private static double anchorPlacedDistance;
-    // Verified original Show the Lyrics 2.0.2 private static method.
+    // Verified original Show the Lyrics 2.2.4 private static method.
     @Shadow(remap = false) private static double horizontalSpeed() {
         throw new AssertionError("Mixin shadow not transformed");
     }
@@ -88,9 +89,11 @@ public abstract class LyricsRendererMixin {
         return LyricLighting.mark(packedLight, LightingCompatibility.shouldTag());
     }
 
-    @Inject(method = "placeAnchor", at = @At("TAIL"), remap = false)
+    // RETURN, not TAIL: the "on sky" placement leaves through an early return.
+    @Inject(method = "placeAnchor", at = @At("RETURN"), remap = false)
     private static void spatial$newLyric(CameraView view, LyricsConfig config,
-                                         double distance, CallbackInfo ci) {
+                                         double distance,
+                                         CallbackInfoReturnable<Double> result) {
         TelescopeLineGate.newLine();
         dev.lyricstelescope.MotionTelemetry.onLyricAnchor(worldAnchor);
         dev.lyricstelescope.PlacementTelemetry.newLine(
@@ -99,7 +102,7 @@ public abstract class LyricsRendererMixin {
 
     @Inject(method = "pushAnchor", at = @At("HEAD"), remap = false)
     private static void spatial$beforePush(PoseStack matrices, CameraView view,
-                                           LyricsConfig config, CallbackInfo ci) {
+                                           LyricsConfig config, Frame frame, CallbackInfo ci) {
         spatial$applied = false;
         TelescopeLogic.SpyglassResult transformed = TelescopeLineGate.spyglass(
                 view.pos(), view.orientation(), worldAnchor, anchorScale,
@@ -122,7 +125,7 @@ public abstract class LyricsRendererMixin {
 
     @Inject(method = "pushAnchor", at = @At("RETURN"), remap = false)
     private static void spatial$afterPush(PoseStack matrices, CameraView view,
-                                          LyricsConfig config, CallbackInfo ci) {
+                                          LyricsConfig config, Frame frame, CallbackInfo ci) {
         if (!spatial$applied) return;
         worldAnchor = spatial$previousAnchor;
         anchorScale = spatial$previousScale;

@@ -11,7 +11,7 @@ import java.util.Properties;
 
 /**
  * The binary v0.1.0 renderer continues to read the same properties file.
- * This class supplies the live controls in Show the Lyrics' own Advanced page.
+ * This class supplies the live controls in Show the Lyrics' own Position page.
  * Never writes into the original mod's LyricsConfig JSON.
  */
 public final class TelescopeSettings {
@@ -136,7 +136,7 @@ public final class TelescopeSettings {
             Path temporary = Files.createTempFile(CONFIG.getParent(), "showlyrics-telescope-", ".tmp");
             try {
                 try (OutputStream output = Files.newOutputStream(temporary)) {
-                    values.store(output, "Spatial Lyrics; managed by the original Show the Lyrics Advanced tab");
+                    values.store(output, "Spatial Lyrics; managed by the original Show the Lyrics Position tab");
                 }
                 Files.move(temporary, CONFIG, StandardCopyOption.REPLACE_EXISTING);
             } finally {

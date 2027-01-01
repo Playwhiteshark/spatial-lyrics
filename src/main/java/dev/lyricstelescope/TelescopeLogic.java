@@ -120,6 +120,8 @@ public final class TelescopeLogic {
             if (ScopedFlightTranslation.safeToFollow(
                     glidingNow, cameraStep.length(), originalStep.length())
                     && cameraStep.lengthSqr() > 1e-12) {
+                originalStep = originalStep.scale(ScopedFlightTranslation.followShare(
+                        cameraStep.length(), originalStep.length()));
                 Vec3 motion = new Vec3(
                         ScopedFlightTranslation.axisShift(cameraStep.x, originalStep.x),
                         ScopedFlightTranslation.axisShift(cameraStep.y, originalStep.y),
